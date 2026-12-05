@@ -25,6 +25,7 @@ ETA_T = 0.35           # share of the fans' torque used for the planned turn
 V_MAX = 0.25           # m/s
 W_MAX = 0.5            # rad/s
 LOAD_MAX = 0.95        # never ask a fan for more than 95 % of 0.06 N
+TORQUE_SHARE = 0.6     # when over the limit, turning alone keeps at most this share of LOAD_MAX
 NAV_DELAY = 0.1        # s, sim.yaml nav_parameter.delay
 POS_WN, POS_ZETA = 1.2, 0.9
 ATT_WN, ATT_ZETA = 2.5, 0.9
@@ -320,8 +321,8 @@ class FanController(object):
         if load <= LOAD_MAX:
             return F, T
         self.scaled += 1
-        if fans.load([0.0, 0.0, 0.0], T) > LOAD_MAX * 0.6:        # keep some force authority
-            k = LOAD_MAX * 0.6 / fans.load([0.0, 0.0, 0.0], T)
+        if fans.load([0.0, 0.0, 0.0], T) > LOAD_MAX * TORQUE_SHARE:        # keep some force authority
+            k = LOAD_MAX * TORQUE_SHARE / fans.load([0.0, 0.0, 0.0], T)
             T = [x * k for x in T]
         lo, hi = 0.0, 1.0
         for _ in range(20):

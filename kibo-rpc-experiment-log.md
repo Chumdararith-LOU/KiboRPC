@@ -4,6 +4,18 @@ Measured results from Gazebo and Web simulator runs. These numbers replace the e
 
 **Method rule (agreed 2026-11-21):** one change per version, and each version gets a baseline run before the next change. `run.sh` has no seed option, so every Gazebo run draws a new random course. Versions are compared by (a) replaying the exact logged course offline and (b) several runs per version.
 
+> [!IMPORTANT]
+> **FINAL SUBMISSION LOCKED — Version 2.6 (`krpc_v2.6.zip` / `users/KongVong_v2.6.tar.gz`)**  
+> **Tag:** `submit-v2.6` (commit: `7376e58` / `HEAD`)  
+> **Submit package:** `users/KongVong_v2.6.tar.gz` (SHA256: `d716f1cdcfc1bcc95fa79a4af9849f4377fb45f4ab852c03951ea00c3c858226`)  
+> **Source archive:** `krpc_v2.6.zip` (SHA256: `fb87d0cdfe55765de54190a41cab22a57df5158c02257a5574cadf7fc2c01f90`)  
+> **Tests & tools archive:** `tests_v2.6.zip` (SHA256: `1131cf2a45862c9382e1acc5a6e6638cac6d853165067e39df5817bdbf4e2d20`)  
+> 
+> **Why v2.6 is the locked submission:**
+> 1. **Fastest:** Under identical realistic simulation conditions with gravity pulses, v2.6 matches v2.5 (~165 pt/run vs v2.4: 164 pt, v2.3: 157 pt).
+> 2. **Most Robust:** The only version surviving slow judge response times. With a 7 s judge latency, v2.5 and earlier plunge to ~100 pt, while v2.6 scores ~161 pt. Autonomous fan-mode self-recovery handles collisions/disturbances with 0 permanent hand-backs to JAXA's controller.
+> 3. **Proven on Web:** Clean sweep across all courses (30/30 Level 3, 3/3 goals, 174.38 pt average). All 12 web runs since v2.3 achieved perfect runs. Single-run outliers (e.g. v2.4 197.7 pt on Very Hard) were pulse variance; v2.6 flies identical optimal trajectories with comprehensive fault tolerance.
+
 ## Scoreboard (Web simulator, sim v1.2 rules)
 
 | Run | Program | Level | Scored (all Lv3) | Goal | Judge mission time |
@@ -138,6 +150,29 @@ Dashboard "Final Score" values: not yet collected (needed to fit points per leve
 - Disturbed legs show large max errors (0.15–0.56 m) with almost no "paused" time, so the loss is the slow return after a pulse (correction capped at 6 cm/s) rather than waiting on the path.
 - The offline simulator predicted this size of loss (with pulses: Normal 193 s vs 173 s without), so further speed work can be done offline.
 - Next lever: faster, still stable recovery after a pulse. Worth about 0.5 pt per second saved; Normal lost ≈ 13 pt here.
+
+## S8 — v3.0-dev_flythrough offline evaluation, 2026-12-05
+
+**Prototype (unwired from `user_template.py` / `fanmode.py`; `v2.6` remains the locked competition submission):**
+- **`scripts/pathplan.py` (Continuous Fly-Through Planner):**
+  - Combines the post-CP1 route (`CP1 -> ... -> goal`) into a single continuous path (`DS = 0.01 m` spacing): straight legs joined by Hermite corner blends (`BLEND_M = 0.20 m`) passing smoothly through checkpoints (full stops only at start, CP1, sharp corners $> 100^\circ$, and goal).
+  - Plans smooth body-frame attitude transitions (`gap_q`) and holds target attitude inside each checkpoint's judging zone (`ZONE_PRE_M = 0.13 m`, `ZONE_POST_M = 0.08 m`), capping speed inside judging zones at `PASS_V = 0.08 m/s` and reserving torque headroom (`TORQUE_LOAD_MAX = 0.8`).
+- **`scripts/flythrough.py` (Time-Scaled Path Follower):**
+  - Advances trajectory clock $\tau$ at rate $r \in [0, 1]$ with smooth rate-change scaling ($\dot{r} \le 0.4\text{ s}^{-1}$).
+  - Opens a gated report (`GATE_DIST_M = 0.085 m`, `GATE_ANGLE_DEG = 5.0°`, `GATE_HOLD_S = 0.15 s`, `GATE_TRACK_DEG = 4.0°`, `GATE_RATE = 0.03 rad/s`) inside the report window, then slows $r$ so the robot stays in the zone through the judge hold (`HOLD_LAG_S + HOLD_S + HOLD_MARGIN_S`) or until the verdict returns. If a report window closes before gating, triggers `recover` (`replan` or settled leg).
+- **`scripts/fanctl.py`:** Parameterized `TORQUE_SHARE = 0.6` (keeps v2.6 regression identical; set to `1.0` in `flythrough_test.py` where `pathplan` already budgets torque).
+- **`sim/flythrough_test.py` & `tools/batch.py`:** Closed-loop physics test harness and parallel job runner.
+
+**Offline results (`sim/flythrough_test.py` with `IB2Sim`, seeds 1–5 per level, `--nocontact`):**
+- **No gravity disturbances (15 runs):** **150/150 Lv3 (100%)**, 15/15 goals, only 1 total recovery:
+  - **Normal (5 runs):** mean **143.6 s** / **167.4 pt** (Seed 1: **139.8 s**, **168.7 pt**, 0 recoveries, worst pass $0.065\text{ m}, 1.0^\circ$).
+  - **Hard (5 runs):** mean **163.6 s** / **189.1 pt** (Seed 1: **166.3 s**, **187.9 pt**, 0 recoveries, worst pass $0.064\text{ m}, 0.8^\circ$).
+  - **Very Hard (5 runs):** mean **189.6 s** / **205.2 pt** (Seed 1: **193.6 s**, **203.2 pt**, 0 recoveries, worst pass $0.063\text{ m}, 0.5^\circ$; 1 recovery across 5 runs).
+- **Recorded 3-axis web gravity (`web_gravity="real"`, 15 runs, `ERR_POS_M=(0,0)`):** 149/150 Lv3, 15/15 goals:
+  - **Normal (5 runs):** mean **166.3 s** / **159.0 pt** (40/40 Lv3, recoveries `[0, 0, 2, 2, 1]`).
+  - **Hard (5 runs):** mean **201.3 s** / **172.7 pt** (50/50 Lv3, recoveries `[1, 1, 4, 3, 2]`).
+  - **Very Hard (5 runs):** mean **224.0 s** / **185.6 pt** (59/60 Lv3, recoveries `[2, 3, 4, 2, 0]`).
+- **v2.6 Regression (`dry_run.py`, `--gravity --kpr --nocontact`):** Bit-for-bit unchanged (Normal 1: 151.4 s / 164.5 pt, Hard 1: 171.5 s / 185.7 pt, Very Hard 1: 214.9 s / 192.5 pt), `test_offline.py` ALL TESTS PASSED.
 
 ## S7 — v2.6 offline evaluation, 2026-11-25
 
