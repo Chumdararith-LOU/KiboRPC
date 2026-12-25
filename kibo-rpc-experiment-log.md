@@ -51,8 +51,29 @@ Measured results from Gazebo and Web simulator runs. These numbers replace the e
 | W13-N | v5.0 | Normal | **8 / 8** | **yes** | **105.2 s (181.4 pt)** |
 | W13-H | v5.0 | Hard | **10 / 10** | **yes** | **120.3 s (207.9 pt)** |
 | W13-V | v5.0 | Very hard | **12 / 12** | **yes** | **157.5 s (221.2 pt)** |
+| W14-N | v5.1 | Normal | **8 / 8** | **yes** | **119.4 s (176.2 pt)** |
+| W14-H | v5.1 | Hard | **10 / 10** | **yes** | **124.5 s (206.0 pt)** |
+| W14-V | v5.1 | Very hard | **12 / 12** | **yes** | **140.8 s (229.6 pt)** |
 
 Dashboard "Final Score" values: not yet collected (needed to fit points per level, Pt_goal and the time multiplier).
+
+## W14 — Web simulator, v5.1 (`glide` + `libkrpc_mpc.so`) on Normal / Hard / Very hard, 2026-12-25
+
+**New all-time Very Hard record — `140.81 s` / `229.59 pt` (beats KSR Ctech's `147.6 s` / `226.20 pt`), 30/30 Lv3, 3/3 goals, `Illegal: False`, 3-course average `203.95 pt`.**
+
+| Level | Plan (calm) | Actual (judge) | Score | vs v5.0 | Solver & Tracking |
+|---|---|---|---|---|---|
+| Normal | 78.2 s / 191.3 | **119.39 s** | **176.22 pt** | +14.18 s (−5.20 pt) | 296 solves, 0 failed, mean 9 ms / max 100 ms, track ≤ 7 mm / 0.4°, peak 0.35 m/s |
+| Hard | 98.1 s / 217.5 | **124.52 s** | **206.04 pt** | +4.27 s (−1.85 pt) | 310 solves, 0 failed, mean 8 ms / max 93 ms, track ≤ 6 mm / 0.3°, peak 0.43 m/s |
+| Very hard | 110.5 s / 244.7 | **140.81 s** | **229.59 pt** | **−16.73 s (+8.36 pt)** | 349 solves, 0 failed, mean 10 ms / max 345 ms, track ≤ 4 mm / 0.8°, peak 0.36 m/s |
+
+- **Key observations from `user_program_output.log`:**
+  - **0 failed MPC solves** out of **955 total solves** across all three runs; zero fallbacks, zero hand-backs.
+  - **Very large gravity pulses absorbed cleanly at 1–4 mm tracking:**
+    - Normal: **133 mN** (CP 8), **130 mN** (CP 5), **74 mN** (CP 8).
+    - Hard: **88 mN** (CP 5), **61 mN** (CP 9).
+    - Very hard: **144 mN** (CP 11), **131 mN** (CP 9).
+  - **Note on rosbag extraction:** Docker was stopped during analysis, so `reconstruct_web_logs.py` and `probe_bag.sh` have not been run on the `.simulation.bag.zip` archives yet.
 
 ## W13 — Web simulator, v5.0 (`glide` + `libkrpc_mpc.so`) on Normal / Hard / Very hard, 2026-12-25
 
