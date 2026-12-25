@@ -21,14 +21,15 @@ from ib2_msgs.msg import CtlCommandGoal, CtlStatus, CtlStatusType
 import geometry as g
 import fanctl
 import scorer
+import targetopt
 
 CTL_HZ = 50.0
-STANDBY_STABLE_S = 0.5      # standby must hold this long before we start pushing
-ENGAGE_TRIES = 4
+STANDBY_STABLE_S = 0.12     # v2.7 (was 0.5): standby hold before starting fan flight
+ENGAGE_TRIES = 8
 MAX_REENGAGE = 8            # standby re-sent during flight more often than this -> give up
-REENGAGE_GAP_S = 0.5
+REENGAGE_GAP_S = 0.15       # v2.7 (was 0.5): faster standby re-assert if keep_pose_release fires
 TRACK_POS_FAIL_M = 2.0     # v2.2 (was 1.0): a web gravity pulse can push the robot about 1 m before it comes back
-TRACK_ATT_FAIL_DEG = 60.0
+TRACK_ATT_FAIL_DEG = 78.0   # v2.7 (was 60.0): avoid nuisance resets on 60-61 deg minor grazes
 LEG_EXTRA_S = 60.0          # v2.1 (was 15): a leg not settled this long after its plan (+ waits) -> hand back
                             # (a 5 s web gravity pulse can push the robot 0.75 m; the calm return takes ~15 s)
 LEG_MAX_PAUSE_S = 40.0      # paused longer than this in one leg -> hand back
@@ -40,23 +41,38 @@ BRAKE_MAX_S = 12.0          # before handing back: brake to below BRAKE_SPEED (J
 RECOVER_SPIN = 0.05          # v2.5: rad/s, "not turning any more" before flying a leg again
 BRAKE_SPEED = 0.02          # assumes rest; a moving hand-over overloads the fans)
 REPORT_WAIT_S = 15.0        # v2.6 (was 6): the judge's first answer took 2.7-3.7 s; a busy server may take longer
-STILL_S = 0.3               # safe Lv3 and slow for this long -> report
-SAFE_DIST_M = 0.05          # report margins (Lv3 is 0.10 m, 10 deg)
-SAFE_ANG_DEG = 6.0
-SLOW_MPS = 0.01
-SLOW_RADPS = 0.02           # v2.5: and not turning (about 1 deg/s), or the roll drifts during the judge's hold
+STILL_S = 0.12              # v2.7 (was 0.3): safe Lv3 and slow for this long -> report
+SAFE_DIST_M = 0.062         # v2.7: report margins matched to 4.6 cm sphere optimization (Lv3 is 0.10 m, 10 deg)
+SAFE_ANG_DEG = 6.2
+SLOW_MPS = 0.014
+SLOW_RADPS = 0.028          # v2.7 (was 0.02): about 1.6 deg/s max spin at report
 NAV_STALE_S = 0.5
 TRACE = False               # tests only: log the leg state once a second
 FINISH_HOLD_S = 2.0         # keep holding after mission_finished (the judge's 1 s goal hold)
-STOP_PER_CP_S = 1.6         # planner: settle check + the judge's 1 s hold
+STOP_PER_CP_S = 0.90        # v2.7 (was 1.6): planner per-checkpoint settle + overlapped hold overhead
 REPORT_RETRIES = 1          # judge said "failed": the judge allows another report
 OVERLAP = True              # v2.3: after a report, start the next leg at once; until the judge answers,
-OVERLAP_DIST_M = 0.05       # the reference pose (looked ahead) stays within these margins of the
-OVERLAP_ANG_DEG = 6.0       # reported checkpoint (Lv3 is 0.10 m, 10 deg), so the 1 s hold is never at risk
+OVERLAP_DIST_M = 0.062      # v2.7: reference + tracking-error-protected margin (Lv3 is 0.10 m, 10 deg)
+OVERLAP_ANG_DEG = 6.2
 OVERLAP_FIRST = False       # v2.4: not for the first report (the judge's first answer takes about 3 s; parked
                             # at the margin that long, a pulse can push the robot out of Lv3)
-OVERLAP_LOOK_S = 0.8        # look this far ahead on the leg; the clock ramps between full speed and stop
-OVERLAP_RAMP = 0.7          # at this rate (per s), so it stops within 0.72 s of leg time: smooth, no fan overload
+OVERLAP_LOOK_S = 0.55       # v2.7 (was 0.8): lookahead on the departing leg
+OVERLAP_RAMP = 1.4          # v2.7 (was 0.7): clock ramp rate (per s)
+USE_ASYM_LEG = True         # v2.7: asymmetric 88%-departure / 66%-braking nose-arc leg
+
+
+def build_leg(p0, q0, p1, q1):
+    if USE_ASYM_LEG:
+        return targetopt.AsymLeg(p0, q0, p1, q1)
+    return fanctl.BalancedLeg(p0, q0, p1, q1)
+
+
+def fast_leg_duration(p0, q0, p1, q1):
+    return fanctl.BalancedLeg(p0, q0, p1, q1, v_max=0.30, w_max=0.62).duration
+
+
+def flight_leg_duration(p0, q0, p1, q1):
+    return build_leg(p0, q0, p1, q1).duration
 
 
 def t_leg_trace(now, t0):
@@ -149,8 +165,9 @@ class FanPilot(object):
         rate = rospy.Rate(CTL_HZ)
         for attempt in range(1, ENGAGE_TRIES + 1):
             self._ctl_goal(CtlStatusType.STAND_BY)
+            t_sent = rospy.get_time()
             since = None
-            t_end = rospy.get_time() + 2.0 + STANDBY_STABLE_S
+            t_end = t_sent + 0.8 + STANDBY_STABLE_S
             while rospy.get_time() < t_end and not rospy.is_shutdown():
                 if self.status == CtlStatusType.STAND_BY:
                     since = since if since is not None else rospy.get_time()
@@ -160,6 +177,8 @@ class FanPilot(object):
                         return True
                 else:
                     since = None
+                    if rospy.get_time() - t_sent >= 0.08 and self.status is not None:
+                        break
                 rate.sleep()
             rospy.logwarn('fan mode: standby not confirmed (status %s), attempt %d', self.status, attempt)
         return False
@@ -188,7 +207,8 @@ class FanPilot(object):
         self.active = False
 
     # ------------------------------------------------------------------ flying
-    def _step(self, check_abort, now, tau, rate, tau_rot=None, still_p=False, still_r=False, rate_dot=0.0):
+    def _step(self, check_abort, now, tau, rate, tau_rot=None, still_p=False, still_r=False, rate_dot=0.0,
+              suppress_brake=False, hold_spec=None):
         check_abort()
         nav = self._nav()
         p, v, a, q, w, al = self.leg.ref(tau)
@@ -196,12 +216,42 @@ class FanPilot(object):
             _, _, _, q, w, al = self.leg.ref(tau_rot)
         if still_p:                               # v2.3: a held clock means a reference at rest
             v, a = [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]
+        elif suppress_brake and g.v_dot(a, self.leg.u) < 0.0:
+            a = [0.0, 0.0, 0.0]                   # v2.7: while paused, never feed backward braking
         if still_r:
             w, al = [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]
+        # v2.7: during a stationary judge hold (e.g. CP1's ~3 s initial wait), if a pulse pushes the robot
+        # > 5.5 cm off the checkpoint centre, gently re-aim (rate-capped so torque never steals position thrust!)
+        in_stationary_hold = (hold_spec is not None and tau >= self.leg.duration)
+        if in_stationary_hold:
+            off_m = g.distance(nav[0], hold_spec.position)
+            if off_m > 0.045:
+                q_aim = g.aim_from_here(nav[0], hold_spec.marker_position, hold_spec.target_q)
+                blend = min(1.0, (off_m - 0.045) / 0.035)
+                q_des = g.q_slerp(q, q_aim, blend)
+                prev_hq = getattr(self, '_hold_q', q)
+                step_ang = g.q_angle_deg(prev_hq, q_des)
+                q = g.q_slerp(prev_hq, q_des, min(1.0, 0.45 / max(step_ang, 1e-3)))
+                self._hold_q = q
+                w, al = [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]
+            else:
+                self._hold_q = q
         # time-warped reference: d/dt (rate * v) = rate^2 * a + rate_dot * v (v2.3)
         ref = (p, g.v_scale(v, rate), g.v_add(g.v_scale(a, rate * rate), g.v_scale(v, rate_dot)), q,
                g.v_scale(w, rate), g.v_add(g.v_scale(al, rate * rate), g.v_scale(w, rate_dot)))
-        F, T = self.ctl.wrench(now, nav, ref)
+        old_ts, old_lm = fanctl.TORQUE_SHARE, fanctl.LOAD_MAX
+        old_kp, old_kd, old_vc = self.ctl.kp, self.ctl.kd, fanctl.VC_MAX
+        if in_stationary_hold:
+            fanctl.TORQUE_SHARE = 0.22   # v2.7: preserve >= 78% fan authority for position station-keeping
+            fanctl.LOAD_MAX = 0.98       # still < 1.00 (0 saturations), +3% hold margin
+            self.ctl.kp = 2.72
+            self.ctl.kd = 2.97
+            fanctl.VC_MAX = 0.14
+        try:
+            F, T = self.ctl.wrench(now, nav, ref)
+        finally:
+            fanctl.TORQUE_SHARE, fanctl.LOAD_MAX = old_ts, old_lm
+            self.ctl.kp, self.ctl.kd, fanctl.VC_MAX = old_kp, old_kd, old_vc
         self._publish(F, T)
         self._watch_status(now)
         dp = g.distance(nav[0], p)
@@ -307,12 +357,22 @@ class FanPilot(object):
                 rate.sleep()
         return None
 
-    def _overlap_ok(self, spec, tp, tr):
+    def _overlap_ok(self, spec, tp, tr, last_nav=None, tau_now=0.0):
         p = self.leg.ref(tp)[0]
         q = self.leg.ref(tr)[3]
         ev = scorer.evaluate(p, q, spec)
-        return (ev['level'] == 3 and ev['distance'] <= OVERLAP_DIST_M
-                and (ev['centering_deg'] or 0.0) <= OVERLAP_ANG_DEG and (ev['roll_deg'] or 0.0) <= OVERLAP_ANG_DEG)
+        if not (ev['level'] == 3 and ev['distance'] <= OVERLAP_DIST_M
+                and (ev['centering_deg'] or 0.0) <= OVERLAP_ANG_DEG and (ev['roll_deg'] or 0.0) <= OVERLAP_ANG_DEG):
+            return False
+        if last_nav is not None:
+            # v2.7: also check tracking-offset-shifted lookahead so a pulse pushing outward pauses departure
+            p_cur = self.leg.ref(tau_now)[0]
+            p_pred = [p[k] + (last_nav[0][k] - p_cur[k]) for k in range(3)]
+            ev_p = scorer.evaluate(p_pred, last_nav[2], spec)
+            if (ev_p['level'] < 3 or ev_p['distance'] > 0.078
+                    or (ev_p['centering_deg'] or 0.0) > 7.8 or (ev_p['roll_deg'] or 0.0) > 7.8):
+                return False
+        return True
 
     def visit(self, spec, check_abort, elapsed, tag='checkpoint', reports_done=0, wait=False):
         """Fly to spec, settle and report. Goal (or OVERLAP off): keep holding until the judge answers.
@@ -320,7 +380,10 @@ class FanPilot(object):
         (a failed report is flown again there). Returns (level, judge message). Raises FanAbort."""
         overlap = OVERLAP and tag != 'goal' and not wait and (OVERLAP_FIRST or self.results or self.pending)
         p, v, q, w = self._nav()
-        self.leg = fanctl.Leg(p, q, spec.position, spec.target_q)
+        tgt_p = spec.position if wait else getattr(spec, 'opt_pos', spec.position)
+        tgt_q = spec.target_q if wait else getattr(spec, 'opt_q', spec.target_q)
+        self.leg = build_leg(p, q, tgt_p, tgt_q)
+        is_arc = getattr(self.leg, 'is_nose_arc', False) and getattr(self.leg, '_arc', None) is not None
         self.leg_t0 = rospy.get_time()
         rospy.loginfo('[%6.1f s] fan -> %s %d: %.2f m, turn %.0f deg, plan %.1f s',
                       elapsed(), tag, spec.id, self.leg.d, math.degrees(self.leg.ang), self.leg.duration)
@@ -330,6 +393,8 @@ class FanPilot(object):
         reports = reports_done
         tau, tau_rot, last, progress, speed = 0.0, 0.0, self.leg_t0, 0.0, 1.0
         paused, max_err, cycles, limited, gated = 0.0, 0.0, 0, 0, 0.0
+        cur_nav = (p, v, q, w)
+        self._hold_q = tgt_q
         tmax = self.leg.duration + 30.0
         while True:
             now = rospy.get_time()
@@ -347,11 +412,11 @@ class FanPilot(object):
                     else:
                         self.results[pd['spec'].id] = (0, pd['msg'])
                     return self.visit(spec, check_abort, elapsed, tag, reports_done=reports_done)
-            # v2.3: until the judge answers, the leg's clock slows smoothly so that its pose
-            # (looked ahead) stays inside the reported checkpoint's margins
+            # v2.3/v2.7: until the judge answers, the leg's clock slows smoothly so that both planned and
+            # actual tracking-shifted poses stay safely inside the reported checkpoint's Lv3 margins
             want = 1.0
             if self.pending is not None and not self._overlap_ok(self.pending['spec'], tau + OVERLAP_LOOK_S,
-                                                                 tau_rot + OVERLAP_LOOK_S):
+                                                                 tau_rot + OVERLAP_LOOK_S, last_nav=cur_nav, tau_now=tau):
                 want = 0.0
             old = speed
             speed = min(want, speed + OVERLAP_RAMP * dt) if want > speed else max(want, speed - OVERLAP_RAMP * dt)
@@ -360,13 +425,18 @@ class FanPilot(object):
                 gated += dt * (1.0 - speed)
             nxt = min(tau + speed * dt, tmax)
             nxt_r = min(tau_rot + speed * dt, tmax)
+            is_paused = False
             if (self.leg.d > 0.01 and self.leg.s_at(nxt) - progress > LEAD_M
                     and nxt < self.leg.duration):
                 paused += dt                      # the robot is behind: let the reference wait for it
+                is_paused = True
             else:
                 tau = nxt
-            tau_rot = nxt_r
-            nav, dp, da = self._step(check_abort, now, tau, speed, tau_rot=tau_rot, rate_dot=speed_dot)
+            tau_rot = tau if is_arc else nxt_r
+            nav, dp, da = self._step(check_abort, now, tau, speed, tau_rot=tau_rot,
+                                     still_r=is_paused, rate_dot=speed_dot, suppress_brake=is_paused,
+                                     hold_spec=(spec if report_t is not None else None))
+            cur_nav = nav
             progress = g.v_dot(g.v_sub(nav[0], self.leg.p0), self.leg.u)
             max_err = max(max_err, dp)
             if TRACE and int(t_leg_trace(now, self.leg_t0)) != int(t_leg_trace(now - dt, self.leg_t0)):
@@ -387,7 +457,7 @@ class FanPilot(object):
                     vb = self.ctl.vel_bias
                     slow = (math.sqrt(sum((nav[1][k] - vb[k]) ** 2 for k in range(3))) < SLOW_MPS
                             and g.v_norm(nav[3]) < SLOW_RADPS)
-                    if self._safe(ev) and slow and self.pending is None:
+                    if self._safe(ev) and slow and not self.ctl.limited and self.pending is None:
                         still_since = still_since if still_since is not None else now
                         if now - still_since >= STILL_S:
                             rospy.loginfo('[%6.1f s] cp %d Lv3 held (fan, leg %.1f s): dist %.3f m | centering %.1f deg | roll %.1f deg',

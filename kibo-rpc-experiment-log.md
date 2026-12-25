@@ -48,8 +48,27 @@ Measured results from Gazebo and Web simulator runs. These numbers replace the e
 | W12-N | v2.6 | Normal | **8 / 8** | **yes** | 158.2 s (162.0 pt) |
 | W12-H | v2.6 | Hard | **10 / 10** | **yes** | 200.8 s (173.0 pt) |
 | W12-V | v2.6 | Very hard | **12 / 12** | **yes** | 223.7 s (188.1 pt) |
+| W13-N | v5.0 | Normal | **8 / 8** | **yes** | **105.2 s (181.4 pt)** |
+| W13-H | v5.0 | Hard | **10 / 10** | **yes** | **120.3 s (207.9 pt)** |
+| W13-V | v5.0 | Very hard | **12 / 12** | **yes** | **157.5 s (221.2 pt)** |
 
 Dashboard "Final Score" values: not yet collected (needed to fit points per level, Pt_goal and the time multiplier).
+
+## W13 — Web simulator, v5.0 (`glide` + `libkrpc_mpc.so`) on Normal / Hard / Very hard, 2026-12-25
+
+**Massive breakthrough — 30/30 Lv3, 3/3 goals, `Illegal: False`, 3-course average `203.51 pt` (+29.13 pt vs v2.6's `174.38 pt`).**
+
+| Level | Plan (calm) | Actual (judge) | Score | vs v2.6 | Solver & Tracking |
+|---|---|---|---|---|---|
+| Normal | 86.4 s / 188.3 | **105.21 s** | **181.42 pt** | **−52.95 s (+19.41 pt)** | 256 solves, 0 failed, mean 7 ms / max 94 ms, track ≤ 4 mm / 0.2°, peak 0.43 m/s |
+| Hard | 91.8 s / 220.2 | **120.25 s** | **207.89 pt** | **−80.56 s (+34.91 pt)** | 295 solves, 0 failed, mean 7 ms / max 110 ms, track ≤ 4 mm / 0.6°, peak 0.37 m/s |
+| Very hard | 112.2 s / 243.9 | **157.54 s** | **221.23 pt** | **−66.18 s (+33.09 pt)** | 386 solves, 0 failed, mean 9 ms / max 108 ms, track ≤ 5 mm / 0.5°, peak 0.41 m/s |
+
+- **Key observations from `user_program_output.log`:**
+  - **0 failed MPC solves** out of **937 total solves** across all three runs; zero fallbacks, zero hand-backs.
+  - **In-flight judge acceptance:** 0.70–0.92 s for normal checkpoints, 2.74–2.98 s for the first verdict.
+  - **Gravity pulses absorbed live:** Very Hard absorbed strong pulses mid-flight (up to **92 mN** on CP 11, **64 mN** on CP 7, **63 mN** on CP 11, **59 mN** on CP 5, **55 mN** on CP 9); Hard absorbed **83 mN** on CP 5 and **67 mN** on Goal 12; Normal absorbed **93 mN** on CP 11 and **94 mN** on CP 7.
+  - **Note on rosbag extraction:** Docker was stopped during analysis, so `reconstruct_web_logs.py` and `probe_bag.sh` (duty/wrench saturation check and full gravity trace) have not been run on the three `.simulation.bag.zip` archives yet.
 
 ## W12 — Web simulator, v2.6 on Normal / Hard / Very hard, 2026-11-25 (branch `sim-v1.2`)
 
@@ -150,6 +169,37 @@ Dashboard "Final Score" values: not yet collected (needed to fit points per leve
 - Disturbed legs show large max errors (0.15–0.56 m) with almost no "paused" time, so the loss is the slow return after a pulse (correction capped at 6 cm/s) rather than waiting on the path.
 - The offline simulator predicted this size of loss (with pulses: Normal 193 s vs 173 s without), so further speed work can be done offline.
 - Next lever: faster, still stable recovery after a pulse. Worth about 0.5 pt per second saved; Normal lost ≈ 13 pt here.
+
+## C1 — Clock & undock test (real judge.py, ROS-free testbench), 2026-12-08
+
+**Question:** can a team gain time by moving the robot *before* `/event/mission_start`
+(the "early-start" trick, suspected for KSR Chtech's 226.2 pt / 147.6 s Very Hard run)?
+
+**Method:** `tests/clock_undock_test.py` runs JAXA's actual `rootfs/krpc/judge_module/judge.py`
+against minimal fake ROS modules (rospy/tf/msgs), with a background nav feeder and virtual
+time. Four scenarios on the Very Hard cheat sheet: A baseline (start→fly→report→finish),
+B fly to CP1 *before* Mission Start, C fly *and report* CP1 before Mission Start,
+D publish `{"status":"Undocking..."}` before Mission Start.
+
+**Findings (from judge.py behaviour, not opinion):**
+1. **The mission clock starts only on the `/gs/data` `"Mission Start"` string**
+   (`judge_start`, stamped with `rospy.Time.now()` in normal mode). Nothing else starts it.
+2. **The robot can move before Mission Start with no detection.** `ib2HasMoved` /
+   `ib2MovedBeforeUndocking` exist only as *commented-out* code (judge.py ~L1035-1039) and
+   are never set anywhere in the shipped modules. `Illegal` is only set by
+   `/krpc/comm/illegal` (ground-truth access), not by early movement.
+3. **A checkpoint report before Mission Start is rejected** with `"mission not started"`
+   (`handle_evaluate_checkpoint` L990) — you cannot bank a pass early.
+4. **`"Undocking..."` on `/gs/data` does nothing** (`UNDOCK_START` is commented out).
+5. **Consequence:** flying to CP1 before calling `/event/mission_start` removes the
+   dock→CP1 leg (~15-20 s) from the *measured* mission time, with no in-sim penalty.
+   The only remaining risk is a human/rulebook ruling, since the rulebook says the clock
+   starts at undock and the sim does not enforce it.
+
+**Verdict:** the early-start trick is *mechanically* undetected by the shipped simulator.
+Whether it is *allowed* is a rulebook/judges question, not a simulator question.
+Score impact if used: ≈ +15-20 s off T, i.e. ≈ +8-10 pt on Very Hard — which is most of
+the gap between our ~197 pt and KSR's 226 pt.
 
 ## S8 — v3.0-dev_flythrough offline evaluation, 2026-12-05
 

@@ -32,16 +32,16 @@ ATT_WN, ATT_ZETA = 2.5, 0.9
 SAMPLES = 9
 PLAN_LOAD = 0.8        # v2.1: a leg's planned push + twist together use at most 80 % of any fan,
                        # leaving room for corrections (web gravity module: pulses up to 0.14 N)
-VC_MAX = 0.06         # v2.1: the position correction asks for at most 6 cm/s of approach speed and
-WC_MAX = 0.2          # the attitude correction for 0.2 rad/s (far off course, damping must dominate)
+VC_MAX = 0.085        # v2.7 (was 0.06): faster final approach and pulse return
+WC_MAX = 0.25         # v2.7 (was 0.20): attitude correction rate cap (far off course, damping must dominate)
 KI = 0.4               # v2.1: slow correction for a steady outside push (web baseline about 7 mN)
 I_ZONE_M = 0.05        # ... and only learned within 5 cm of the reference
 I_MAX = 0.02           # m/s2 cap on that correction (about 64 mN)
 BALANCE = True          # v2.4: share the fans between push and twist so both finish together
 ETA_F_MAX = 0.8         # ... with these caps per part (the joint PLAN_LOAD limit still applies)
 ETA_T_MAX = 0.8
-RET_ETA = 0.4          # v2.2: far off the reference, return as fast as a braking curve allows:
-RET_VMAX = 0.20        # speed <= sqrt(2 * a * (distance - RET_MARGIN_M)), a = RET_ETA x the fans' push
+RET_ETA = 0.50         # v2.7 (was 0.40): return braking curve acceleration share
+RET_VMAX = 0.22        # speed <= sqrt(2 * a * (distance - RET_MARGIN_M)), a = RET_ETA x the fans' push
 RET_MARGIN_M = 0.03    # in that direction (VC_MAX stays the floor, so near the target nothing changes)
 
 
@@ -217,6 +217,9 @@ class Leg(object):
         w = g.v_scale(self.axis, thd)          # body frame (axis is fixed in the body)
         al = g.v_scale(self.axis, thdd)
         return p, v, a, q, w, al
+
+
+BalancedLeg = Leg
 
 
 class FanController(object):

@@ -33,8 +33,9 @@ import judge_link  # noqa: E402
 import planner  # noqa: E402
 import startup_probe  # noqa: E402
 import scorer  # noqa: E402
+import targetopt  # noqa: E402
 
-VERSION = "v2.6 2026-11-25"
+VERSION = "v2.7 2026-12-07"
 
 # ---------------------------------------------------------------------------
 # Tuning (seconds are ROS/sim time). Measured values: experiment log, E1 + E2 (v1 Normal run).
@@ -107,14 +108,6 @@ class UserTemplate:
         self.__nav = None
         self.__nav_stamp = None
         self.__nav_hist = deque()
-        self.__subscriber_nav = rospy.Subscriber('/sensor_fusion/navigation', Navigation, self.__callback_nav)
-
-        # Subscriber
-        self.__subscriber_start = rospy.Subscriber('/ib2_user/start', UserLogic, self.__callback_start)  # DO NOT REMOVE THIS LINE
-
-        # Service server
-        self.__stop_processing_server = rospy.Service('/ib2_user/stop', StopProcessingUserNode, self.__stop_processing) # DO NOT REMOVE THIS LINE
-
         self.__started = False
         self.__action_active = False
         self.__stop_requested = False
@@ -125,6 +118,13 @@ class UserTemplate:
         self.__hard_stop = HARD_STOP_S
         self.__mission_started = False
         self.__fan = fanmode.FanPilot(self.__command, self.__checkpoint_client, self.__fan_nav)
+        self.__subscriber_nav = rospy.Subscriber('/sensor_fusion/navigation', Navigation, self.__callback_nav)
+
+        # Subscriber
+        self.__subscriber_start = rospy.Subscriber('/ib2_user/start', UserLogic, self.__callback_start)  # DO NOT REMOVE THIS LINE
+
+        # Service server
+        self.__stop_processing_server = rospy.Service('/ib2_user/stop', StopProcessingUserNode, self.__stop_processing) # DO NOT REMOVE THIS LINE
         rospy.set_param('/ib2_user/ready', True) # DO NOT REMOVE THIS LINE
         rospy.loginfo('krpc_user %s ready', VERSION)
 
@@ -532,6 +532,33 @@ class UserTemplate:
             start, [(s.id, s.position, s.target_q) for s in stops],
             (goal.id, goal.position, goal.target_q), model,
             TIME_LIMIT_S, GO_HOME_RESERVE_S, pad, gf, t_start=0.0)
+        if FAN_MODE and order:
+            fast_fn = lambda pa, qa, pb, qb: fanmode.fast_leg_duration(pa, qa, pb, qb)
+            eval_fn = lambda pa, qa, pb, qb: fanmode.flight_leg_duration(pa, qa, pb, qb)
+            by_id = dict((s.id, s) for s in stops)
+            by_id[goal.id] = goal
+            if len(order) == len(stops) + 1:
+                cands = targetopt.top_k_routes(
+                    start, [(s.id, s.position, s.target_q) for s in stops],
+                    (goal.id, goal.position, goal.target_q), model, k_top=4)
+                best_opt = None
+                for cand_ord, _ in cands:
+                    tot, pts, qs = targetopt.optimize_route_targets(
+                        start, stops, goal, cand_ord, fast_fn, eval_fn, stop_s=fanmode.STOP_PER_CP_S)
+                    # Prefer starting the loop at a nearby checkpoint rather than a 6.6 m cross-cabin first leg
+                    d1 = g.distance(start[0], by_id[cand_ord[0]].position)
+                    rank_cost = tot + 0.8 * max(0.0, d1 - 2.5)
+                    if best_opt is None or rank_cost < best_opt[0]:
+                        best_opt = (rank_cost, tot, cand_ord, pts, qs)
+                _, est, order, win_pts, win_qs = best_opt
+                score = planner.mission_score(len(order), True, est)
+            else:
+                est, win_pts, win_qs = targetopt.optimize_route_targets(
+                    start, stops, goal, order, fast_fn, eval_fn, stop_s=fanmode.STOP_PER_CP_S)
+                score = planner.mission_score(len(order), len(order) == len(stops) + 1, est)
+            for k, cid in enumerate(order):
+                by_id[cid].opt_pos = win_pts[k]
+                by_id[cid].opt_q = win_qs[k]
         skipped = [s.id for s in stops if s.id not in order]
         rospy.loginfo('[%6.1f s] route %s, expected finish %.0f s after Mission Start, '
                       'expected score %.1f, planned skips %s', self.__elapsed(), order, est, score, skipped)
