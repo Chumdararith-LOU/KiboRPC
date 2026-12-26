@@ -1,0 +1,11 @@
+/* Scoped Module 5.5 presentation. No external fonts or dependencies. */
+.m55-figure { margin: 1.15rem auto; padding: 0; max-width: 560px; }
+.m55-figure img { width:100%; max-width:100%; height:auto; display:block; border-radius:10px; }
+.m55-photo { max-width: 100%; border:1px solid rgba(120,140,160,.35); border-radius:12px; overflow:hidden; }
+.m55-photo img { border-radius:0; max-height:420px; object-fit:contain; background:#15191f; }
+.m55-photo figcaption { padding:0.75rem 1rem; font-size:.9rem; line-height:1.5; }
+.m55-frame { width:100%; border:0; display:block; margin:1rem 0; }
+section[id^="module-5-5"] table.docutils { display:block; max-width:100%; overflow-x:auto; }
+section[id^="module-5-5"] blockquote { margin:1rem 0; padding:.6rem 1rem; border-left:5px solid #bd761d; border-radius:8px; background:rgba(189,118,29,.10); }
+section[id^="module-5-5"] td code { white-space:normal; overflow-wrap:anywhere; }
+@media (max-width:480px) { section[id^="module-5-5"] table.docutils { font-size:.8rem; } section[id^="module-5-5"] table.docutils td, section[id^="module-5-5"] table.docutils th { padding:.3rem; } }

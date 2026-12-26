@@ -1,0 +1,68 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Value added versus extra travel time</title><style>*{box-sizing:border-box}html{color-scheme:light dark}body{font:16px/1.52 system-ui,sans-serif;margin:0;color:#192636;background:#fff}main{padding:18px;border:1px solid #cbd5e1;border-radius:14px}h2{font-size:20px;margin:0 0 12px}p{margin:8px 0}label{display:block;font-weight:600;margin:4px 0}input,select{width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;font:inherit;color:inherit;background:transparent}button{font:inherit;font-weight:600;padding:8px 12px;background:#3569d4;color:white;border:0;border-radius:8px;cursor:pointer;margin:4px 4px 4px 0}button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #7fa5ff}.fields,.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.metric{background:#f4f7fb;border:1px solid #d6e0ea;border-radius:10px;padding:12px;min-width:0}.metric b{display:block;font-size:21px;line-height:1.3;overflow-wrap:anywhere}.caption{font-size:14px;color:#607080}details{border:1px solid #d6e0ea;border-radius:8px;padding:10px;margin:10px 0}summary{font-weight:600;cursor:pointer}details p{margin:9px 0 0}input:invalid{border-color:#ca4550}svg{width:100%;height:auto;display:block;max-width:620px;margin:auto}#error{color:#b74343;font-weight:600}@media(prefers-color-scheme:dark){body{background:#1c2027;color:#eef1f6}main,details,input,select{border-color:#414954}.metric{background:#282f39;border-color:#414954}.caption{color:#bcc6d1}#error{color:#ff9f9f}}@media(max-width:480px){main{padding:12px}.metric b{font-size:17px}.fields,.grid{gap:7px}}table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0}th,td{border:1px solid #94a3b8;padding:7px;text-align:right}th{font-weight:700}textarea{width:100%;min-height:165px;resize:vertical;font:14px/1.45 monospace;color:inherit;background:transparent;border:1px solid #94a3b8;border-radius:7px;padding:8px}.scroll{overflow:auto}</style></head><body><main><h2>Value added versus extra travel time</h2><div class="fields"><div><label for="B">Reference base points</label><input type="number" id="B" value="70" min="1" max="1000" step="any" required></div><div><label for="T">Reference finish (s)</label><input type="number" id="T" value="200" min="0" max="300" step="any" required></div><div><label for="gain">Added base points</label><input type="number" id="gain" value="40" min="0" max="1000" step="any" required></div><div><label for="dt">Extra time (s)</label><input type="number" id="dt" value="40" min="0" max="1000" step="any" required></div></div><p><button id="main" type="button">40 s detour</button><button id="long" type="button">220 s detour</button><button id="invalid" type="button">Beyond deadline</button></p><div class="grid"><div class="metric"><span class="caption">Reward at old multiplier</span><b id="reward">—</b></div><div class="metric"><span class="caption">Extra time penalty</span><b id="penalty">—</b></div><div class="metric"><span class="caption">Algebraic net score change</span><b id="net">—</b></div><div class="metric"><span class="caption">Additional time at equality</span><b id="tie">—</b></div><div class="metric"><span class="caption">Deadline time left</span><b id="rawleft">—</b></div><div class="metric"><span class="caption">Candidate finish</span><b id="newT">—</b></div><div class="metric"><span class="caption">Within raw deadline?</span><b id="valid">—</b></div></div><p id="error" role="status"></p><p class="caption">Net is algebraic; invalid candidates cannot be selected by score.</p></main><script>'use strict';const $=id=>document.getElementById(id);const read=id=>Number($(id).value);const put=(id,s)=>{$(id).textContent=s};const fmt=(x,n=2)=>Number(x).toFixed(n);const valid=ids=>ids.every(id=>$(id).value.trim()!==''&&$(id).checkValidity()&&Number.isFinite(read(id)));function bind(ids,fn){ids.forEach(id=>$(id).addEventListener('input',fn));fn()}function clear(ids,msg='Enter valid values within the stated ranges.'){ids.forEach(id=>put(id,'—'));put('error',msg)}function preset(obj,fn){for(const [k,v] of Object.entries(obj))$(k).value=String(v);fn()}function btn(id,fn){$(id).onclick=fn}const deg=x=>x*180/Math.PI;const rad=x=>x*Math.PI/180;const vec=(x,n=4)=>x.map(v=>fmt(Math.abs(v)<.5*10**(-n)?0:v,n)).join(', ');const safe=(ids,out)=>{if(!valid(ids)){clear(out);return false}put('error','');return true};
+const yn=x=>x?'Yes':'No', integer=(...a)=>a.every(Number.isInteger), f=x=>Number.isFinite(x)?fmt(x,6):'∞', pscore=(k,n,t)=>Number.isFinite(t)&&t>=0&&t<=300?(10*(k+1)+(k===n?30:0))*(1+(300-t)/300):null;
+const C0=[[0,80,140,120,100],[80,0,100,90,80],[140,100,0,70,60],[120,90,70,0,90],[100,80,60,90,0]];
+const CS=[[0,10,null,null,40],[null,0,200,null,20],[null,null,0,null,50],[null,null,null,0,null],[null,null,null,null,0]];
+const params=(limit=300,pad=1.05,gf=1,reserve=6,t0=0,mode='score')=>({limit,pad,gf:mode==='count'?1:gf,reserve,t0,mode});
+const gate=(t,c,i,j,p)=>t+p.pad*(c[i][j]+p.gf*c[j][c.length-1])+p.reserve;
+const whole=(t,p)=>p.t0+p.pad*(t-p.t0)+p.reserve;
+const arr=c=>c.map(r=>r.map(x=>x===null?Infinity:x));
+const route=q=>q?['S',...q,'G'].join(' → '):'No finite full route';
+const bin=(m,n)=>m.toString(2).padStart(n,'0'), pop=m=>m.toString(2).split('1').length-1;
+function better(k,t,bk,bt,n,p){
+ if(p.mode==='count')return k>bk||k===bk&&t<bt;
+ const a=pscore(k,n,t),b=pscore(bk,n,bt);
+ return a>b+1e-9||Math.abs(a-b)<=1e-9&&t<bt;
+}
+function solve(c,p){
+ let n=c.length-2,g=n+1,b=new Map(),attempts=0,rejected=0,updates=0;
+ for(let k=0;k<n;k++){if(gate(p.t0,c,0,k+1,p)<=p.limit)b.set((1<<k)+':'+k,[p.t0+c[0][k+1],-1]);else rejected++}
+ for(let m=1;m<1<<n;m++)for(let l=0;l<n;l++){let e=b.get(m+':'+l);if(!e)continue;
+  for(let k=0;k<n;k++){if(m&(1<<k))continue;attempts++;if(gate(e[0],c,l+1,k+1,p)>p.limit){rejected++;continue}let key=(m|1<<k)+':'+k,v=e[0]+c[l+1][k+1];if(!b.has(key)||v<b.get(key)[0]){b.set(key,[v,l]);updates++}}}
+ let t=p.t0+p.gf*c[0][g],ok=whole(t,p)<=p.limit,k=0,last=-1,mask=0;
+ for(let [key,e] of b){let [m,l]=key.split(':').map(Number),v=e[0]+p.gf*c[l+1][g],cnt=pop(m);if(!Number.isFinite(v)||v>p.limit||p.mode==='score'&&whole(v,p)>p.limit)continue;
+ if(!ok||better(cnt,v,k,t,n,p)){ok=true;t=v;k=cnt;last=l;mask=m}}
+ let q=[],m=mask,l=last;while(l>=0){q.push(l+1);let prev=b.get(m+':'+l)[1];m^=1<<l;l=prev}q.reverse();
+ return {q,t,ok,score:ok?pscore(k,n,t):null,b,attempts,rejected,updates,n};
+}
+function enumAll(c,p){
+ let n=c.length-2,g=n+1,ans=null,f=Infinity,sc=null,tried=0;
+ function rec(q,left){
+  tried++;let t=p.t0,i=0,valid=true;
+  for(let j of q){
+   if(t+p.pad*c[i][j]+p.pad*p.gf*c[j][g]+p.reserve>p.limit){valid=false;break}
+   t+=c[i][j];i=j;
+  }
+  if(valid){let v=t+p.gf*c[i][g];if(Number.isFinite(v)&&v<=p.limit&&((q.length>0&&p.mode==='count')||p.t0+p.pad*(v-p.t0)+p.reserve<=p.limit)){
+   let val=(10*(q.length+1)+(q.length===n?30:0))*(2-v/300);
+   if(ans===null||(p.mode==='count'?(q.length>ans.length||q.length===ans.length&&v<f):(val>sc+1e-9||Math.abs(val-sc)<=1e-9&&v<f))){ans=q.slice();f=v;sc=val;}
+  }}
+  for(let j of left)rec([...q,j],left.filter(k=>k!==j));
+ }
+ rec([],Array.from({length:n},(_,i)=>i+1));
+ return {q:ans,t:ans===null?p.t0+p.gf*c[0][g]:f,score:sc,ok:ans!==null,tried};
+}
+function full(c){
+ let n=c.length-2,g=n+1,best=Infinity,qbest=null;
+ function rec(q,left,i,t){if(!left.length){let v=t+c[i][g];if(v<best){best=v;qbest=q.slice()}return}for(let j of left)rec([...q,j],left.filter(k=>k!==j),j,t+c[i][j])}
+ rec([],Array.from({length:n},(_,i)=>i+1),0,0);return {q:qbest,t:best};
+}
+function live(c,q,p,policy='break'){
+ let g=c.length-1,t=p.t0,i=0,rows=[],v=[];
+ for(let j of q){let x=gate(t,c,i,j,p),pass=x<=p.limit;rows.push([i===0?'S':i,j,t,x,pass]);if(!pass){if(policy==='break')break;continue}v.push(j);t+=c[i][j];i=j}
+ let fin=t+c[i][g],ok=Number.isFinite(fin)&&fin<=p.limit;
+ return {q:v,t:fin,ok,score:ok?pscore(v.length,g-1,fin):null,rows};
+}
+const fact=n=>{let a=1n;for(let i=1;i<=n;i++)a*=BigInt(i);return a};
+const choose=(n,k)=>Number(fact(n)/fact(k)/fact(n-k)), proxy=n=>n*2**n+(n>=2?n*(n-1)*2**(n-2):0);
+const stat=(z)=>z.ok?'Model-feasible':'Infeasible fallback to G';
+function table(headers,rows){return '<div class="scroll"><table><thead><tr>'+headers.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
+function dpTable(z){return table(['Mask','Last','Prefix','Parent'],Array.from(z.b.entries()).sort((a,b)=>Number(a[0].split(':')[0])-Number(b[0].split(':')[0])||Number(a[0].split(':')[1])-Number(b[0].split(':')[1])).map(([key,e])=>{let [m,l]=key.split(':').map(Number);return [bin(m,z.n),l+1,fmt(e[0],3),e[1]<0?'S':e[1]+1]}))}
+
+const exact=x=>Number.isFinite(x)?String(x):'∞', base=(m,N)=>10*m+(m===N?30:0);
+const validCounts=(N,...ms)=>integer(N,...ms)&&N>=1&&ms.every(m=>m>=1&&m<=N);
+const sscore=(m,N,t)=>base(m,N)*(1+(300-t)/300);
+const chainCourse=()=>{let c=Array.from({length:9},(_,i)=>Array.from({length:9},(_,j)=>i===j?0:null));for(let i=0;i<6;i++)c[i][i+1]=5;for(let i=0;i<7;i++)c[i][8]=30;c[6][7]=210;c[7][8]=40;return c;};
+const pairwise=(a,eps)=>a.reduce((b,x)=>x.score>b.score+eps||Math.abs(x.score-b.score)<=eps&&x.finish<b.finish?x:b);
+function globalband(a,eps){let mx=Math.max(...a.map(x=>x.score));return a.filter(x=>mx-x.score<=eps).sort((x,y)=>x.finish-y.finish||x.name.localeCompare(y.name))[0]}
+function tieDomain(t){return t<0?'No valid B time beats A':t>300?'B beats A for all valid times':'B wins strictly before tie';}
+const ids=["B", "T", "gain", "dt"],out=["reward", "penalty", "net", "tie", "rawleft", "newT", "valid"];function update(){if(!safe(ids,out)){if($("chart"))$("chart").innerHTML="";return;}let B=read('B'),T=read('T'),b=read('gain'),d=read('dt'),M=2-T/300,reward=b*M,cost=(B+b)*d/300;put('reward',f(reward));put('penalty',f(cost));put('net',f(reward-cost));put('tie',f(300*reward/(B+b)));put('rawleft',f(300-T));put('newT',f(T+d));put('valid',yn(T+d<=300));}bind(ids,update);btn("main",()=>preset({"B": 70, "T": 200, "gain": 40, "dt": 40},update));btn("long",()=>preset({"T": 60, "dt": 220},update));btn("invalid",()=>preset({"T": 200, "dt": 145.454545},update));function fit(){try{if(window.frameElement)window.frameElement.style.height=Math.ceil(document.body.getBoundingClientRect().height+8)+'px'}catch(_){}}if(typeof ResizeObserver!=='undefined')new ResizeObserver(fit).observe(document.body);window.addEventListener('load',fit);</script></body></html>
