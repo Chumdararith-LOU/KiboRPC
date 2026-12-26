@@ -1,0 +1,33 @@
+const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert');
+const dir=path.join(__dirname,'../docs/source/_static/interactive/module-2.4');
+function load(name){
+ const html=fs.readFileSync(path.join(dir,name+'.html'),'utf8'),map=new Map();
+ for(const m of html.matchAll(/<(input|button|b|p|div|select)\b([^>]*)>/g)){
+  const attrs={};for(const a of m[2].matchAll(/([\w-]+)(?:="([^"]*)")?/g))attrs[a[1]]=a[2]??'';
+  if(!attrs.id)continue;
+  let v=attrs.value??(m[1]==='select'?'b':'');
+  const el={value:v,textContent:'',innerHTML:'',listeners:{},addEventListener(type,fn){this.listeners[type]=fn},checkValidity(){if(attrs.type!=='number')return true;const n=Number(this.value);return this.value!==''&&Number.isFinite(n)&&n>=Number(attrs.min)&&n<=Number(attrs.max)}};
+  map.set(attrs.id,el);
+ }
+ const get=id=>map.get(id)||null;
+ const document={getElementById:get,body:{getBoundingClientRect:()=>({height:100})}},window={addEventListener(){}};
+ const ctx=vm.createContext({document,window});
+ vm.runInContext(html.match(/<script>([\s\S]*?)<\/script>/)[1],ctx);
+ return {ctx,get,set(id,v,type='input'){get(id).value=String(v);get(id).listeners[type]()},click(id){get(id).onclick()}};
+}
+let w=load('axis-calculator');assert.equal(w.get('q').textContent,'(0.000000, 0.000000, 0.707107, 0.707107)');w.click('diag');assert.equal(w.get('q').textContent,'(0.500000, 0.500000, 0.500000, 0.500000)');w.click('turn');assert.equal(w.get('q').textContent,'(0.000000, 0.000000, 0.000000, -1.000000)');w.set('az',0);assert.equal(w.get('q').textContent,'—');w.set('t',0);assert.equal(w.get('q').textContent,'(0.000000, 0.000000, 0.000000, 1.000000)');
+w=load('composition-calculator');assert.equal(w.get('zx').textContent,'(0.5000, 0.5000, 0.5000, 0.5000)');assert.equal(w.get('xz').textContent,'(0.5000, -0.5000, 0.5000, 0.5000)');assert.equal(w.get('d').textContent,'120.000°');assert.equal(w.get('vzx').textContent,'(0.0000, 0.0000, 1.0000)');assert.equal(w.get('vxz').textContent,'(-1.0000, 0.0000, 0.0000)');w.set('x',0);assert.equal(w.get('d').textContent,'0.000°');
+w=load('rotate-calculator');assert.equal(w.get('left').textContent,'(0.7071, 0.7071, 0.0000, 0.0000)');assert.equal(w.get('full').textContent,'(0.0000, 1.0000, 0.0000, 0.0000)');w.click('force');assert.equal(w.get('out').textContent,'(0.0000, 0.0500, 0.0000)');assert.equal(w.get('mag').textContent,'0.050000 / 0.050000');w.set('az',0);assert.equal(w.get('q').textContent,'—');w.click('unitx');
+w=load('frame-calculator');assert.equal(w.get('right').textContent,'(0.0000, 1.0000, 0.0000)');assert.equal(w.get('left').textContent,'(0.0000, 0.0000, 1.0000)');w.set('turn',0);assert.equal(w.get('right').textContent,w.get('left').textContent);
+w=load('distance-calculator');assert.equal(w.get('short').textContent,'90.000000°');w.click('same');assert.equal(w.get('short').textContent,'0.000000°');assert.equal(w.get('raw').textContent,'360.000000°');w.click('flip');assert.equal(w.get('raw').textContent,'0.000000°');w.click('composite');assert.equal(w.get('short').textContent,'120.000000°');
+w=load('rotvec-calculator');assert.equal(w.get('r').textContent,'(0.000000, 0.000000, -0.174533)');w.click('short');assert.equal(w.get('r').textContent,'(0.000000, 0.000000, 1.570796)');w.set('t',0);assert.equal(w.get('direction').textContent,'Undefined at identity');
+w=load('slerp-calculator');assert.equal(w.get('s').textContent,'42.50000');assert.equal(w.get('n').textContent,'35.76876');assert(w.get('graph').innerHTML.includes('polyline'));w.click('mid');assert.equal(w.get('s').textContent,'85.00000');assert.equal(w.get('n').textContent,'85.00000');w.click('tiny');assert.equal(w.get('branch').textContent,'Near-parallel nlerp');w.set('f',2);assert.equal(w.get('s').textContent,'—');w.click('quarter');
+w=load('arc-calculator');assert.equal(w.get('end').textContent,'(0.000000, 1.000000, 0.000000)');w.click('opposite');assert.equal(w.get('end').textContent,'(-1.000000, 0.000000, 0.000000)');w.click('same');assert.equal(w.get('end').textContent,'(1.000000, 0.000000, 0.000000)');w.set('ax',0);assert.equal(w.get('end').textContent,'—');
+w=load('twist-calculator');assert.equal(w.get('twist').textContent,'30.0000°');assert.equal(w.get('projection').textContent,'0.243210');w.click('edge');assert.equal(w.get('twist').textContent,'Undefined (singular)');w.click('example');w.set('r',0);assert.equal(w.get('twist').textContent,'0.0000°');
+w=load('wrap-calculator');assert.equal(w.get('d').textContent,'350.000°');assert.equal(w.get('w').textContent,'-10.000°');assert.equal(w.get('r').textContent,'10.000°');w.set('a',-175);w.set('b',175);assert.equal(w.get('w').textContent,'10.000°');
+w=load('integration-calculator');assert.equal(w.get('rad').textContent,'0.020000');assert.equal(w.get('deg').textContent,'1.145916');w.set('dt',0);assert.equal(w.get('next').textContent,'(0.0000000, 0.0000000, 0.0000000, 1.0000000)');
+// Mathematical identities independent of project implementation.
+vm.runInContext("let seed=24;function rng(){seed=(1664525*seed+1013904223)>>>0;return seed/4294967296};function gauss(){return Math.sqrt(-2*Math.log(Math.max(1e-15,rng())))*Math.cos(2*Math.PI*rng())};function chk(ok,name){if(!ok)throw Error(name)}for(let i=0;i<1000;i++){const a=qnorm(Array.from({length:4},gauss)),b=qnorm(Array.from({length:4},gauss)),v=[rng(),rng(),rng()],u=[rng(),rng(),rng()],V=rot(a,v),U=rot(a,u),f=rng();chk(Math.abs(norm(a)-1)<1e-12,'unit norm');chk(norm(sub(mul(a,conj(a)),[0,0,0,1]))<1e-12,'inverse');chk(Math.abs(norm(V)-norm(v))<1e-12,'norm preserved');chk(Math.abs(dot(V,U)-dot(v,u))<1e-12,'dot preserved');chk(stableAngle(a,scale(a,-1))<1e-9,'double cover');chk(norm(sub(rot(conj(a),V),v))<1e-12,'roundtrip');chk(stableAngle(slerp(a,b,0),a)<1e-9&&stableAngle(slerp(a,b,1),b)<1e-9,'endpoints');chk(Math.abs(stableAngle(a,slerp(a,b,f))-f*stableAngle(a,b))<(Math.abs(dot(a,b))>.9995?1e-3:1e-8),'interpolation');const axis=unit(v),theta=.01+(Math.PI-.02)*rng();chk(norm(sub(rv(quat(axis,deg(theta))),scale(axis,theta)))<1e-10,'rotvec');chk(norm(sub(rot(arc(v,u),axis),unit(u)))<1e-9,'shortest arc');}",w.ctx);
+for(const name of ['lab-a','lab-b','lab-c','lab-d','lab-e','lab-f']){const s=fs.readFileSync(path.join(dir,name+'.html'),'utf8');assert.equal((s.match(/<details>/g)||[]).length,1)}
+assert.equal((fs.readFileSync(path.join(dir,'checkpoint-quiz.html'),'utf8').match(/<details>/g)||[]).length,8);
+console.log('PASS: 11 calculators, tested defaults, presets, invalid/zero input, 1,000 seeded quaternion property iterations, six labs and eight quiz disclosures. Simulated DOM, not browser or project tests.');

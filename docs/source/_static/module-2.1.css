@@ -1,0 +1,7 @@
+/* Scoped Module 2.1 presentation. No external fonts or dependencies. */
+.m21-figure { margin: 1.15rem 0; padding: 0; }
+.m21-figure img { width:100%; max-width:100%; height:auto; display:block; border-radius:10px; }
+.m21-photo { padding:0; border:1px solid rgba(120,140,160,.35); border-radius:12px; overflow:hidden; }
+.m21-photo img { border-radius:0; }
+.m21-photo figcaption { padding:0.75rem 1rem; font-size:.9rem; line-height:1.5; }
+.m21-frame {width:100%;border:0;display:block;margin:1rem 0;}

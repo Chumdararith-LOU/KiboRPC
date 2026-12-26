@@ -1,0 +1,405 @@
+/* Custom responsive polish for sphinx_rtd_theme — Kibo-RPC 7th Engineering Handbook */
+
+/* Hide dark-variant SVGs in light-only Read the Docs theme (dark originals stay preserved) */
+.only-dark {
+  display: none !important;
+}
+
+/* Centered comfortable reading width on wide monitors, fluid on smaller screens */
+.wy-nav-content-wrap {
+  background: #fcfcfc;
+}
+
+.wy-nav-content {
+  max-width: 960px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 1.75rem clamp(1.25rem, 4vw, 3rem) 3rem;
+  background: #fcfcfc;
+  box-sizing: border-box;
+}
+
+/* Keep prose comfortable to read on ultra-wide monitors while allowing figures,
+   tables, code blocks, and iframes to breathe naturally */
+.rst-content {
+  max-width: 100%;
+}
+
+/* Fluid media & embedded interactive widgets */
+.rst-content img,
+.rst-content svg,
+.rst-content iframe {
+  max-width: 100%;
+}
+
+figure.align-default,
+figure {
+  margin: 1.5em 0;
+  padding: clamp(0.45rem, 1.2vw, 0.85rem);
+  background: #ffffff;
+  border: 1px solid #e1e4e5;
+  border-radius: 6px;
+  box-sizing: border-box;
+}
+
+figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+figure figcaption {
+  margin-top: 0.55em;
+  font-size: 0.88em;
+  color: #555555;
+  text-align: center;
+}
+
+.rst-content iframe {
+  display: block;
+  width: 100% !important;
+  border: 1px solid #e1e4e5 !important;
+  border-radius: 6px !important;
+  background: #ffffff;
+  margin: 1em 0;
+  box-sizing: border-box;
+}
+
+/* Prevent wide tables, code blocks, and MathJax equations from overflowing mobile */
+.wy-table-responsive {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+}
+
+.wy-table-responsive table td,
+.wy-table-responsive table th {
+  white-space: normal;
+  word-break: break-word;
+}
+
+.rst-content div.highlight {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 4px;
+}
+
+.rst-content mjx-container[display="true"] {
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  padding: 0.25rem 0;
+}
+
+/* Slight polish for blockquotes */
+.rst-content blockquote {
+  border-left: 4px solid #2980b9;
+  background: #f3f6f9;
+  padding: 0.9em 1.2em;
+  margin: 1.2em 0;
+  border-radius: 0 4px 4px 0;
+}
+
+.rst-content blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+/* Ensure inline code wraps cleanly on narrow screens */
+.rst-content code.literal {
+  overflow-wrap: anywhere;
+}
+
+/* Prevent header/breadcrumbs from crowding on tablets & phones */
+@media screen and (max-width: 768px) {
+  .wy-nav-top {
+    position: sticky;
+    top: 0;
+    z-index: 200;
+  }
+
+  .rst-content :target,
+  .rst-content h1,
+  .rst-content h2,
+  .rst-content h3,
+  .rst-content h4 {
+    scroll-margin-top: 4.5rem;
+  }
+
+  .wy-nav-content {
+    padding: 1.25rem 1rem 2.5rem;
+  }
+
+  .wy-breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .wy-breadcrumbs li.wy-breadcrumbs-aside {
+    float: none;
+    margin-left: auto;
+  }
+
+  .rst-content h1 {
+    font-size: 1.65rem;
+    line-height: 1.25;
+  }
+
+  .rst-content h2 {
+    font-size: 1.32rem;
+    line-height: 1.3;
+  }
+}
+
+/* Light/Dark toggle button styling */
+.krpc-theme-toggle-wrap {
+  margin-top: 0.55rem;
+  display: flex;
+  justify-content: center;
+}
+
+.krpc-theme-toggle {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(0, 0, 0, 0.16);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.28rem 0.78rem;
+  border-radius: 999px;
+  cursor: pointer;
+  line-height: 1.3;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.krpc-theme-toggle:hover {
+  background: rgba(0, 0, 0, 0.28);
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
+.wy-nav-top {
+  position: relative;
+}
+
+.krpc-theme-toggle-mobile {
+  position: absolute;
+  right: 0.65rem;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 0.22rem 0.6rem;
+  font-size: 0.72rem;
+}
+
+/* Dark mode overrides when toggled */
+html[data-theme="dark"] .only-light {
+  display: none !important;
+}
+
+html[data-theme="dark"] .only-dark {
+  display: block !important;
+}
+
+html[data-theme="dark"] body,
+html[data-theme="dark"] .wy-body-for-nav,
+html[data-theme="dark"] .wy-nav-content-wrap,
+html[data-theme="dark"] .wy-nav-content {
+  background: #13161b;
+  color: #e2e8f0;
+}
+
+/* Dark mode sidebar — matches canvas cleanly (no glaring white expanded tree) */
+html[data-theme="dark"] .wy-nav-side {
+  background: #0d1117;
+  border-right: 1px solid #232a36;
+}
+
+html[data-theme="dark"] .wy-side-nav-search {
+  background: #1e4b73;
+}
+
+html[data-theme="dark"] .wy-side-nav-search input[type="text"] {
+  background: #0d1117;
+  color: #e2e8f0;
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+html[data-theme="dark"] .wy-side-nav-search input[type="text"]::placeholder {
+  color: #94a3b8;
+}
+
+html[data-theme="dark"] .wy-nav-top {
+  background: #1e4b73;
+}
+
+html[data-theme="dark"] .wy-menu-vertical p.caption {
+  color: #60a5fa;
+}
+
+html[data-theme="dark"] .wy-menu-vertical a {
+  color: #cbd5e1;
+}
+
+html[data-theme="dark"] .wy-menu-vertical a:hover {
+  background: #1b2230;
+  color: #f8fafc;
+}
+
+html[data-theme="dark"] .wy-menu-vertical li.current {
+  background: #151b26;
+}
+
+html[data-theme="dark"] .wy-menu-vertical li.current > a,
+html[data-theme="dark"] .wy-menu-vertical li.on a {
+  background: #1b2434;
+  color: #f1f5f9;
+  border-top-color: #263142;
+  border-bottom-color: #263142;
+}
+
+html[data-theme="dark"] .wy-menu-vertical li.current > a:hover {
+  background: #232e42;
+}
+
+html[data-theme="dark"] .wy-menu-vertical li.toctree-l2.current > a,
+html[data-theme="dark"] .wy-menu-vertical li.toctree-l2.current li.toctree-l3 > a {
+  background: #151b26;
+  color: #cbd5e1;
+}
+
+html[data-theme="dark"] .wy-menu-vertical li.toctree-l2 a {
+  color: #b6c2d2;
+}
+
+html[data-theme="dark"] .wy-menu-vertical li.toctree-l2 a:hover,
+html[data-theme="dark"] .wy-menu-vertical li.toctree-l2.current li.toctree-l3 > a:hover,
+html[data-theme="dark"] .wy-menu-vertical li.toctree-l3 a:hover {
+  background: #232e42;
+  color: #f8fafc;
+}
+
+html[data-theme="dark"] .wy-menu-vertical li.toctree-l3.current > a {
+  background: #1d2738;
+  color: #60a5fa;
+}
+
+html[data-theme="dark"] .wy-menu-vertical li.current a span.toctree-expand,
+html[data-theme="dark"] .wy-menu-vertical li span.toctree-expand {
+  color: #7c8aa0;
+}
+
+html[data-theme="dark"] .wy-side-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #2c3440 transparent;
+}
+
+html[data-theme="dark"] .rst-content h1,
+html[data-theme="dark"] .rst-content h2,
+html[data-theme="dark"] .rst-content h3,
+html[data-theme="dark"] .rst-content h4,
+html[data-theme="dark"] .rst-content h5,
+html[data-theme="dark"] .rst-content h6,
+html[data-theme="dark"] .rst-content strong,
+html[data-theme="dark"] .rst-content dt {
+  color: #f1f5f9;
+}
+
+html[data-theme="dark"] .rst-content p,
+html[data-theme="dark"] .rst-content li,
+html[data-theme="dark"] .rst-content dd,
+html[data-theme="dark"] .rst-content .wy-breadcrumbs {
+  color: #cbd5e1;
+}
+
+html[data-theme="dark"] .rst-content a,
+html[data-theme="dark"] .wy-breadcrumbs a {
+  color: #60a5fa;
+}
+
+html[data-theme="dark"] .rst-content a:visited {
+  color: #a78bfa;
+}
+
+html[data-theme="dark"] .rst-content hr,
+html[data-theme="dark"] .wy-breadcrumbs {
+  border-color: #2c3440;
+}
+
+html[data-theme="dark"] figure.align-default,
+html[data-theme="dark"] figure {
+  background: #1b1f27;
+  border-color: #2c3440;
+}
+
+html[data-theme="dark"] figure figcaption {
+  color: #94a3b8;
+}
+
+html[data-theme="dark"] .rst-content iframe {
+  border-color: #2c3440 !important;
+  background: #1b1f27;
+}
+
+html[data-theme="dark"] .rst-content blockquote {
+  background: #1b2230;
+  border-left-color: #60a5fa;
+  color: #e2e8f0;
+}
+
+html[data-theme="dark"] .rst-content code.literal,
+html[data-theme="dark"] .rst-content tt.literal {
+  background: #1e2430;
+  border-color: #323b4a;
+  color: #f8fafc;
+}
+
+html[data-theme="dark"] .rst-content div.highlight {
+  border: 1px solid #2c3440;
+}
+
+html[data-theme="dark"] .rst-content table.docutils,
+html[data-theme="dark"] .rst-content table.field-list {
+  border-color: #2c3440;
+}
+
+html[data-theme="dark"] .rst-content table.docutils thead th {
+  background: #1e2430;
+  color: #f1f5f9;
+  border-color: #2c3440;
+}
+
+html[data-theme="dark"] .rst-content table.docutils tbody td {
+  background: #161a21;
+  color: #cbd5e1;
+  border-color: #2c3440;
+}
+
+html[data-theme="dark"] .rst-content table.docutils tbody tr:nth-child(2n-1) td {
+  background: #1b2029;
+}
+
+html[data-theme="dark"] .rst-footer-buttons .btn-neutral {
+  background: #1e2430 !important;
+  border-color: #323b4a !important;
+  color: #e2e8f0 !important;
+}
+
+html[data-theme="dark"] .rst-footer-buttons .btn-neutral:hover {
+  background: #273041 !important;
+}
+
+html[data-theme="dark"] footer {
+  color: #94a3b8;
+}
+
+/* Extra room for tall interactive widgets on very narrow phones */
+@media screen and (max-width: 480px) {
+  .wy-nav-content {
+    padding: 1rem 0.75rem 2rem;
+  }
+
+  .rst-content iframe {
+    min-height: 460px;
+  }
+}

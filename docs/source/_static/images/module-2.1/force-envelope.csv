@@ -1,0 +1,5 @@
+direction,force_N,accel_m_s2,time_s_to_0.25,distance_m_to_0.25
+Nose ±x,0.181,0.0563,4.44,0.555
+±z,0.122,0.0379,6.59,0.824
+±y,0.0996,0.031,8.07,1.009
+Weakest diagonal,0.071,0.0221,11.32,1.415

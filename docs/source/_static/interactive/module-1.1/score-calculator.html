@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mission score calculator</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--fg:#172334;--muted:#52647b;--line:#cbd5e1;--panel:#f2f5f9;--accent:#2458bb;--good:#137c40}
+@media(prefers-color-scheme:dark){:root{--bg:#1b1d21;--fg:#e9edf4;--muted:#b6c3d3;--line:#566372;--panel:#272c34;--accent:#8bb3ff;--good:#78d59a}}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--fg);font:16px system-ui,sans-serif;margin:0;padding:12px}main{border:1px solid var(--line);border-radius:12px;padding:18px}h2{font-size:21px;margin:0 0 14px}label{display:block;font-weight:600}input[type=range]{width:100%;accent-color:var(--accent);margin:7px 0 15px}select,button{font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--fg)}select{width:100%;margin:5px 0 15px}.check{display:flex;gap:10px;align-items:start;font-weight:400;margin-bottom:15px}.check input{margin-top:4px;accent-color:var(--accent)}.numbers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.num{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px}.num small{display:block;color:var(--muted)}output{font-size:22px;font-weight:700;display:block}.final{color:var(--good)}p{font-size:13px;color:var(--muted);line-height:1.5;margin:12px 0 0}.line{display:flex;justify-content:space-between;gap:10px}.bar{height:12px;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:10px 0}.bar div{height:100%;background:var(--accent);width:52.72%}button{margin-top:12px;cursor:pointer}@media(max-width:360px){.numbers{grid-template-columns:1fr}}
+</style></head><body><main>
+<h2>Mission score calculator</h2>
+<label for="course">Course difficulty</label>
+<select id="course"><option value="6">Easy (6)</option><option value="8" selected>Normal (8)</option><option value="10">Hard (10)</option><option value="12">Very hard (12)</option></select>
+<div class="line"><label for="count">Counted Lv3 checkpoints</label><strong id="count-label">8 / 8</strong></div>
+<input id="count" type="range" min="0" max="8" step="1" value="8">
+<label class="check"><input id="goal" type="checkbox" checked disabled>All checkpoints passed and goal validated (G = 1)</label>
+<div class="line"><label for="time">Scored mission time</label><strong id="time-label">158.16 s</strong></div>
+<input id="time" type="range" min="0" max="300" step="0.01" value="158.16">
+<div class="bar" aria-hidden="true"><div id="spent"></div></div>
+<div class="numbers" aria-live="polite">
+<div class="num"><small>Known base points</small><output id="base">110</output></div>
+<div class="num"><small>Time multiplier</small><output id="multi">1.4728×</output></div>
+<div class="num"><small>Known-model score</small><output class="final" id="score">162.01</output></div>
+<div class="num"><small>Points lost per extra second</small><output id="slope">0.367</output></div>
+</div>
+<p id="note">The model includes Lv3 points and the completion bonus. Lower-grade points are not established. All counted Lv3 checkpoints include the goal when validated. A 0-second run is a mathematical limit, not a feasible mission.</p>
+<button id="reset" type="button">Reset to W12 Normal</button>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const calc=(n,g,t)=>{const base=10*n+30*Number(g),multi=2-t/300;return {base,multi,score:base*multi,slope:base/300}};
+function update(){
+ const total=Number($('course').value);$('count').max=total;
+ const count=Math.min(Number($('count').value),total);$('count').value=count;
+ if(count===total){$('goal').checked=true;$('goal').disabled=true;}else{$('goal').disabled=false;}
+ const time=Number($('time').value),g=$('goal').checked;
+ const v=calc(count,g,time);
+ $('count-label').textContent=count+' / '+total;$('time-label').textContent=time.toFixed(2)+' s';
+ $('base').textContent=v.base;$('multi').textContent=v.multi.toFixed(4)+'×';$('score').textContent=v.score.toFixed(2);$('slope').textContent=v.slope.toFixed(3);$('spent').style.width=time/300*100+'%';
+ $('note').textContent='Known Lv3-only model; lower-grade point values are unconfirmed. '+(count<total&&g?'Completion bonus retained because all checkpoints passed; other checkpoints may be Lv1 or Lv2, whose points are not included. ':count<total&&!g?'Incomplete: completion bonus is zero. The count supplied must already reflect goal-validation rules. ':'')+'A 0-second run is a mathematical limit, not feasible.';
+}
+$('course').addEventListener('change',()=>{$('count').max=$('course').value;$('count').value=$('course').value;$('goal').checked=true;update();});
+['count','goal','time'].forEach(id=>$(id).addEventListener('input',update));
+$('reset').addEventListener('click',()=>{$('course').value='8';$('count').max='8';$('count').value='8';$('goal').checked=true;$('time').value='158.16';update()});update();
+</script></body></html>

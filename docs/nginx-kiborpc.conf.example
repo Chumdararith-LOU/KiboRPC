@@ -1,0 +1,34 @@
+# Example Nginx server block for Kibo-RPC 7th Engineering Handbook
+# Save to: /etc/nginx/sites-available/kiborpc-docs
+# Enable:  sudo ln -s /etc/nginx/sites-available/kiborpc-docs /etc/nginx/sites-enabled/
+# Test:    sudo nginx -t && sudo systemctl reload nginx
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name docs.example.com;  # Replace with your domain or server IP
+
+    root /var/www/kiborpc-docs;    # Must match DEPLOY_PATH secret in GitHub Actions
+    index index.html;
+
+    # Compression for fast SVG, CSS, JS, and HTML loading
+    gzip on;
+    gzip_types text/plain text/css application/javascript image/svg+xml application/json;
+    gzip_min_length 1024;
+
+    # Static assets cache
+    location /_static/ {
+        expires 7d;
+        add_header Cache-Control "public, no-transform";
+    }
+
+    # Main site
+    location / {
+        try_files $uri $uri/ =404;
+    }
+
+    # Security headers (keeps same-origin iframes working for interactive widgets)
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+}
