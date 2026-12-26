@@ -6,4 +6,6 @@ Checkpoint geometry, grading bands, pose/roll evaluation, judge contracts, and p
 :maxdepth: 1
 
 module-4.1
+module-4.2
+module-4.3
 ```
