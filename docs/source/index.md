@@ -9,6 +9,7 @@ control systems, mission planning, simulation tooling, and optimization results.
 
 part-01-foundations/index
 part-02-robot-physics/index
+part-03-ros-and-jaxa-pipeline/index
 part-03-control-systems/index
 part-04-mission-planning/index
 part-05-simulation/index

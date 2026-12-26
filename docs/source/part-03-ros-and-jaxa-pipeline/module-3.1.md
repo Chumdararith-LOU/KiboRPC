@@ -1,0 +1,765 @@
+# Module 3.1 — ROS in Plain English
+
+**Lesson 11 — Radio broadcasts, phone calls, taxi orders, and the missing message that cost an entire mission**
+
+**Part 3: ROS and JAXA's pipeline** · Prerequisites: Modules 1.1–2.7 · Suggested study time: 90–120 minutes
+
+```{raw} html
+<figure class="m31-figure m31-photo"><img src="../_static/images/module-3.1/photos/int-ball2-nasa-2024.jpg" alt="The real Int-Ball2 floating in Kibo, photographed 27 February 2024." loading="lazy"><figcaption>The real Int-Ball2 floating in Kibo, photographed 27 February 2024. Photo: <a href="https://commons.wikimedia.org/wiki/File:Iss070e102490.jpg">NASA Johnson Space Center</a> · Public domain (NASA); reused for continuity.</figcaption></figure>
+```
+
+## 1. What we are learning today
+
+In Part 2 we learned how to calculate the force and torque that Int-Ball2 needs. We know why its fans must cooperate, why we cannot instantly stop in microgravity, and why saturation can change the direction of a command.
+
+But even a mathematically perfect controller is useless if its command never reaches the fans, or if the judge never receives the signal that tells it to begin grading.
+
+Today we study the communication layer: **ROS 1 (Robot Operating System)**. This project uses ROS 1 APIs such as `rospy`, `rosgraph`, and `actionlib`, not ROS 2 discovery.
+
+By the end you should be able to:
+
+- Explain how nodes, topics, services, actions, parameters, and bags work.
+- Distinguish registration from a live connection.
+- Read the ROS interfaces in the project files and choose the correct pattern.
+- Calculate message rates, control-cycle costs, and simulated versus wall time.
+- Explain the E6 failure and W6 publisher investigation.
+- Rebuild the mission graph and run a miniature ROS experiment without ROS installed.
+
+Project-specific timings, excerpts and trial observations come from the supplied Module 3.1 source. The teaching models are independent explanations, not new executions of the official simulator or judge.
+
+## 2. ROS is a communication system, not the robot's brain
+
+Imagine a small team. One employee estimates where the robot is. Another chooses its next destination. Another translates force into eight fan duties. A referee determines whether a checkpoint qualifies.
+
+We could combine everything in one enormous program. Instead ROS lets independently running programs exchange typed information, so each can have its own responsibility.
+
+```{raw} html
+<figure class="m31-figure"><img src="../_static/images/module-3.1/ros-team.svg" alt="Separate programs cooperate through ROS" loading="lazy"></figure>
+```
+
+A **node** is a participant in the ROS graph. Our program is named `/krpc_user`. It coordinates the mission. Other nodes perform navigation, controller, fan and simulator functions.
+
+A **message** is a structured packet. The `WrenchStamped` message includes a header and a wrench (three force and three torque components). It does not magically move the robot: a downstream node must receive it and act.
+
+The source estimates about ten programs in the robot software team, about 25 distinct ROS APIs in the nine files, and roughly 120 lines of fake ROS. These are source-reported approximations, not a new inventory.
+
+## 3. The four patterns: choose the tool that fits
+
+Imagine an office with four different communication systems.
+
+```{raw} html
+<figure class="m31-figure"><img src="../_static/images/module-3.1/four-patterns.svg" alt="Pick the pattern that fits the job" loading="lazy"></figure>
+```
+
+| Pattern | Analogy | Example | Reason |
+|---|---|---|---|
+| Topic | Radio station | `/ctl/wrench` | Stream fresh commands |
+| Service | Phone call | `/mission/get_checkpoints` | Ask for a particular answer |
+| Action | Taxi dispatch ticket | `/event/checkpoint_passed` | Track a long job while working |
+| Parameter | Noticeboard | `/ib2_user/ready` | Read the current flag |
+
+A parameter is a shared configuration mechanism, not a streaming transport. Calling the parameter server involves a request and can take time; it is not inherently nonblocking.
+
+```{raw} html
+<iframe class="m31-frame" title="Choose a ROS communication pattern" src="../_static/interactive/module-3.1/primitive-picker.html" height="700" loading="lazy" style="width:100%;border:0;display:block"></iframe>
+```
+
+A reusable rule: **stream → topic; ask → service; long job → action; configuration → parameter.** The chosen interface must meet actual requirements. Coordinate important one-off events carefully when the interface cannot be changed.
+
+## 4. Topic: a radio broadcast with no recording by default
+
+```{raw} html
+<figure class="m31-figure m31-photo"><img src="../_static/images/module-3.1/photos/radio-studio.jpg" alt="A real radio broadcast studio; a late listener cannot hear a past unrecorded broadcast." loading="lazy"><figcaption>A real radio broadcast studio; a late listener cannot hear a past unrecorded broadcast. Photo: <a href="https://commons.wikimedia.org/wiki/File:Radio_Studio.jpg">Limsj</a> · CC BY-SA 4.0 <a href="https://creativecommons.org/licenses/by-sa/4.0/">license</a>; resized preview.</figcaption></figure>
+```
+
+You turn on a radio at 10:01. The presenter made an important announcement at 10:00. You cannot hear that past announcement just because you tuned in later.
+
+That is a normal, unlatched ROS topic.
+
+```{raw} html
+<figure class="m31-figure"><img src="../_static/images/module-3.1/topic-broadcast.svg" alt="A connected subscriber gets new messages" loading="lazy"></figure>
+```
+
+A publisher sends samples on a named channel. Multiple subscribers can receive messages from all active publishers, subject to connection, queue and processing behavior. A topic is neither a shared variable nor an archive.
+
+Losing an old `/sensor_fusion/navigation` update may be tolerable if another arrives promptly. Losing the only `"Mission Start"` on `/gs/data` is different: there may never be another one.
+
+```{raw} html
+<figure class="m31-figure"><img src="../_static/images/module-3.1/event-vs-stream.svg" alt="A lost sample is not the same as a lost event" loading="lazy"></figure>
+```
+
+TCPROS provides a reliable ordered byte stream while the connection is working, but does not guarantee that a callback processed a message or that a disconnected or overloaded subscriber saw it. There is no automatic application-level acknowledgement.
+
+## 5. Latching: pin the latest message to the noticeboard
+
+A latched publisher keeps its last published message and sends it to a newcomer when that subscriber connects. It is the latest message per latched publisher, not a history of every message. The publisher must still exist.
+
+```{raw} html
+<figure class="m31-figure"><img src="../_static/images/module-3.1/latching.svg" alt="Late subscriber: unlatched versus latched" loading="lazy"></figure>
+```
+
+For a static map or configuration state this is convenient. For a one-time "start this mission now" event, replaying an old announcement could cause incorrect semantics unless the receiver handles identity and deduplication. The supplied project says `/gs/data` is unlatched. We cannot simply change the official interface, nor assume repeating the event is safe.
+
+We will experiment with early publish, connection-gated publish, and a hypothetical latched publisher in Lab E.
+
+## 6. Service: a phone call that waits for an answer
+
+```{raw} html
+<figure class="m31-figure m31-photo"><img src="../_static/images/module-3.1/photos/telephone.jpg" alt="A real Model 500 desk telephone from 1967, photographed in 2024; analogy for a request and response." loading="lazy"><figcaption>A real Model 500 desk telephone from 1967, photographed in 2024; analogy for a request and response. Photo: <a href="https://commons.wikimedia.org/wiki/File:Model_500_Telephone.jpg">Starbucks Guy</a> · CC BY-SA 4.0 <a href="https://creativecommons.org/licenses/by-sa/4.0/">license</a>; resized preview.</figcaption></figure>
+```
+
+Call the course office: "Please give me the list of checkpoints." You wait for the answer, then continue.
+
+```{raw} html
+<figure class="m31-figure"><img src="../_static/images/module-3.1/service-flow.svg" alt="Service: request → wait → reply" loading="lazy"></figure>
+```
+
+```python
+rospy.wait_for_service(name, timeout=WAIT_SERVICE_S)
+res = proxy()
+```
+
+The first line waits for the service to be available. The second calls it. A 10 s availability wait is not automatically a 10 s response deadline. The supplied `user_template` wraps its services with three retries and a 10 s wait; check whether the code means three attempts total or three retries after an initial attempt. Retrying a side-effecting request may be unsafe if the operation succeeded but the response was lost.
+
+At 50 Hz, a control loop should issue a fresh command every:
+
+$$
+T=\frac{1}{50}=0.02\ \text{s}=20\ \text{ms}.
+$$
+
+If the same thread blocks for 1 s, approximately 50 scheduling opportunities pass without a fresh command. At 3 s, approximately 150 pass. The robot may still be acting on its last command.
+
+Services are not inherently bad for robots: a separate thread could handle a blocking call, or the call can occur outside time-critical motion. But action semantics give our existing loop a suitable job lifecycle.
+
+## 7. Action: a taxi order with a ticket number
+
+```{raw} html
+<figure class="m31-figure m31-photo"><img src="../_static/images/module-3.1/photos/taxis.jpg" alt="Taxis lined up in Seattle; analogy for ordering and tracking a long-running job." loading="lazy"><figcaption>Taxis lined up in Seattle; analogy for ordering and tracking a long-running job. Photo: <a href="https://commons.wikimedia.org/wiki/File:Taxis_lining_up.jpg">Jan Tik</a> · CC BY 2.0 <a href="https://creativecommons.org/licenses/by/2.0/">license</a>; resized preview.</figcaption></figure>
+```
+
+You request a taxi. You can continue working while the car is coming, check progress, cancel and eventually receive a result.
+
+An action follows the same pattern: send a goal, receive status/feedback, collect a terminal result or request cancellation.
+
+```{raw} html
+<figure class="m31-figure"><img src="../_static/images/module-3.1/action-five-topics.svg" alt="Actionlib uses five named topic channels" loading="lazy"></figure>
+```
+
+ROS 1 actionlib uses five topics under an action namespace: goal, cancel, status, feedback and result. The library tracks a goal's state. This is not an unconditional delivery guarantee or permanent history: jobs may fail, be rejected, or be preempted.
+
+```python
+client.wait_for_server(rospy.Duration(WAIT_ACTION_S))
+client.send_goal(goal)
+ready = client.wait_for_result(rospy.Duration(0.001))
+if ready:
+    res = client.get_result()
+# If needed, request cancellation:
+client.cancel_goal()
+```
+
+Sending a goal does not wait for completion. The 1 ms wait is a short ROS-time poll, not literally zero blocking or a hard real-time wall-clock limit. A paused simulation can affect ROS-time waits.
+
+## 8. Why checkpoint overlap works
+
+Source-reported first verdicts take 2.7–3.7 s, while later ones take around 0.8 s. A one-second wait is a useful illustration.
+
+```{raw} html
+<figure class="m31-figure"><img src="../_static/images/module-3.1/overlap-timeline.svg" alt="One-second verdict: block or keep controlling?" loading="lazy"></figure>
+```
+
+If our 50 Hz loop waits for the verdict for one second, it misses approximately 50 scheduling opportunities. Instead, it can send the action goal, keep updating the control and navigation state, and check the result each cycle.
+
+For a simplified budget using the same time basis:
+
+$$
+\frac{1\ \text{ms}}{20\ \text{ms}}\times100=5\%.
+$$
+
+That nominally leaves 19 ms for other work if a poll really takes 1 ms. Real callback and scheduling overhead are not included.
+
+```{raw} html
+<iframe class="m31-frame" title="Service vs action: control-cycle budget" src="../_static/interactive/module-3.1/loop-budget.html" height="700" loading="lazy" style="width:100%;border:0;display:block"></iframe>
+```
+
+This enables v2.3's overlap feature. But reporting while controlling is not permission to leave a checkpoint before the required judge evaluation. Continue or change motion only when the state machine and competition rules permit it.
+
+## 9. Preemption and cancellation: ask, then verify
+
+Imagine you cancel your taxi because you ordered a different one. You should confirm the first cancellation rather than assume the driver stopped.
+
+```{raw} html
+<figure class="m31-figure"><img src="../_static/images/module-3.1/cancel-ack.svg" alt="Cancellation is a request, not a completed stop" loading="lazy"></figure>
+```
+
+The original source reports E2: JAXA's controller checks `isPreemptRequested`. A new goal can preempt the current one under the server policy. However `SimpleActionClient.send_goal` does not itself send a cancellation of a previously tracked goal.
+
+The source describes `keep_pose_release` interfering about 8 ms after the first command and v1.5 retrying. E1 taught another lesson: `cancel_goal()` sends a request and returns while the goal may still be running.
+
+A clean handoff:
+
+1. Request cancellation.
+2. Wait for the expected terminal state, with a bounded failure policy.
+3. Verify the controller is safe to hand over.
+4. Send the next job.
+
+A terminal software state is not automatically proof that physical actuators have stopped. Check the controller's actual contract.
+
+## 10. Parameters and the other tools
+
+```python
+rospy.set_param('/ib2_user/ready', True)
+```
+
+```{raw} html
+<figure class="m31-figure"><img src="../_static/images/module-3.1/parameter-board.svg" alt="Parameter server: one current value" loading="lazy"></figure>
+```
+
+A node can retrieve the current boolean later. The value may outlive the node that set it while the parameter server remains available, so stale readiness is possible. Reset it according to the platform's contract.
+
+Two additional tools are not extra communication primitives:
+
+- **rosbag** records selected messages for later analysis and replay; it cannot record packets it never received.
+- **`/rosout`** is the shared ROS log topic.
+
+## 11. Master: the directory, not the message highway
+
+Imagine reception gives you your colleague's extension. After you call the colleague, reception is no longer part of the conversation.
+
+```{raw} html
+<figure class="m31-figure"><img src="../_static/images/module-3.1/master-direct.svg" alt="Directory access and payload are different" loading="lazy"></figure>
+```
+
+The master maintains registrations of publishers, subscribers and services; it helps with discovery and hosts the parameter server. The actual topic/service payload normally travels directly between the nodes.
+
+If the master dies, established healthy connections may continue as long as they remain established. New discovery, parameter operations and some reconnection paths may fail. The robot as a whole is not guaranteed to keep functioning.
+
+## 12. Registration is not connection
+
+```{raw} html
+<figure class="m31-figure"><img src="../_static/images/module-3.1/connection-lifecycle.svg" alt="TCPROS: registration, negotiation, data" loading="lazy"></figure>
+```
+
+In a typical TCPROS connection:
+
+1. A publisher registers its topic and XML-RPC address.
+2. A subscriber registers interest. The master returns existing publisher addresses or notifies subscribers of new publishers through publisherUpdate.
+3. The **subscriber** contacts the publisher's XML-RPC API using requestTopic to negotiate transport.
+4. They connect via TCPROS and exchange headers.
+5. The publisher sends message data directly to the subscriber.
+
+The registration order can differ. The master does not itself establish the TCPROS data connection. It does not normally give subscriber addresses to a publisher to make the publisher initiate that connection.
+
+```{raw} html
+<figure class="m31-figure"><img src="../_static/images/module-3.1/registered-connected.svg" alt="Same registered judge; different network state" loading="lazy"></figure>
+```
+
+A directory entry can be correct while the actual connection is not established. That is the dangerous window for a one-off event.
+
+## 13. E6: the broadcast nobody heard
+
+```{raw} html
+<figure class="m31-figure"><img src="../_static/images/module-3.1/e6-timeline.svg" alt="E6: a 3.660-second connection gap" loading="lazy"></figure>
+```
+
+According to the supplied E6 log:
+
+- 16:11:18.996: the API node sent "Mission Start" on /gs/data. The judge was registered, but its transport connection was not ready.
+- 16:11:22.656: the judge connected.
+
+Subtract the seconds and milliseconds:
+
+$$
+22.656-18.996=3.660\ \text{s}.
+$$
+
+At a hypothetical 50 events/s on the same time basis, this spans 183 periods. But Mission Start was not a 50 Hz stream: one message was sent, and no replacement arrived automatically.
+
+The source reports 9 of 12 checkpoints at Lv3 and arrival at the goal at 256.3 s, yet a score of zero. No result.json, empty data.log, and a 600 s watchdog. Subsequent reports were rejected as before mission start.
+
+```{raw} html
+<figure class="m31-figure"><img src="../_static/images/module-3.1/e6-outcome.svg" alt="Excellent motion cannot repair a missing start event" loading="lazy"></figure>
+```
+
+Imagine submitting every answer in an examination, only to discover the exam system never registered your session start. Your answers may be excellent, but the system cannot grade them as part of that session.
+
+## 14. Two questions, three XML-RPC operations
+
+```{raw} html
+<figure class="m31-figure"><img src="../_static/images/module-3.1/gate-calls.svg" alt="Three API operations answer two readiness questions" loading="lazy"></figure>
+```
+
+The v1.4 gate in judge_link.py asks:
+
+- getSystemState(): who registered interest? The returned tables contain publishers, subscribers and services.
+- lookupNode(API_NODE): what XML-RPC address belongs to the publisher?
+- getBusInfo(caller_id): which actual transport connections does that node report?
+
+```python
+master = rosgraph.Master(caller_id)
+_, subs, _ = master.getSystemState()
+uri = master.lookupNode(API_NODE)
+code, msg, rows = ServerProxy(uri).getBusInfo(caller_id)
+```
+
+Here we inspect the publisher of /gs/data. The source excerpt uses a name test for registered judges and collects peers on the target topic.
+
+```{raw} html
+<figure class="m31-figure"><img src="../_static/images/module-3.1/bus-row.svg" alt="Read the transport row by field" loading="lazy"></figure>
+```
+
+The basic documented fields include connection ID, destination identifier, direction, transport, topic and connected status (where provided); implementations may append data. The destination is not guaranteed to be a node name; it may be an XML-RPC URI or other peer identifier. Verify the actual response and normalize the identifier.
+
+Defensive teaching pseudocode, not a claim about the submission:
+
+```python
+# Normalize peer identifiers to known registered node names.
+if code != 1:
+    return UNKNOWN
+connected = {
+    peer_name(row[1])
+    for row in rows
+    if len(row) >= 6
+    and row[2] in ('o', 'b')
+    and row[4] == '/gs/data'
+    and row[5] is True
+}
+missing = registered_judges - connected
+return bool(registered_judges) and not missing
+```
+
+If the implementation lacks a connected flag, handle its documented transport status rather than treating every row as ready. The inspection is a transport snapshot, not proof of application-level receipt; a connection can fail after inspection. An application acknowledgement would be needed to confirm processing if the official interface supported one.
+
+The check uses connection bookkeeping, not simulator truth. Use only interfaces and behavior authorized by competition rules.
+
+## 15. The bounded gate: wait intelligently, not forever
+
+If the judge is registered, it may be initializing slowly. Give it a longer chance to connect. If no judge is visible, the source waits more briefly rather than stall a judge-less environment.
+
+```{raw} html
+<figure class="m31-figure"><img src="../_static/images/module-3.1/gate-decision.svg" alt="Bound the wait, then report the outcome" loading="lazy"></figure>
+```
+
+| Situation | Source policy |
+|---|---|
+| Judge registered but not connected | Up to 45 s |
+| No judge visible or check failed | Short 5 s fallback; verify implementation |
+| Every expected judge connected | Announce start |
+| Budget expires | Warn and follow source fallback |
+
+If the judge connects after 10 s and registration is immediately visible, a 45 s budget leaves 35 s of headroom. A 60 s delay lies outside that budget.
+
+```{raw} html
+<iframe class="m31-frame" title="Experiment: registration versus transport readiness" src="../_static/interactive/module-3.1/gate-simulator.html" height="700" loading="lazy" style="width:100%;border:0;display:block"></iframe>
+```
+
+The source reports dry runs at connection delays 0, 3.7, 10 and 30 s scored, while 60 s was lost. The widget uses simplified polling and deadline equality rules; a real boundary is implementation dependent.
+
+## 16. One message starts the judge's clock
+
+```{raw} html
+<figure class="m31-figure"><img src="../_static/images/module-3.1/one-clock.svg" alt="A single received event initializes judge timing" loading="lazy"></figure>
+```
+
+C1 (2026-12-08), as described in the supplied material, exercised the shipped judge.py with fake ROS. The judge started its mission clock only when the "Mission Start" string arrived on /gs/data. The source also notes commented-out early movement detection. This package has not independently obtained or executed that judge.
+
+Distinguish the platform service response that initiates the mission procedure from actual reception of the event that initializes the judge's measured mission state. A missed start event can leave the judge waiting while the robot moves.
+
+The gate's purpose is to prevent broken runs, not exploit the clock. Follow the competition's actual start, movement and finish rules; lack of an enforcement check is not permission to move early.
+
+## 17. Two publishers: does the faster one win?
+
+Suppose ours sends 50 wrench messages/s and another sends 200. With ideal delivery over one second:
+
+$$
+N=50+200=250,
+\qquad p_{ours}=\frac{50}{250}=20\%.
+$$
+
+$$
+p_{other}=\frac{200}{250}=80\%.
+$$
+
+```{raw} html
+<figure class="m31-figure"><img src="../_static/images/module-3.1/publisher-shares.svg" alt="50 + 200 = 250 ideal messages per second" loading="lazy"></figure>
+```
+
+That is a 1:4 message-count ratio. At 200 vs 200 Hz, each ideally contributes half. ROS does not choose a topic owner by publication rate. Both streams arrive interleaved, with no global ordering guarantee between publishers.
+
+**Important:** the ratio is a fraction of published (or ideally delivered) samples, not necessarily a fraction of actuation time or commands consumed. A latest-value reader can sample at a fixed rate. Relative phase, queue and arrival times determine which command is active at a particular read.
+
+```{raw} html
+<figure class="m31-figure"><img src="../_static/images/module-3.1/latest-consumer.svg" alt="Consumer phase can change which command is read" loading="lazy"></figure>
+```
+
+Example: ours at 0, 20, 40 ms; the other at 2, 7, 12, 17, 22, 27, 32, 37 ms. A reader at 1, 21, 41 ms sees ours every time; a reader at 19, 39, 59 ms sees the other every time despite the same ideal 1:4 count ratio.
+
+```{raw} html
+<iframe class="m31-frame" title="Two publishers and a latest-value consumer" src="../_static/interactive/module-3.1/publisher-simulator.html" height="900" loading="lazy" style="width:100%;border:0;display:block"></iframe>
+```
+
+The mechanism is plausible. Establishing the cause requires evidence that the second publisher was actually active.
+
+## 18. Why keep only one outgoing wrench in the queue?
+
+Imagine that the robot needs "brake now" but the sender still has unsent "accelerate" commands in its outbox.
+
+```{raw} html
+<figure class="m31-figure"><img src="../_static/images/module-3.1/queue-one.svg" alt="Queue capacity changes which unsent items remain" loading="lazy"></figure>
+```
+
+```python
+self.pub = rospy.Publisher(
+    '/ctl/wrench', WrenchStamped, queue_size=1)
+```
+
+The asynchronous publisher-side queue is bounded to one waiting item. Under overload, old unsent items can be discarded in favor of newer ones. This does not eliminate transport buffers, packets in flight, subscriber queues, callback delay or every stale command.
+
+In our deliberately simplified model, five commands are generated before a link can accept another. Capacity one keeps command 5. Capacity three keeps 3, 4, 5 and may send the older command first.
+
+```{raw} html
+<iframe class="m31-frame" title="What survives in a bounded waiting queue?" src="../_static/interactive/module-3.1/queue-simulator.html" height="700" loading="lazy" style="width:100%;border:0;display:block"></iframe>
+```
+
+A sensible queue helps freshness. It does not guarantee real-time delivery.
+
+## 19. W6: the hypothesis that a publisher table challenged
+
+The source describes a suspicious web-run disturbance. The team considered whether an unexpected node was competing with our wrench stream. The 50-versus-200 calculation made the mechanism plausible.
+
+```{raw} html
+<figure class="m31-figure"><img src="../_static/images/module-3.1/w6-evidence.svg" alt="W6: hypothesis → record → conclusion" loading="lazy"></figure>
+```
+
+The investigation used probe_bag.py and publishers.txt. The supplied results show only /krpc_user and /ctl_only as publishers on /ctl/wrench in the observed records. During fan-mode legs /ctl_only was reported silent. Our duty reportedly peaked at 0.975 with no fan-mode saturation.
+
+No recorded rogue third publisher was found. The supplied interpretation instead points to gravity pulses and hand-back while moving (Modules 2.6–2.7). Neither that cause nor the actual bag is independently reproduced here; absence from a recording cannot exclude messages outside its coverage.
+
+**The lesson: test the premise before optimizing for a plausible mechanism.**
+
+```{raw} html
+<figure class="m31-figure m31-photo"><img src="../_static/images/module-3.1/photos/onishi-intball2.jpg" alt="JAXA astronaut Takuya Onishi monitors Int-Ball2 in Kibo, 26 March 2025. This is not a photograph of the W6 test." loading="lazy"><figcaption>JAXA astronaut Takuya Onishi monitors Int-Ball2 in Kibo, 26 March 2025. This is not a photograph of the W6 test. Photo: <a href="https://commons.wikimedia.org/wiki/File:Astronaut_Takuya_Onishi_monitors_the_Japanese_Experiment_Module_Internal_Ball_Camera_2_(iss072e859359).jpg">NASA Johnson Space Center, iss072e859359</a> · Public domain (NASA); resized copy.</figcaption></figure>
+```
+
+## 20. How rosbag answers “who said that?”
+
+Think of a CCTV archive with a camera identifier on each recorded frame. You can separate footage by camera.
+
+```{raw} html
+<figure class="m31-figure"><img src="../_static/images/module-3.1/bag-header.svg" alt="A bag groups a message with connection metadata" loading="lazy"></figure>
+```
+
+```python
+from collections import Counter
+counts = Counter()
+for topic, msg, t, hdr in bag.read_messages(
+    return_connection_header=True, raw=True
+):
+    counts[(topic, hdr.get('callerid', '?'))] += 1
+```
+
+The connection header is metadata associated with a recorded connection. The callerid field normally identifies the publishing node. Without requesting the header, a standard topic/payload/timestamp read does not directly expose it. Raw mode avoids ordinary message deserialization; it is not necessary for obtaining the header itself.
+
+For a toy capture, not a W6 log, imagine 50 /krpc_user messages and 200 /ctl_only messages on /ctl/wrench. The table contains two keys. The same publisher may also produce other topics, so filter the relevant interval and topic. Keep unknown IDs explicit.
+
+```{raw} html
+<iframe class="m31-frame" title="Inspect an illustrative bag count table" src="../_static/interactive/module-3.1/bag-counter.html" height="700" loading="lazy" style="width:100%;border:0;display:block"></iframe>
+```
+
+The recorder's sample is evidence of what it received, not authenticated proof of who operated a node or guaranteed proof of delivery to another subscriber.
+
+## 21. Two clocks: simulation time and real time
+
+When the simulator runs slowly, a real second is not a simulated second.
+
+```{raw} html
+<figure class="m31-figure"><img src="../_static/images/module-3.1/two-clocks.svg" alt="100 simulated seconds at RTF 0.36" loading="lazy"></figure>
+```
+
+- rospy.get_time() / rospy.Time.now(): ROS time; if /use_sim_time is enabled and /clock available, this is simulated time. Otherwise ROS time normally follows system time.
+- time.time(): wall clock; may jump if system time is adjusted. Use a monotonic clock for elapsed real-time deadlines where appropriate.
+- Real-time factor (RTF) = simulated elapsed seconds / wall elapsed seconds.
+
+$$
+r=\frac{\Delta t_{sim}}{\Delta t_{wall}},
+\qquad \Delta t_{wall}=\frac{\Delta t_{sim}}{r}.
+$$
+
+The source observations suggest web RTF ≈ 0.36, local Docker ≈ 0.5. For 100 simulated seconds at constant 0.36 RTF:
+
+$$
+100/0.36=277.78\ \text{wall seconds}
+=4\ \text{min}\ 37.78\ \text{s}.
+$$
+
+A 50 Hz loop scheduled in simulated time corresponds ideally to 18 updates per wall second. The 20 Hz fake navigation stream has a 0.05 simulated-second period.
+
+```{raw} html
+<iframe class="m31-frame" title="Convert ROS time and wall time" src="../_static/interactive/module-3.1/clock-calculator.html" height="700" loading="lazy" style="width:100%;border:0;display:block"></iframe>
+```
+
+The source observed 22–27 judge samples rather than 30 and suggests mixed clock bases. Sample count alone cannot establish that. If 30 Hz is scheduled in simulated time, a 1 wall-second hold at RTF 0.36 gives 30 × 0.36 ≈ 10.8 samples, not 22–27. Actual hold duration, timestamp basis, sample source and scheduler must be checked. Treat the original explanation as a hypothesis.
+
+The startup probe logs wall/ROS ratio, the reciprocal of RTF when elapsed times are positive. At 0.36 RTF, wall/ROS ≈ 2.78.
+
+## 22. Threading: why the navigation snapshot needs a lock
+
+Imagine a writer changes X and Y while another employee reads them. The reader could combine an older X and newer Y.
+
+```{raw} html
+<figure class="m31-figure"><img src="../_static/images/module-3.1/nav-lock.svg" alt="Read and write a coherent navigation snapshot" loading="lazy"></figure>
+```
+
+The source describes navigation callbacks, a start callback driving the mission, and a startup-probe daemon. These are three logical concurrent roles, not necessarily the entire thread count: ROS 1 may spawn additional threads.
+
+```python
+# Teaching snapshot pattern
+with self.__nav_lock:
+    self.__nav = new_navigation_snapshot
+
+with self.__nav_lock:
+    pose = copy_navigation(self.__nav)
+```
+
+Hold the lock briefly when updating/copying a coherent snapshot, not during a long service call. The source also describes a 2 s deque for stillness and a probe polling every 0.2 s for 180 s (about 900 intervals in the same clock basis). Status and timestamp shared across callback and loop also deserve inspection. The excerpts cannot establish that all shared state is guarded.
+
+## 23. Read the code: our ROS interface map
+
+Condensed from the supplied user_template.py excerpt. Placeholder types and callback names are schematic, not drop-in executable code.
+
+```python
+rospy.init_node('krpc_user')
+self.__command = actionlib.SimpleActionClient(
+    '/ctl/command', CtlCommandAction)
+self.__checkpoint_client = actionlib.SimpleActionClient(
+    '/event/checkpoint_passed', ...)
+self.__mission_start = rospy.ServiceProxy(
+    '/event/mission_start', MissionStart)
+self.__mission_finished = rospy.ServiceProxy(
+    '/event/mission_finished', MissionFinished)
+self.__checkpoints = rospy.ServiceProxy(
+    '/mission/get_checkpoints', CheckPoints)
+self.__subscriber_nav = rospy.Subscriber(
+    '/sensor_fusion/navigation', Navigation, cb_nav)
+self.__subscriber_start = rospy.Subscriber(
+    '/ib2_user/start', UserLogic, cb_start)
+self.__stop_processing_server = rospy.Service(
+    '/ib2_user/stop', ..., self.__stop_processing)
+rospy.set_param('/ib2_user/ready', True)
+```
+
+```{raw} html
+<figure class="m31-figure"><img src="../_static/images/module-3.1/interface-map.svg" alt="Our ROS interfaces: consume and offer" loading="lazy"></figure>
+```
+
+| Interface | Our role | If missing |
+|---|---|---|
+| init_node | Join ROS with name | Node setup fails |
+| /ctl/command | Action client | Cannot request official goals |
+| /event/checkpoint_passed | Action client | Cannot obtain verdict |
+| /event/mission_start | Service client | Cannot initiate normally |
+| /event/mission_finished | Service client | Cannot finish normally |
+| /mission/get_checkpoints | Service client | No official course data |
+| /sensor_fusion/navigation | Subscriber | No navigation; source says 5 s wait abort |
+| /ib2_user/start | Subscriber | Mission may never begin |
+| /ib2_user/stop | Service server | No clean stop reply |
+| /ib2_user/ready | Parameter writer | Platform may not see readiness |
+
+run() calls rospy.spin() to keep the process alive while callbacks dispatch. It does not force all callbacks into one sequential main loop.
+
+Start is a topic because the platform broadcasts the go signal; stop is a service because the platform expects a success/error response. The response is only as meaningful as the cleanup implementation.
+
+## 24. Read the code: fan mode, watchdog and startup probe
+
+```python
+self.pub = rospy.Publisher('/ctl/wrench', WrenchStamped,
+                           queue_size=1)
+self.status_sub = rospy.Subscriber(
+    '/ctl/status', CtlStatus, self._on_status)
+
+def _on_status(self, msg):
+    self.status = msg.type.type
+    self.status_t = rospy.get_time()
+```
+
+The wrench topic sends commands. The status topic indicates the controller state. The supplied _watch_status checks at 50 Hz and can re-send STAND_BY if the official controller wakes, with a bounded re-engage budget of eight. Status freshness is important; a status field is not a direct actuator measurement.
+
+```{raw} html
+<figure class="m31-figure"><img src="../_static/images/module-3.1/watchdog.svg" alt="Fan-mode status watchdog" loading="lazy"></figure>
+```
+
+The checkpoint action poll in fanmode.py sends the goal and checks its result with a 1 ms ROS-time timeout. The startup_probe.py daemon observes startup independently and should not block or advance the simulation.
+
+## 25. Read the code: fake ROS on a laptop
+
+The supplied dry_run.install_fakes replaces the small subset of ROS APIs with Python equivalents.
+
+```python
+rospy = types.ModuleType("rospy")
+rospy.get_time = lambda: WORLD.t
+rospy.Subscriber = lambda topic, typ, cb: (
+    WORLD.subs.__setitem__(topic, cb))
+rospy.Service = lambda name, typ, cb: (
+    WORLD.services.__setitem__("server:" + name, cb))
+
+class Rate:
+    def sleep(self):
+        WORLD.step(self.dt)
+
+def ros_sleep(_s):
+    time.sleep(0.002)
+```
+
+```{raw} html
+<figure class="m31-figure"><img src="../_static/images/module-3.1/fake-clock.svg" alt="Only the main fake loop steps the world" loading="lazy"></figure>
+```
+
+At fake 50 Hz, 100 main Rate.sleep() calls advance fake time by 100 × 0.02 = 2 s. Background sleeps let another thread run, but do not step the world. Otherwise the daemon could unexpectedly advance the simulation between control decisions.
+
+The excerpt is not complete ROS emulation. Its topic-keyed dictionary would overwrite a second subscriber callback on the same key unless the full fake handles that elsewhere. Our independent Lab E model demonstrates key semantics without pretending to implement all ROS behavior.
+
+```{raw} html
+<iframe class="m31-frame" title="Which sleep advances the fake world?" src="../_static/interactive/module-3.1/fake-clock-simulator.html" height="700" loading="lazy" style="width:100%;border:0;display:block"></iframe>
+```
+
+## 26. Draw the full mission graph
+
+```{raw} html
+<figure class="m31-figure"><img src="../_static/images/module-3.1/mission-graph.svg" alt="KiboRPC mission communication (high-level)" loading="lazy"></figure>
+```
+
+1. Start and navigation topics feed our node.
+2. Our body-frame wrench streams to fsm at 50 Hz.
+3. fsm → /ctl/duty → prop → thr → Gazebo translates commands into motion.
+4. /ctl/command provides the official controller action and /ctl/status returns controller status.
+5. Requests to krpc_api_node obtain checkpoints, start/finish the mission and report checkpoints through an action.
+6. One critical topic edge is krpc_api_node → kibo_rpc_judge on /gs/data.
+
+The source graph is a high-level architecture, not a literal rqt_graph export. Actions expand to five topics and services have request/reply transports; grouping here is deliberate.
+
+## 27. Numerical reference sheet
+
+| Quantity | Value or relationship |
+|---|---|
+| Our wrench rate | 50 Hz → 20 ms |
+| JAXA control rate (source) | ~200 Hz → 5 ms |
+| Dry-run nav rate | 20 Hz → 50 ms |
+| Judge sampling (source) | ~30 Hz; web 22–27 samples |
+| Ideal 50 vs 200 Hz | 250 messages/s; 20% vs 80% |
+| E6 connection gap | 3.660 s |
+| Gate waits | 45 s / 5 s |
+| Probe interval / give-up | 0.2 s / 180 s |
+| Service-start latency | up to ~3 s; L1 clocks 225.4 vs 222.3 s differ by 3.1 s |
+| Checkpoint verdict | first 2.7–3.7 s; later ~0.8 s (source) |
+| RTF | web ~0.36; Docker ~0.5 |
+| Poll budget | 1 ms nominal ROS timeout ≈ 5% of 20 ms |
+
+The L1 timer difference is an observation, not proof of a particular service duration or fixed offset. Compare starting events and time bases.
+
+## 28. Practical labs A–F
+
+Complete each lab before opening its solution. The Python exercise requires only the standard library.
+
+### Lab A — Map the ROS surface
+
+From memory list the interfaces, primitive, direction (offer or consume), and what breaks if absent. Check against Section 23 and the actual repository.
+
+```{raw} html
+<iframe class="m31-frame" title="Lab A — Interface map" src="../_static/interactive/module-3.1/lab-a.html" height="220" loading="lazy" style="width:100%;border:0;display:block"></iframe>
+```
+
+### Lab B — Rebuild the graph
+
+Draw the command pipeline and judge path. Mark senders and receivers. Identify the one-off message that can invalidate the run.
+
+```{raw} html
+<iframe class="m31-frame" title="Lab B — Graph" src="../_static/interactive/module-3.1/lab-b.html" height="220" loading="lazy" style="width:100%;border:0;display:block"></iframe>
+```
+
+### Lab C — Choose the pattern
+
+Choose topic, service, action, parameter, or rosbag for: (1) 50 Hz fan commands, (2) fetch checkpoints, (3) grade a checkpoint while controlling, (4) set ready, (5) shutdown with reply, (6) announce mission start, (7) long cancellable pose movement, (8) record messages.
+
+```{raw} html
+<iframe class="m31-frame" title="Lab C — Patterns" src="../_static/interactive/module-3.1/lab-c.html" height="220" loading="lazy" style="width:100%;border:0;display:block"></iframe>
+```
+
+### Lab D — E6 calculation and gate
+
+Compute the gap, explain why registration alone failed, justify the two bounded wait budgets and describe the absent-judge fallback.
+
+```{raw} html
+<iframe class="m31-frame" title="Lab D — E6 gate" src="../_static/interactive/module-3.1/lab-d.html" height="220" loading="lazy" style="width:100%;border:0;display:block"></iframe>
+```
+
+### Lab E — Reproduce E6 in Python
+
+Run python tools/mini_ros_lab.py from the extracted package. Register then connect a subscriber and verify early loss, gated success, and latching. The model additionally tests multiple publishers, disconnection, counts and arithmetic.
+
+```{raw} html
+<iframe class="m31-frame" title="Mini ROS: reproduce the start-message race" src="../_static/interactive/module-3.1/mini-ros.html" height="850" loading="lazy" style="width:100%;border:0;display:block"></iframe>
+```
+
+```{raw} html
+<iframe class="m31-frame" title="Lab E — Mini ROS" src="../_static/interactive/module-3.1/lab-e.html" height="220" loading="lazy" style="width:100%;border:0;display:block"></iframe>
+```
+
+### Lab F — Read the probe
+
+Explain how a bag's connection header enables per-topic publisher counts and what such a report cannot establish.
+
+```{raw} html
+<iframe class="m31-frame" title="Lab F — Probe" src="../_static/interactive/module-3.1/lab-f.html" height="220" loading="lazy" style="width:100%;border:0;display:block"></iframe>
+```
+
+## 29. Checkpoint quiz
+
+Eight original-objective questions and two review questions about consumer sampling and clocks. Answer each before revealing the solution.
+
+```{raw} html
+<iframe class="m31-frame" title="Checkpoint quiz — reveal after answering" src="../_static/interactive/module-3.1/checkpoint-quiz.html" height="1000" loading="lazy" style="width:100%;border:0;display:block"></iframe>
+```
+
+## 30. Glossary and further reading
+
+| Term | Meaning |
+|---|---|
+| Node | Participant in ROS graph |
+| Master | Directory, not a payload relay |
+| Topic / message | Named stream / typed data |
+| Latched | Last sample retained per active latched publisher |
+| Service | Request and reply |
+| Action | Goal protocol: status, progress, result, cancel |
+| Preempt | Stop or replace active goal under server policy |
+| Parameter server | Shared current configuration values |
+| Queue size | Limit on a specified queue, not all buffers |
+| TCPROS | TCP-based ROS 1 transport |
+| XML-RPC | Registration/negotiation API mechanism |
+| getSystemState | Registration tables |
+| getBusInfo | Transport connection information |
+| callerid | Publishing node identifier in connection header |
+| rosbag | Record/replay selected ROS messages |
+| RTF | Simulated elapsed / wall elapsed |
+| /rosout | ROS logs |
+
+Technical references for ROS 1 behavior:
+
+- [ROS 1 technical overview (ROS Wiki mirror)](https://ydl.oregonstate.edu/pub/ros/ros_wiki_mirror/ROS%282f%29Technical%2820%29Overview.html)
+- [ROS Master API (ROS Wiki mirror)](https://mirrors.osuosl.org/pub/ros/ros_wiki_mirror/ROS%282f%29Master_API.html)
+- [ROS Node XML-RPC API (ROS Wiki mirror)](https://ydl.oregonstate.edu/pub/ros/ros_wiki_mirror/ROS%282f%29Slave_API.html)
+- [ROS 1 actionlib client source (Noetic)](https://github.com/ros/actionlib/blob/noetic-devel/actionlib/src/actionlib/simple_action_client.py)
+- [ROS 1 rospy topics source (Noetic)](https://github.com/ros/ros_comm/blob/noetic-devel/clients/rospy/src/rospy/topics.py)
+- [ROS 1 rosbag source (Noetic)](https://github.com/ros/ros_comm/blob/noetic-devel/tools/rosbag/src/rosbag/bag.py)
+
+Exact supplied material is preserved separately in the package for auditing. All photographs are credited underneath and are illustrative, not images from the test runs.
+
+## 31. What comes next
+
+**Module 3.2 — JAXA's pipeline: from wrench to motion.** We will follow one body-frame wrench through the controller/actuator path, examine ctl_only's goal types and its source-reported three-second success requirement, and understand why the program puts it in STAND_BY.
+
+```{raw} html
+<figure class="m31-figure"><img src="../_static/images/module-3.1/next-module.svg" alt="Next: follow the wrench all the way to motion" loading="lazy"></figure>
+```
+
+When you stop talking on a radio, you do not automatically undo your last instruction. If the fan holds a command until it receives a new one, silence does not mean zero thrust. What is the difference between ceasing publication, publishing zero, and verifying that the actuator actually stopped?
+
+The answer connects ROS communication with the physics from Part 2.

@@ -1,0 +1,9 @@
+# Part 3 — ROS & JAXA Pipeline
+
+ROS communication primitives, node graph, timing, judge interfaces, and rosbag evidence.
+
+```{toctree}
+:maxdepth: 1
+
+module-3.1
+```
