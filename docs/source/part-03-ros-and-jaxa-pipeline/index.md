@@ -9,4 +9,6 @@ module-3.1
 module-3.2
 module-3.3
 module-3.4
+module-3.5
+module-3.6
 ```
