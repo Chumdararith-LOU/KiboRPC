@@ -9,4 +9,5 @@ module-2.1
 module-2.2
 module-2.3
 module-2.4
+module-2.5
 ```

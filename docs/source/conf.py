@@ -40,7 +40,7 @@ source_suffix = {
 html_theme = "sphinx_rtd_theme"
 html_title = "Kibo-RPC 7th Handbook"
 html_static_path = ["_static"]
-html_css_files = ["css/custom.css", "module-1.2.css", "module-1.3.css", "module-2.1.css", "module-2.2.css", "module-2.3.css", "module-2.4.css"]
+html_css_files = ["css/custom.css", "module-1.2.css", "module-1.3.css", "module-2.1.css", "module-2.2.css", "module-2.3.css", "module-2.4.css", "module-2.5.css"]
 html_js_files = ["javascript/theme-toggle.js"]
 
 html_theme_options = {

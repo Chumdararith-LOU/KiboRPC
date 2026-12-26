@@ -1,0 +1,7 @@
+/* Scoped Module 2.5 presentation. No external fonts or dependencies. */
+.m25-figure { margin: 1.15rem 0; padding: 0; }
+.m25-figure img { width:100%; max-width:100%; height:auto; display:block; border-radius:10px; }
+.m25-photo { padding:0; border:1px solid rgba(120,140,160,.35); border-radius:12px; overflow:hidden; }
+.m25-photo img { border-radius:0; max-height:590px; object-fit:contain; background:#15191f; }
+.m25-photo figcaption { padding:0.75rem 1rem; font-size:.9rem; line-height:1.5; }
+.m25-frame {width:100%;border:0;display:block;margin:1rem 0;}
