@@ -1,0 +1,2 @@
+*.sh text eol=lf
+users/catkin_ws/src/** text=auto eol=lf

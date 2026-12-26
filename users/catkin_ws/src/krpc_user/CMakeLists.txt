@@ -220,3 +220,12 @@ install(TARGETS user_template_node
 
 ## Add folders to be run by python nosetests
 # catkin_add_nosetests(test)
+
+
+## v5.0: minimum-time flight solver, loaded by scripts/glide.py (ctypes)
+add_library(krpc_mpc SHARED src/mpc/capi.cpp src/mpc/pilot.cpp src/mpc/krpc_mpc.cpp)
+set_target_properties(krpc_mpc PROPERTIES CXX_STANDARD 14 CXX_STANDARD_REQUIRED ON POSITION_INDEPENDENT_CODE ON)
+target_compile_options(krpc_mpc PRIVATE -O3 -fno-math-errno)
+find_package(Threads REQUIRED)
+target_link_libraries(krpc_mpc ${CMAKE_THREAD_LIBS_INIT})
+install(TARGETS krpc_mpc LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION})

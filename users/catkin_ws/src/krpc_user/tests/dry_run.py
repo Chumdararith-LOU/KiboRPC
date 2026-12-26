@@ -12,6 +12,7 @@ import math
 import os
 import random
 import sys
+import time
 import types
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -209,16 +210,20 @@ def install_fakes():
         return call
 
     rospy.ROSException = ROSException
+    rospy.ROSInterruptException = ROSException
     rospy.Duration = Duration
     rospy.Time = Time
     rospy.Rate = Rate
     rospy.init_node = lambda *a, **k: None
+    rospy.get_name = lambda: "/krpc_user"
     rospy.loginfo, rospy.logwarn, rospy.logerr = log("INFO"), log("WARN"), log("ERROR")
     rospy.get_time = lambda: WORLD.t
     rospy.is_shutdown = lambda: WORLD.shutdown
+    rospy.sleep = time.sleep
     rospy.wait_for_service = lambda name, timeout=None: None
     rospy.ServiceProxy = service_proxy
     rospy.Service = lambda name, typ, cb: WORLD.services.__setitem__("server:" + name, cb)
+    rospy.Publisher = lambda *a, **k: Msg()
     rospy.Subscriber = lambda topic, typ, cb: WORLD.subs.__setitem__(topic, cb)
     rospy.set_param = lambda *a: None
 
@@ -295,15 +300,15 @@ def install_fakes():
         TERMINATE_INVALID_NAV = 3
         TERMINATE_INVALID_CMD = 4
 
-    for n in ("platform_msgs", "geometry_msgs", "krpc_ib2_msgs", "ib2_msgs"):
+    for n in ("rosgraph", "platform_msgs", "geometry_msgs", "krpc_ib2_msgs", "ib2_msgs"):
         pkg(n)
     pkg("platform_msgs.msg", UserLogic=Msg)
     pkg("platform_msgs.srv", StopProcessingUserNode=Msg, StopProcessingUserNodeResponse=StopResp)
-    pkg("geometry_msgs.msg", PoseStamped=pose_stamped)
+    pkg("geometry_msgs.msg", PoseStamped=pose_stamped, WrenchStamped=Msg)
     pkg("krpc_ib2_msgs.srv", MissionStart=Msg, MissionFinished=Msg, CheckPoints=Msg)
     pkg("krpc_ib2_msgs.msg", CheckpointPassedAction=Msg, CheckpointPassedGoal=Msg)
     pkg("ib2_msgs.msg", CtlCommandAction=Msg, CtlCommandGoal=Msg, CtlCommandResult=CtlCommandResult,
-        CtlStatusType=CtlStatusType, Navigation=Msg)
+        CtlStatus=CtlStatusType, CtlStatusType=CtlStatusType, Navigation=Msg)
 
 
 def install_services():
@@ -336,6 +341,9 @@ def run(repo, level, seed):
     for mod in ("user_template",):
         sys.modules.pop(mod, None)
     import user_template
+    # This fake robot implements the platform's movement action only.
+    user_template.FAN_MODE = False
+    user_template.judge_link.judge_listening = lambda _node: (True, True, "fake judge connected")
     node = user_template.UserTemplate()
     node.run()
     dur = (WORLD.mission_finish - WORLD.mission_start) if WORLD.mission_finish else None

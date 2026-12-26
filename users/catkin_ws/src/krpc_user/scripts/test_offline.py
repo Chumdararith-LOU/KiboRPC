@@ -13,6 +13,7 @@ import os
 import random
 import runpy
 import sys
+import tempfile
 import types
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -25,7 +26,7 @@ REPO = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser("~/chumdararith-
 GEN_DIR = os.path.join(REPO, "rootfs/krpc/random_env_generator")
 JUDGE = os.path.join(REPO, "rootfs/krpc/judge_module/judge.py")
 LOADER_DIR = os.path.join(REPO, "users/catkin_ws/src/krpc_api_server/scripts")
-WORK = "/tmp/kibo_offline_courses"
+WORK = os.path.join(tempfile.gettempdir(), "kibo_offline_courses")
 
 
 # ---------------------------------------------------------------------------
@@ -33,10 +34,12 @@ WORK = "/tmp/kibo_offline_courses"
 # ---------------------------------------------------------------------------
 def load_referee_class():
     for name in ("rospy", "tf", "requests", "geometry_msgs", "geometry_msgs.msg",
-                 "std_msgs", "std_msgs.msg", "ib2_msgs", "ib2_msgs.msg"):
+                 "std_msgs", "std_msgs.msg", "ib2_msgs", "ib2_msgs.msg",
+                 "krpc_msgs", "krpc_msgs.srv"):
         sys.modules.setdefault(name, types.ModuleType(name))
     for mod, attrs in (("geometry_msgs.msg", ["Pose"]), ("std_msgs.msg", ["Bool", "String"]),
-                       ("ib2_msgs.msg", ["Navigation"])):
+                       ("ib2_msgs.msg", ["Navigation"]),
+                       ("krpc_msgs.srv", ["EvaluateCheckpoint", "EvaluateCheckpointResponse"])):
         for a in attrs:
             setattr(sys.modules[mod], a, type(a, (), {}))
     class _T(object):
