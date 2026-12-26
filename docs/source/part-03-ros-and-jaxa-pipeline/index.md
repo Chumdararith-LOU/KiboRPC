@@ -6,4 +6,5 @@ ROS communication primitives, node graph, timing, judge interfaces, and rosbag e
 :maxdepth: 1
 
 module-3.1
+module-3.2
 ```
