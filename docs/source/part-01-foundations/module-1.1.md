@@ -2,9 +2,9 @@
 
 *Lesson 1: The competition, the robot, the mission, and why software alone moved the score from approximately 26 to 162 points.*
 
-**Source and scope:** This lesson is adapted from the team-provided Module 1.1. Hardware values, competition details, experiment results, and the decoded scoring model are attributed to that source; this pilot does not independently verify them against JAXA. Timing behavior and lower-grade values remain qualifications, not universal official rules.
+**Source and scope:** This lesson summarizes the team-provided Module 1.1 notes. Hardware values, competition details, experiment results, and the decoded scoring model come from that source and are not independently verified against JAXA; timing behavior and lower-grade values remain qualifications, not universal official rules.
 
-| | |
+| Field | Content |
 |---|---|
 | **Track** | Master |
 | **Prerequisites** | None — this is the front door |
@@ -12,365 +12,353 @@
 | **Files we touch** | `KiboRPC 7th — Technical Report v1.0 to v2.6.md` (§1–2), `kibo-rpc-experiment-log.md` (scoreboard, E1, W12), `planner.py` (`mission_score`), `user_template.py` (mission skeleton), `summarize_runs.py` (score line) |
 
 **By the end of this module you will be able to:**
-1. Explain what Kibo-RPC is, what Int-Ball2 is, and what a "mission" consists of — to someone who has never heard of any of it.
+
+1. Explain what Kibo-RPC is, what Int-Ball2 is, and what a mission consists of — to someone who has never heard of any of it.
 2. State the score formula from memory, define every symbol in it, and compute a real run's score by hand.
-3. Name the three "levers" that earn points, and the fourth hidden lever (reliability) that this repository is mostly about.
+3. Name the three levers that earn points, plus the fourth hidden lever (reliability) that protects them.
 4. Locate the mission's skeleton in `user_template.py` and the game's objective in `planner.py`.
-5. Explain the three-stage competition funnel and why it forced the team to build its own simulator.
+5. Explain the four-stage competition funnel and why it forced the team to build its own offline simulator.
+
+The central principle of this entire module is:
+
+> Same robot, same microgravity, same rules — yet software alone took the team from 2 of 8 checkpoints (~26 points) to 12 consecutive perfect web runs averaging 174.4 points.
+
+*(The E1 baseline and W12 web endpoint ran under different test conditions and judge versions, so treat that jump as historical engineering progress rather than a strictly controlled single-variable experiment.)*
 
 ---
 
-## Step 1 — Plain English: what is this thing?
+## 1. Meet the competition in five plain ideas
 
-**Kibo-RPC** stands for **Kibo Robot Programming Challenge**. It is a competition run by **JAXA** (the Japan Aerospace Exploration Agency — Japan's space agency, like NASA but Japanese). This repository is from the **7th edition** of that challenge.
+**Kibo-RPC** stands for **Kibo Robot Programming Challenge**, run by **JAXA** (the Japan Aerospace Exploration Agency). This repository is from the **7th edition**.
 
-The idea is simple to state and hard to do:
+You write a computer program. It runs next to a real floating robot inside **Kibo**, the Japanese module of the **International Space Station (ISS)**. Once the start signal arrives, your code flies the robot alone and finishes inside **5 minutes**.
 
-> Student teams write a computer program. That program is loaded onto a computer that lives next to a real robot — **Int-Ball2** — floating inside **Kibo**, the Japanese laboratory module of the **International Space Station (ISS)**. When a "start" signal arrives, the program must fly the robot around the module **completely by itself**, take aim at a series of targets with the robot's camera, and finish within **5 minutes**. Nobody may touch a joystick. Nobody may send corrections. The code is the pilot.
+Nobody touches a joystick. Nobody sends live corrections. Your code *is* the pilot.
 
-Three words in that paragraph deserve plain definitions right now:
-
-- **Autonomously / by itself** — after the start signal, the program makes every decision: where to go, how to move, when it has arrived, when to tell the referee. There is no human in the loop.
-- **Microgravity** — the condition aboard the ISS where the spacecraft and objects are in near free fall, so apparent weight is very small. Objects still have mass and still resist being pushed (inertia). A robot that pushes off too hard does not land — it keeps drifting until something stops it. This single fact makes *stopping* the hardest part of flying.
-- **Free-flying robot** — a robot that moves through the air of the cabin without wheels, legs, or rails. Int-Ball2 is JAXA's floating camera assistant: in daily ISS life it photographs what astronauts are doing so engineers on the ground can see the work without using up crew time. In this competition, students get to program it.
-
-**The mission, in plain words.** Printed square tags — **AR markers** (think: QR-code-like fiducial tags a camera can recognize and locate) — are fixed to the walls inside Kibo. Each marker defines a **checkpoint**: a point in space **0.5 m straight out from the marker**, with a required camera orientation. The robot must fly to each checkpoint, hover there pointing its camera at the marker, and **report** it — send a message saying "I am at checkpoint 7". A referee program called the **judge** watches the robot's pose and decides whether the visit counts, and at what accuracy grade. One checkpoint is special: the **goal**, always visited last. After reaching it safely, the program calls "mission finished", which stops the observed web score clock and triggers goal validation.
-
-
-
-```{figure} ../_static/images/module-1.1/checkpoint-geometry.svg
-:class: only-light
-:alt: Robot hovering at a checkpoint 0.5 m from a wall marker and aiming its camera
-:width: 100%
-
-A checkpoint requires arrival, orientation, stabilization and reporting. Schematic, not to scale.
+```{raw} html
+<div class="hb-card">
+  <div class="m12-person"><div class="m12-iconbox"><svg class="m12-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg></div><div><b>1. Autonomous flight</b><p>After the start signal, the program makes every decision with no human in the loop.</p></div></div>
+  <hr>
+  <div class="m12-person"><div class="m12-iconbox"><svg class="m12-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3"/></svg></div><div><b>2. Int-Ball2</b><p>JAXA's free-flying camera ball — no wheels, no legs, no rails — used to film astronaut work inside Kibo.</p></div></div>
+  <hr>
+  <div class="m12-person"><div class="m12-iconbox"><svg class="m12-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16c4-8 14-8 18 0"/><circle cx="12" cy="10" r="2.5"/></svg></div><div><b>3. Microgravity</b><p>Apparent weight vanishes, but mass and inertia stay. Whatever speed you build up, you must actively cancel.</p></div></div>
+  <hr>
+  <div class="m12-person"><div class="m12-iconbox"><svg class="m12-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="8" y="8" width="8" height="8"/></svg></div><div><b>4. AR-marker checkpoints</b><p>Printed square tags sit on Kibo's walls. Each checkpoint hovers 0.5 m straight out from its tag.</p></div></div>
+  <hr>
+  <div class="m12-person"><div class="m12-iconbox"><svg class="m12-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 13V8M9 2h6"/></svg></div><div><b>5. The judge and 5-minute clock</b><p>A referee program grades each checkpoint report, validates the final goal, and times the run out of 300 seconds.</p></div></div>
+</div>
 ```
 
-```{figure} ../_static/images/module-1.1/dark/checkpoint-geometry.svg
-:class: only-dark
-:alt: Robot hovering at a checkpoint 0.5 m from a wall marker and aiming its camera
-:width: 100%
+Watch out for one classic misunderstanding right at the start:
 
-A checkpoint requires arrival, orientation, stabilization and reporting. Schematic, not to scale.
-```
-
-**The score rewards three things at once:** how *accurately* you visited (accuracy grade per checkpoint), whether you completed *everything* (a large all-or-nothing bonus), and how *fast* you finished (a time multiplier). We will make this exact in Step 3.
-
-One more plain fact that frames everything in this repository: the team started from a baseline program that scored **2 of 8 checkpoints** (experiment E1), and ended at version **v2.6**, which passed **every checkpoint at the top grade in 12 consecutive official web runs**, averaging **174.4 points**. Same robot. Same physics. Same rules. The team attributes the improvement to software development; the E1 local baseline and W12 web endpoint also differ in test conditions and judge version, so this is not a controlled hardware/software-only causal comparison.
+- *Misconception:* "Microgravity means zero mass, so the robot stops as soon as you switch off the fans."
+- **Correction:** **Microgravity removes apparent weight, not mass or inertia.** The robot still resists being pushed and still keeps drifting until an opposing force stops it. That single fact makes *stopping* the hardest part of flying.
 
 ---
 
-## Step 2 — Analogy: the floating museum game
+## 2. Analogy — The floating museum game
 
-Imagine a museum hall, and you are a small camera drone inside it.
+Imagine a museum hall where you fly a tiny camera drone.
 
-- The hall has **numbered paintings** on its walls (the AR markers).
-- In front of each painting, a spot is marked **half a meter out from the wall** — except there is no floor, so the spot floats in mid-air (the checkpoint).
-- To "collect" a painting you must: hover at its spot, **point your lens at the painting**, hold still, and shout *"Painting 7, done!"* (the report).
-- A **referee with a stopwatch** (the judge) stands beside you. When you shout, he takes a rapid burst of photos for one second and grades your position and aim from those photos. One sloppy frame ruins the grade — so you must be still *and* well-aimed *while* he watches, not just when you shouted.
-- One painting is the **grand finale** (the goal). Collecting *every* painting unlocks a big bonus.
-- A **5-minute timer** runs. The earlier you finish, the bigger your multiplier.
+- Numbered paintings hang on the walls — the **AR markers** (square tags a camera can recognize and locate).
+- Half a meter in front of each painting floats an invisible spot — the **checkpoint**.
+- To collect a painting, you hover on its spot, aim your lens straight at it, stay still, and shout *"Painting 7, done!"* — the **report**.
+- A referee beside you takes a rapid burst of photos for **one second**. One blurry frame lowers your grade.
+- One painting is the grand finale — the **goal**, always visited last. Collect *every* painting to unlock a big bonus.
+- A **5-minute stopwatch** runs. Finish earlier to multiply your score.
 
-Now the twists that make it Kibo-RPC instead of a drone race:
+Every analogy has a limit. Here is where the museum game stops being true:
 
 | Museum game | Kibo-RPC reality | Why it's harder |
 |---|---|---|
-| A conventional drone must continuously produce lift; an object on a surface can use friction to stop | **Microgravity**: nothing settles down by itself | Every bit of speed you gain, you must actively cancel |
-| The drone has strong propellers | **8 tiny fans**, 0.06 N each | The robot accelerates more gently than a shopping cart pushed by a toddler |
-| GPS or motion capture tells you where you are | Camera-based self-localization, **0.1 s delayed**, slightly biased | You are always steering using where you *were*, not where you *are* |
-| The hall is calm | The web simulator injects hidden **gravity pulses** and the robot can **bump the walls** | The museum itself shoves you mid-photo |
-| You can practice anytime | Official practice runs are **scarce tickets** (~120/month) | You must build your own practice hall (the offline simulator) |
-
-And the competition structure has its own analogy — **an exam ladder**:
-
-1. **Homework** — the *local Docker Gazebo simulator* on your own machine. Free, unlimited, but a slightly different world (some of the web's "shoves" are missing).
-2. **Mock exams** — the *JAXA web simulator*. Official practice, realistic, but tickets are scarce and each run is noisy (a lucky/unlucky pulse can swing one run by ~15 points).
-3. **The real exam** — the *preliminary round*: **10 official simulator runs** on your submitted program. This is what ranks teams.
-4. **The practical final** — if selected, your code (possibly revised) flies the **real Int-Ball2 on the ISS** in the final round (program changes early March–mid April 2027 in this edition).
-
-
-
-```{figure} ../_static/images/module-1.1/competition-funnel.svg
-:class: only-light
-:alt: Local practice, web confirmation, official preliminary simulator runs, conditional ISS final
-:width: 100%
-
-The development environment and the competition stages serve different purposes.
-```
-
-```{figure} ../_static/images/module-1.1/dark/competition-funnel.svg
-:class: only-dark
-:alt: Local practice, web confirmation, official preliminary simulator runs, conditional ISS final
-:width: 100%
-
-The development environment and the competition stages serve different purposes.
-```
-
-**Why the ladder shapes strategy:** because mock-exam tickets are scarce and noisy, the team did almost all exploration in homework (their own validated offline simulator) and used web runs only to *confirm*. And because the rules of the real final are not fully known — for example, whether direct fan control is allowed on the real robot — the code keeps a switch (`FAN_MODE = False`) that reverts to JAXA's own conservative autopilot. That is engineering under rule uncertainty, and you will see its fingerprints everywhere.
+| Drones fight gravity with lift; wheeled carts stop via friction | **Microgravity**: nothing settles down by itself | Every bit of speed you gain, you must actively brake away |
+| A drone has strong propellers | **8 tiny fans**, 0.06 N each | Accelerates more gently than a shopping cart pushed by a toddler |
+| Motion capture knows where you are now | Camera localization is **0.1 s delayed** and slightly biased | You steer using where you *were*, not where you *are* |
+| The hall air is calm | The web simulator injects **gravity pulses** and walls are solid | The room itself can shove you mid-photo |
+| Practice runs are unlimited | Official web runs use **scarce tickets** (~120/month) | You must build an offline practice simulator to explore safely |
 
 ---
 
-## Step 3 — The structure and the math
+## 3. What is a checkpoint and where can the robot fly?
 
-### 3.1 The mission, written as a problem
+### 3.1 Anatomy of one checkpoint
 
-A course is a list of checkpoints. Each one specifies:
+A course is a list of checkpoints. Each entry gives:
 
-- a **position** `[x, y, z]` in meters — where the robot's center must hover;
-- a **target attitude** (orientation) — how the robot must be rotated so its camera faces the marker with the correct "roll" (think: the camera must not be tilted sideways);
-- the **marker position** — what the camera must look at;
-- **accuracy bands** — the grading thresholds (full detail in Module 1.2; for now: the top grade is called **Lv3**, meaning within 0.10 m and 10°).
+- a **position** `[x, y, z]` in meters where the robot's center must hover;
+- a **target attitude** (orientation) so the camera points at the marker without tilting sideways;
+- the **marker position** the camera must face;
+- **accuracy bands** — the grading limits (full rules in Module 1.2; the top grade **Lv3** requires **≤ 0.10 m** position error and **≤ 10°** angle error).
 
-The robot starts **docked** at position `[0.2, 0, 0]`, facing along the +x axis with no rotation. All coordinates live in a frame fixed to the station called `iss_body` — just "the station's own ruler", with arbitrary axes; none of them is physically "up".
+```{raw} html
+<div class="hb-card">
+  <div class="hb-title">Checkpoint geometry — 0.5 m standoff and camera aim</div>
+  <img class="hb-diagram" src="../_static/images/module-1.1/checkpoint-geometry.svg" alt="Top view of Int-Ball2 hovering inside the Lv3 checkpoint circle 0.5 metres in front of a wall AR marker while aiming its camera cone within 10 degrees">
+  <p class="hb-caption">A checkpoint requires arrival, orientation, stabilization, and reporting. Schematic, not to scale.</p>
+</div>
+```
+
+### 3.2 Course difficulties and the safe corridor
+
+The robot begins **docked** at `[0.2, 0, 0]`, facing along `+x` with zero rotation. Coordinates live in `iss_body` — simply the station's own ruler, where no axis means physical "up."
 
 | Difficulty | Checkpoints (goal included) | Ordinary stops + goal |
-|---|---|---|
+|---|---:|---:|
 | Easy | 6 | 5 + 1 |
 | Normal | 8 | 7 + 1 |
 | Hard | 10 | 9 + 1 |
 | Very hard | 12 | 11 + 1 |
 
-The flyable **safe area** is a box: x from 0.2 to 7.0 m, y from −0.8 to 0.85 m, z from 0.0 to 1.68 m. That is a corridor about **7 m long, 1.6 m wide, 1.7 m tall** — picture a narrow hallway, and the robot is a melon-sized ball floating through it.
+The modeled flyable **safe area** is a narrow box:
 
+- `x`: **0.2 to 7.0 m** (about 6.8 m long)
+- `y`: **−0.8 to 0.85 m** (about 1.65 m wide)
+- `z`: **0.0 to 1.68 m** (about 1.68 m tall)
 
+Picture a narrow hallway with a melon-sized ball floating down the middle.
 
-```{figure} ../_static/images/module-1.1/safe-area.svg
-:class: only-light
-:alt: Illustrative example checkpoint locations and goal within the modeled x-z corridor
-:width: 100%
-
-Modeled safe-area bounds; checkpoint locations are illustrative, not an actual generated course.
+```{raw} html
+<div class="hb-card">
+  <div class="hb-title">Safe-area corridor — watch the goal's 11 cm clearance</div>
+  <img class="hb-diagram" src="../_static/images/module-1.1/safe-area.svg" alt="Side view of the modeled Kibo safe-area corridor from x 0.2 to 7.0 metres and z 0.0 to 1.68 metres showing the dock, illustrative checkpoints, and the goal only 11 centimetres above the deck">
+  <p class="hb-caption">Modeled safe-area bounds; checkpoint dots are illustrative, not a generated competition course.</p>
+</div>
 ```
 
-```{figure} ../_static/images/module-1.1/dark/safe-area.svg
-:class: only-dark
-:alt: Illustrative example checkpoint locations and goal within the modeled x-z corridor
-:width: 100%
+Look closely at the **Goal** label on the right. Ordinary checkpoints sit 0.5 m from walls, but the goal leaves only **~11 cm between the robot's skin and the deck**. A push of half a meter can slam the ball into the station — and a ball that bumps a wall starts spinning.
 
-Modeled safe-area bounds; checkpoint locations are illustrative, not an actual generated course.
+---
+
+## 4. Feel the robot — Hardware numbers at human scale
+
+Before reading a line of control code, put the simulator's hardware numbers on a human scale.
+
+| Quantity | Value (sim model) | Human-scale comparison |
+|---|---|---|
+| Mass | **3.216 kg** | A 3-litre bottle of water, plus a bit |
+| Body radius | **0.100 m** (20 cm across) | A cantaloupe melon |
+| Fans | **8**, max **0.06 N** each | Weight of **6 grams** on Earth — six 1-yen coins |
+| Strongest push (±x nose) | **0.181 N** total | Gives $a = 0.181 / 3.216 \approx$ **0.056 m/s²** |
+| Weakest diagonal push | **0.071 N** total | Gives $a = 0.071 / 3.216 \approx$ **0.022 m/s²** |
+| Cruise speed cap | **0.25 m/s** | ~**6× slower** than a stroll (~1.4 m/s) |
+
+Feel how gentle that push is. Suppose we ignore the 0.25 m/s software cap and ask how long constant nose thrust needs to reach walking pace (`1.4 m/s`):
+
+$$
+t = \frac{v}{a}
+$$
+
+$$
+t = \frac{1.4}{0.056} \approx 25\text{ s}
+$$
+
+Twenty-five seconds just to reach a casual walk.
+
+```{raw} html
+<div class="hb-card">
+  <div class="hb-title">Why small disturbances hit so hard</div>
+  <img class="hb-diagram" src="../_static/images/module-1.1/robot-specifications.svg" alt="Horizontal bar chart comparing Int-Ball2 nose push 0.181 newtons, weakest diagonal 0.071 newtons, and single fan 0.060 newtons against a 0.140 newton web gravity pulse">
+  <p class="hb-caption">Conceptual comparison from simulator constants; not a hardware blueprint. In Module 2.7 you will see how a 0.14 N web pulse is roughly twice the robot's weakest push.</p>
+</div>
 ```
 
+Read those middle two bars twice. The web simulator can shove the robot with **0.14 N** — *twice as hard* as Int-Ball2 can push back along its weakest direction (**0.071 N**).
 
-Notice the goal's annotation. Checkpoints sit 0.5 m from walls, but the goal has only **~11 cm between the robot's skin and the deck**. A disturbance that shoves the robot half a meter can therefore make it *touch the station* — and a touching ball spins. Remember this drawing; it is the scene of Case Study 5 later in the course.
+---
 
-### 3.2 The score formula — the entire game in one line
+## 5. The score formula — The entire game in one line
 
-Decoded by the team from three official dashboard results (and matching to within 0.1 pt):
+Decoded by the team from three official dashboard results (matching to within 0.1 pt):
 
 $$
 \text{Score} = \underbrace{\big(10 \cdot N_{Lv3} + 30 \cdot G\big)}_{\text{base points } B} \times \underbrace{\Big(1 + \frac{300 - T}{300}\Big)}_{\text{time multiplier } M}
 $$
 
+Notice there are three scoring levers — plus a fourth hidden lever that protects them:
 
-
-```{figure} ../_static/images/module-1.1/score-levers.svg
-:class: only-light
-:alt: Accuracy, completion and speed form the scoring model, protected by reliability
-:width: 100%
-
-Reliability protects earned points rather than directly contributing a fourth scoring term.
+```{raw} html
+<div class="hb-grid">
+  <div class="hb-panel"><span class="hb-badge blue">Lever 1</span><p><b>Accuracy ($N_{Lv3}$)</b><br>10 base points per Lv3 checkpoint, goal included.</p></div>
+  <div class="hb-panel"><span class="hb-badge green">Lever 2</span><p><b>Completeness ($G$)</b><br>+30 base points if every checkpoint passes and the goal validates.</p></div>
+  <div class="hb-panel"><span class="hb-badge orange">Lever 3</span><p><b>Speed ($T$)</b><br>Multiplies every earned point by $M = 1 + (300 - T)/300$.</p></div>
+  <div class="hb-panel"><span class="hb-badge">Hidden Lever 4</span><p><b>Reliability</b><br>Not a term in the formula — it stops crashes, races, and pulses from wiping out points you already earned.</p></div>
+</div>
 ```
 
-```{figure} ../_static/images/module-1.1/dark/score-levers.svg
-:class: only-dark
-:alt: Accuracy, completion and speed form the scoring model, protected by reliability
-:width: 100%
-
-Reliability protects earned points rather than directly contributing a fourth scoring term.
-```
-
-Every symbol, defined:
+Every symbol defined:
 
 | Symbol | Meaning | Plain English |
 |---|---|---|
-| $N_{Lv3}$ | Number of checkpoints passed at grade Lv3 — **the goal checkpoint counts as one of them** | "How many paintings you collected at top grade" |
-| $G$ | 1 if **every** checkpoint passed and the goal validated, else 0 | The all-or-nothing completion switch |
-| $T$ | Judge's mission time in seconds, from **Mission Start** to **Mission Finish** | The stopwatch reading |
-| 300 | The mission limit, seconds | 5 minutes |
-| 10, 30 | Points per Lv3 checkpoint; completion bonus | The prize values |
+| $N_{Lv3}$ | Counted Lv3 checkpoints — **goal included** | How many paintings you collected at top grade |
+| $G$ | `1` if **every** checkpoint passed and goal validated, else `0` | The all-or-nothing completion switch |
+| $T$ | Judge's mission time in seconds (Mission Start → Mission Finish) | The stopwatch reading |
+| `300` | Mission time limit in seconds | 5 minutes |
+| `10`, `30` | Points per Lv3 checkpoint; completion bonus | The prize values |
 
-Three properties to notice slowly:
+Three properties worth remembering cold:
 
-1. **The multiplier ranges from 1.0 to 2.0.** Finish exactly at $T=300$ and $M=1$ (no bonus). Finish instantly (impossible, but as a limit) and $M=2$ (double). So speed can *double* your score — it is not decoration.
-2. **The score is linear in $T$.** Expand: $\text{Score} = 2B - \frac{B}{300}T$. The slope is $-\frac{B}{300}$: **each second saved is worth exactly $B/300$ points.** On a perfect Normal run ($B=110$) that is **0.367 pt/s**; Hard ($B=130$): **0.433 pt/s**; Very hard ($B=150$): **0.5 pt/s**. This tiny derivative is why the team fought for single seconds in later versions.
-3. **The completion gate is brutal.** Miss one checkpoint and you lose its 10 points *and* the 30-point bonus — **40 base points** — and the multiplier then *amplifies* that loss. At W12 Normal's finish time, 40 base points × 1.4728 ≈ **59 actual points** for one missed checkpoint. (The report's shorthand "a skip costs 40 pt" refers to base points; Master-track precision: the real cost is $40 \times M$.)
+1. **The multiplier runs from 1.0 to 2.0.** Finish at $T = 300$ and $M = 1.0$. Finish instantaneously (mathematical limit only) and $M = 2.0$. Speed can *double* your score.
+2. **Score is linear in time.** Expand $\text{Score} = 2B - \frac{B}{300}T$. Every second saved is worth exactly **$B/300$ points**:
+   - Normal ($B = 110$): **0.367 pt/s**
+   - Hard ($B = 130$): **0.433 pt/s**
+   - Very hard ($B = 150$): **0.500 pt/s**
+3. **The completion gate is brutal.** Skip one checkpoint and you lose its 10 points *and* the 30-point bonus (**40 base points**). Then the multiplier amplifies the loss: at W12 Normal's finish time, $40 \times 1.4728 \approx$ **58.9 actual points**.
 
-One honest caveat, which is itself a lesson: the point values of the lower grades (Lv2, Lv1) were **never observed** on the dashboard, so the team's planner optimizes the *known* objective (Lv3 counts). "Optimize what you can measure; ask questions about what you can't" — the Lv1/Lv2 point values are literally on the team's question list to JAXA.
+**One honest caveat:** point values for lower grades (Lv2, Lv1) were **never observed** on the dashboard. The team optimizes what can be measured (Lv3 counts) and keeps Lv1/Lv2 values on the question list for JAXA.
 
-
-
-```{figure} ../_static/images/module-1.1/score-versus-time.svg
-:class: only-light
-:alt: Score curves for perfect Normal, Hard and Very hard runs from zero to 300 seconds
-:width: 100%
-
-The slope of each curve equals minus the base points divided by 300. Zero seconds is a mathematical ceiling only.
+```{raw} html
+<div class="hb-card">
+  <div class="hb-title">Perfect mission score versus finishing time</div>
+  <img class="hb-diagram" src="../_static/images/module-1.1/score-versus-time.svg" alt="Line chart of perfect mission score versus mission duration from 0 to 300 seconds for Normal 8-checkpoint, Hard 10-checkpoint, and Very hard 12-checkpoint courses">
+  <p class="hb-caption">Each line's slope is minus base points divided by 300. Zero seconds is a mathematical ceiling only, not a feasible run.</p>
+</div>
 ```
-
-```{figure} ../_static/images/module-1.1/dark/score-versus-time.svg
-:class: only-dark
-:alt: Score curves for perfect Normal, Hard and Very hard runs from zero to 300 seconds
-:width: 100%
-
-The slope of each curve equals minus the base points divided by 300. Zero seconds is a mathematical ceiling only.
-```
-
-### 3.3 The clock subtlety
-
-$T$ starts at the **Mission Start event** — the moment your program tells the judge "I am beginning" — *not* at the earlier start signal, and not at undock. The web dashboard measures it that way (`duration_sec` from Mission Start to Mission Finish). The team discovered this the hard way (a 12-second startup delay once cost a whole checkpoint under the old assumption) and rewrote the planner in v1.8. Whether the *official preliminary* round uses the same clock origin is an open question to JAXA — another example of the team tracking exactly what is *known* versus *assumed*.
 
 ---
 
-## Step 4 — Numeric examples: feel the robot, feel the score
+## 6. Worked example — Computing W12 Normal by hand
 
-### 4.1 The robot's vital statistics, with everyday comparisons
+From the experiment log, **W12 Normal (v2.6)** scored **8/8 Lv3, goal yes, T = 158.16 s**.
 
-| Quantity | Value (from the simulator model) | Everyday comparison |
-|---|---|---|
-| Mass | **3.216 kg** | A 3-liter bottle of water, plus a bit |
-| Body radius | **0.100 m** (20 cm across) | A cantaloupe melon |
-| Fans | **8**, each max **0.06 N** | Each fan pushes with the force Earth's gravity exerts on **6 grams** — six 1-yen coins (each exactly 1.0 g) |
-| Strongest push (along the nose, ±x) | **0.181 N** total | ⇒ acceleration $a = F/m = 0.181/3.216 \approx 0.056\ \text{m/s}^2$ |
-| Weakest push direction | **0.071 N** | ⇒ about 0.022 m/s² — direction matters enormously |
-| Our controller's top speed | **0.25 m/s** | A strolling human is ~1.4 m/s: the robot cruises ~6× slower than a walk |
+1. Base points:
 
+$$
+B = 10 \times 8 + 30 = 110
+$$
 
+2. Time remaining:
 
-```{figure} ../_static/images/module-1.1/robot-specifications.svg
-:class: only-light
-:alt: Conceptual robot and its simulated mass, diameter, fan capacity, speed and force range
-:width: 100%
+$$
+300 - 158.16 = 141.84\text{ s}
+$$
 
-Modeled Int-Ball2 hardware characteristics. The graphic is a conceptual illustration, not a hardware blueprint.
-```
+3. Time multiplier:
 
-```{figure} ../_static/images/module-1.1/dark/robot-specifications.svg
-:class: only-dark
-:alt: Conceptual robot and its simulated mass, diameter, fan capacity, speed and force range
-:width: 100%
+$$
+M = 1 + \frac{141.84}{300} = 1.4728
+$$
 
-Modeled Int-Ball2 hardware characteristics. The graphic is a conceptual illustration, not a hardware blueprint.
-```
+4. Final score:
 
-Compute one number yourself to feel it: in a hypothetical constant-acceleration extrapolation without the 0.25 m/s software speed cap, going from rest to a strolling pace (1.4 m/s) would take $t = v/a = 1.4/0.056 \approx$ **25 seconds**. This robot is gentle. Every maneuver is slow, every second of the 300 is precious, and every disturbance is significant relative to those tiny forces. (Module 2.7 will show why a web gravity pulse of 0.14 N can be *twice* the robot's weakest push — the museum shoving the drone harder than the drone can push back.)
+$$
+\text{Score} = 110 \times 1.4728 = 162.008 \approx 162.0\text{ pt}
+$$
 
-### 4.2 A real score, computed by hand — W12 Normal
-
-From the experiment log, W12 (v2.6, Normal): **8/8 Lv3, goal yes, T = 158.16 s**.
-
-1. Base: $B = 10 \times 8 + 30 = 110$.
-2. Time left: $300 - 158.16 = 141.84$ s.
-3. Multiplier: $M = 1 + 141.84/300 = 1 + 0.4728 = 1.4728$.
-4. Score: $110 \times 1.4728 = 162.008 \approx$ **162.0 pt** ✓ — exactly the logged value.
-
-You will do Hard and Very hard yourself in Lab A.
-
+That matches the logged dashboard value to within rounding.
 
 ### Interactive score calculator
 
-Adjust course difficulty, counted Lv3 checkpoints, completion status and time. The output uses the team's known scoring model only.
+Try dropping one checkpoint or dragging the finish time slider. Watch how fast the 30-point bonus cliff swallows dozens of seconds of speed.
 
 ```{raw} html
-<iframe src="../_static/interactive/module-1.1/score-calculator.html" title="Interactive mission score calculator" width="100%" height="700" style="border:0;" loading="lazy"></iframe>
-<p><a href="../_static/interactive/module-1.1/score-calculator.html">Open the calculator as a standalone page</a>.</p>
+<iframe class="hb-frame" src="../_static/interactive/module-1.1/score-calculator.html" title="Interactive mission score calculator" width="100%" height="640" style="border:0;" loading="lazy"></iframe>
 ```
-
-### 4.3 The mission as a time budget
-
-300 seconds is the whole wallet. W12 spent it like this:
-
-| Level | Checkpoints | Judge time | Fraction of budget | Score |
-|---|---|---|---|---|
-| Normal | 8/8 Lv3 + goal | 158.2 s | 53% | 162.0 |
-| Hard | 10/10 Lv3 + goal | 200.8 s | 67% | 173.0 |
-| Very hard | 12/12 Lv3 + goal | 223.7 s | 75% | 188.1 |
-
-
-
-```{figure} ../_static/images/module-1.1/w12-time-budget.svg
-:class: only-light
-:alt: Normal, Hard and Very hard W12 elapsed time bars and scores
-:width: 100%
-
-Observed durations and reconstructed known-model scores reported by the module.
-```
-
-```{figure} ../_static/images/module-1.1/dark/w12-time-budget.svg
-:class: only-dark
-:alt: Normal, Hard and Very hard W12 elapsed time bars and scores
-:width: 100%
-
-Observed durations and reconstructed known-model scores reported by the module.
-```
-
-Where do those seconds go? Roughly: flying the legs (a Very hard route is on the order of ~20 m of travel at ≤0.25 m/s), plus turning at each stop (often 75–180°), plus settling and the judge's 1-second hold per report, plus losses to disturbances. We will dissect this exactly with `time_breakdown.py` in Module 9.6 — for now just hold the intuition: **most of the budget is physics (moving and turning), and the rest is protocol (proving you're there)**.
 
 ---
 
-## Step 5 — The code: where the competition lives in the repository
+## 7. Where do the 300 seconds actually go?
 
-### 5.1 A 30-second ROS primer (full lesson in Module 3.1)
+Think of 300 seconds as your entire wallet. Here is how W12 spent it:
 
-The robot's software world runs on **ROS** (Robot Operating System) — middleware that lets many small programs cooperate. Four words, one line each:
+| Level | Checkpoints | Judge time | Share of 300 s | Score |
+|---|---|---:|---:|---:|
+| Normal | 8/8 Lv3 + goal | 158.2 s | 53% | 162.0 pt |
+| Hard | 10/10 Lv3 + goal | 200.8 s | 67% | 173.0 pt |
+| Very hard | 12/12 Lv3 + goal | 223.7 s | 75% | 188.1 pt |
 
-- **Node** — one program in the team of programs. *Analogy: one employee.* Our node is `krpc_user`.
-- **Topic** — a named broadcast channel; anyone can listen, messages are not stored. *Analogy: a radio station.*
-- **Service** — a request/reply call. *Analogy: a phone call — you ask, they answer, it's over.*
-- **Action** — a long-running job you can monitor or cancel. *Analogy: dispatching a taxi — you get progress and a final result, and you can cancel the ride.*
-
-### 5.2 The mission skeleton in `user_template.py`
-
-Here is the actual flow of `__run_user_flow`, compressed to its spine (we will walk every line in Part 7):
-
-```text
-/ib2_user/start arrives                      ← the "go" signal (a topic)
-  wait for the control + reporting servers
-  course = /mission/get_checkpoints          ← service: fetch the museum map (JSON)
-  wait until the judge is listening          ← judge_link.py readiness gate
-  plan  = planner.plan_route_score(...)      ← choose subset + order to maximize score
-  t0 = now;  call /event/mission_start       ← service: START THE OFFICIAL CLOCK
-  for each checkpoint in the plan:
-      fly there                              ← fanmode.py (our fans) or /ctl/command (JAXA)
-      check our own pose with scorer.evaluate ← our private copy of the referee
-      report via /event/checkpoint_passed    ← action: the judge's 1 s photo burst
-  call /event/mission_finished               ← service: STOP THE CLOCK (goal hold)
+```{raw} html
+<div class="hb-card">
+  <div class="hb-title">Time spent out of the 300-second mission wallet</div>
+  <img class="hb-diagram" src="../_static/images/module-1.1/w12-time-budget.svg" alt="Horizontal bar chart showing W12 v2.6 elapsed times for Normal 158.2 seconds, Hard 200.8 seconds, and Very hard 223.7 seconds against the dashed 300-second limit">
+  <p class="hb-caption">Observed web durations and reconstructed known-model scores from the team log.</p>
+</div>
 ```
 
-The referee contacts, and the robot's eyes and hands:
+Where did those seconds go? Roughly: flying ~20 m of legs at ≤0.25 m/s, turning 75–180° at each stop, settling for the judge's 1-second hold, and recovering from gravity pulses. Most of the budget is **physics** (moving and turning); the rest is **protocol** (proving you are still).
+
+### 7.1 The clock subtlety
+
+In the observed web dashboard, $T$ starts at the **Mission Start event** (`/event/mission_start`) — *not* at the earlier start signal and *not* at undock.
+
+A 12-second startup delay once cost the team an entire checkpoint under the old assumption, triggering the v1.8 planner rewrite. Whether the official preliminary round uses the exact same clock origin remains an open question to JAXA.
+
+---
+
+## 8. The exam ladder — Why the team built its own simulator
+
+Think of development as climbing a four-step exam ladder:
+
+1. **Homework** — the local Docker Gazebo simulator on your computer. Free and unlimited, though some web disturbances are missing.
+2. **Mock exams** — the JAXA web simulator. Realistic, but tickets are scarce (~120/month) and each run is noisy (±15 pt swing from random pulses).
+3. **Preliminary round** — **10 official simulator runs** on your submitted program. This ranks teams.
+4. **ISS final** — if selected, your code (with revisions early March–mid April 2027 in this edition) flies the real Int-Ball2 aboard the ISS.
+
+```{raw} html
+<div class="hb-card">
+  <div class="hb-title">Why you explore offline and confirm online</div>
+  <img class="hb-diagram" src="../_static/images/module-1.1/competition-funnel.svg" alt="Four-stage funnel diagram moving from free local Gazebo homework to scarce JAXA web simulator runs, 10 official preliminary runs, and the conditional ISS final">
+  <p class="hb-caption">Each stage serves a different purpose: explore rapidly offline, confirm sparingly on the web.</p>
+</div>
+```
+
+Because official final rules were not fully locked — such as whether direct fan control is allowed on real hardware — the code keeps a single switch (`FAN_MODE = False`) that falls back to JAXA's conservative autopilot. That is engineering under rule uncertainty.
+
+---
+
+## 9. How the software talks to the robot (30-second ROS primer)
+
+The robot's software runs on **ROS** (Robot Operating System), which connects small cooperative programs. Four words explain all of it:
+
+| ROS term | Plain English | Daily-life analogy |
+|---|---|---|
+| **Node** | One program in the team (ours is `krpc_user`) | One employee |
+| **Topic** | Named broadcast channel; messages are not stored | Radio station |
+| **Service** | Quick request/reply call | Phone call |
+| **Action** | Long job with progress, result, and cancel | Taxi dispatch |
+
+Here are every referee contact, the robot's eyes, and its two hands:
 
 | ROS name | Kind | Plain meaning |
 |---|---|---|
-| `/mission/get_checkpoints` | service | "Give me the map" — returns the course JSON |
-| `/event/mission_start` | service | "I'm starting" — starts the judge's stopwatch |
-| `/event/checkpoint_passed` | action | "Grade me at checkpoint N" — blocks during the 1 s hold, returns success + band |
-| `/event/mission_finished` | service | "I'm done" — stops the clock, triggers the goal check |
-| `/sensor_fusion/navigation` | topic | **The eyes**: pose + velocity broadcasts (0.1 s old) |
-| `/ctl/command` | action | **Hand #1**: ask JAXA's built-in autopilot to move/hold |
-| `/ctl/wrench` | topic | **Hand #2**: command the 8 fans directly (our custom controller) |
+| `/mission/get_checkpoints` | service | Fetch the course JSON ("give me the map") |
+| `/event/mission_start` | service | Start the judge's stopwatch |
+| `/event/checkpoint_passed` | action | Request grading at checkpoint N (blocks during the 1 s hold) |
+| `/event/mission_finished` | service | Stop the clock and trigger goal validation |
+| `/sensor_fusion/navigation` | topic | **Eyes**: pose + velocity broadcasts (0.1 s delayed) |
+| `/ctl/command` | action | **Hand #1**: JAXA's built-in autopilot |
+| `/ctl/wrench` | topic | **Hand #2**: direct commands to the 8 fans |
 
-
-
-```{figure} ../_static/images/module-1.1/ros-interfaces.svg
-:class: only-light
-:alt: Mission orchestrator, navigation input, two alternative actuation paths and judge communication
-:width: 100%
-
-Simplified ROS interfaces; stock autopilot and direct fans are alternative control paths.
+```{raw} html
+<div class="hb-card">
+  <div class="hb-title">One node, one pair of eyes, and two alternative hands</div>
+  <img class="hb-diagram" src="../_static/images/module-1.1/ros-interfaces.svg" alt="Architecture diagram connecting the central krpc_user node to the Judge services, the 0.1-second-delayed navigation topic, and two alternative control outputs: /ctl/command and /ctl/wrench">
+  <p class="hb-caption">Stock autopilot (/ctl/command) and direct fans (/ctl/wrench) are mutually exclusive control paths. Full ROS lesson in Part 1 Module 1.4.</p>
+</div>
 ```
 
-```{figure} ../_static/images/module-1.1/dark/ros-interfaces.svg
-:class: only-dark
-:alt: Mission orchestrator, navigation input, two alternative actuation paths and judge communication
-:width: 100%
+Choosing between Hand #1 (careful autopilot) and Hand #2 (drive the fans yourself) is the central architectural fork of the entire repository.
 
-Simplified ROS interfaces; stock autopilot and direct fans are alternative control paths.
+---
+
+## 10. Inside the code — Mission skeleton and score function
+
+Here is the spine of `__run_user_flow` in `user_template.py` (simplified to the lines that matter):
+
+```text
+/ib2_user/start arrives                      ← the "go" signal (topic)
+  wait for control + reporting servers
+  course = /mission/get_checkpoints          ← service: fetch the map (JSON)
+  wait until judge is listening              ← judge_link.py readiness gate
+  plan   = planner.plan_route_score(...)     ← pick subset + order for max score
+  t0 = now; call /event/mission_start        ← service: START THE OFFICIAL CLOCK
+  for each checkpoint in plan:
+      fly there                              ← fanmode.py or /ctl/command
+      check pose with scorer.evaluate        ← private copy of the judge
+      report via /event/checkpoint_passed    ← action: judge's 1 s photo burst
+  call /event/mission_finished               ← service: STOP THE CLOCK (goal hold)
 ```
 
-That last pair is the central architectural decision of the whole project: *ask the careful autopilot*, or *drive the fans yourself*. Phase 1 of the version history used Hand #1; Phase 2 built Hand #2. Everything in Parts 5–6 of this course serves that choice.
-
-### 5.3 The game's objective, as four lines of Python
-
-From `planner.py` — this function *is* the competition:
+And the entire game objective lives in four lines of `planner.py`:
 
 ```python
 def mission_score(n_passed, all_passed, finish_s, cp_points=10.0, goal_bonus=30.0, limit=300.0):
@@ -380,144 +368,123 @@ def mission_score(n_passed, all_passed, finish_s, cp_points=10.0, goal_bonus=30.
     return (cp_points * n_passed + (goal_bonus if all_passed else 0.0)) * (1.0 + (limit - finish_s) / limit)
 ```
 
-Read it against Step 3's formula: `n_passed` = $N_{Lv3}$ (goal included), `all_passed` = $G$, `finish_s` = $T$, and the defaults encode the rulebook constants. When the route planner chooses which checkpoints to visit, it calls this function on every candidate plan and keeps the best. **The planner is literally maximizing the scoreboard.**
-
-The same formula appears in `summarize_runs.py` (the analysis tool):
+The exact same formula reports run summaries in `summarize_runs.py`:
 
 ```python
 score = (10 * lv3 + 30 * goal) * (1 + (300 - t) / 300.0) if t is not None else None
 ```
 
-One objective, three places: the planner (decide), the summarizer (report), and the dashboard (observed reference). The reconstructed formula matched the measured examples; lower-grade scores and other untested conditions are not guaranteed.
+One objective, three places: **decide** (`planner.py`), **report** (`summarize_runs.py`), and **reference** (observed web dashboard).
 
-### 5.4 The artifact
-
-What actually gets submitted is small: **9 Python files, ~2,168 lines**, packed into `KongVong_v2.6.tar.gz`, written in **Python 3.6** (the robot's ROS Melodic environment requires it — no modern syntax allowed). The log records SHA256 hashes of the frozen packages. A space-robot competition entry is, in the end, a tarball of plain Python — and the difference between 26 points and 162 points lives entirely inside it.
+**What actually gets submitted?** Just **9 Python files (~2,168 lines)** packed into `KongVong_v2.6.tar.gz` — written in **Python 3.6** because the robot's ROS Melodic stack requires it, with SHA-256 hashes tracking frozen builds.
 
 ---
 
-## Step 6 — Case study: from 2/8 to 162 — what this competition actually rewards
+## 11. Real case study — From 2/8 (~26 pt) to 162 pt
 
-**The baseline (E1, 2026-11-21, local simulator).** The team's starting program did the naive things: fly checkpoints **in list order** (zig-zagging across the module), a fixed **30 s timeout** per move, and **report immediately on arrival** without checking its own pose. Result: **2 of 8 checkpoints, no goal, 216.5 s**.
+- **Symptom:** The starting baseline (**E1**, 2026-11-21, local simulator) flew checkpoints in raw list order, waited up to 30 s per leg, and reported immediately without checking its own pose. It finished with **2 of 8 checkpoints, no goal, in 216.5 s**.
+- **Arithmetic:** Approximate score (assuming the two counted checkpoints map to Lv3 under newer rules):
 
-Score it with our formula (approximation — E1 ran under older judge rules, but the comparison is fair in spirit):
-$B = 10 \times 2 = 20$; $M = 1 + (300-216.5)/300 = 1.2783$; Score ≈ **25.6 pt**. This assumes the two counted checkpoints map to the known Lv3 term.
+$$
+B = 10 \times 2 = 20
+$$
 
-**The endpoint (W12 Normal, v2.6, web simulator).** 8/8 Lv3, goal, 158.16 s → **162.0 pt**. A **6.3×** approximate score ratio; the modeled hardware did not change, but the test environments and judge versions differ.
+$$
+M = 1 + \frac{300 - 216.5}{300} = 1.2783
+$$
 
-**The middle of the story is the interesting part.** Look at three *perfect* Normal runs:
+$$
+\text{Score} \approx 20 \times 1.2783 = 25.6\text{ pt}
+$$
 
-| Run | Version | Time | Score | What separated them |
-|---|---|---|---|---|
-| W0 | another team's program | 262.3 s | ≈123.8 | perfect, but slow (JAXA autopilot) |
-| W2-N | our v1.5 | 256.0 s | 126.1 | perfect via planning + retries, still JAXA autopilot |
-| W12-N | our v2.6 | 158.2 s | 162.0 | perfect **and fast**: custom fan control |
+- **Before and after on Normal courses:**
 
-
-
-```{figure} ../_static/images/module-1.1/score-evolution.svg
-:class: only-light
-:alt: E1, W0, W2-N and W12-N scores reconstructed using the stated model
-:width: 100%
-
-Illustrative historical score comparison. E1 was a local run under older rules and is only approximately comparable.
-```
-
-```{figure} ../_static/images/module-1.1/dark/score-evolution.svg
-:class: only-dark
-:alt: E1, W0, W2-N and W12-N scores reconstructed using the stated model
-:width: 100%
-
-Illustrative historical score comparison. E1 was a local run under older rules and is only approximately comparable.
-```
-
-Three lessons encoded in that table:
-
-1. **Accuracy and completeness come first.** Going from 2/8 to 8/8+goal is worth ~110 base points vs 20. No amount of speed rescues a run that misses checkpoints — the gate sees to that.
-2. **Then speed is a real, measurable lever.** Among perfect runs, 104 seconds separated 126 from 162 — exactly $110/300$ pt per second, as the math promised. This is why Phase 2 (custom control) exists.
-3. **The hidden fourth lever is reliability.** Read the version history and you find that most fixes are not about going faster: a judge that missed Mission Start (E6: a perfect flight scored *nothing*), a first move always pre-empted on the web (W1), a hard stop 0.4 s from killing a goal report (W2), gravity pulses and wall contacts (W6–W11), a slow judge collapsing a 148 s run into 281 s (the v2.6 audit). **Most engineering here is about not losing points you already earned.** That is what "industrial production readiness" looks like in miniature — and it is the soul of this repository.
-
----
-
-## Step 7 — Labs and checkpoint
-
-Do these before moving on. Solutions are at the bottom — attempt first.
-
-### Lab A (required) — Compute the W12 scores by hand
-Using only the formula and a calculator:
-1. **Hard:** 10/10 Lv3 + goal, $T = 200.81$ s. Verify the logged **173.0 pt**.
-2. **Very hard:** 12/12 Lv3 + goal, $T = 223.72$ s. Verify the logged **188.1 pt**.
-3. Compute the pt-per-second slope for each level and confirm the 0.367 / 0.433 / 0.5 values from Step 3.
-
-### Lab B (required, ~10 lines of Python) — Implement the objective yourself
-Write `my_score(n_lv3, goal, t)` from scratch (no copying), then:
-1. Check it against the three W12 rows.
-2. **What-if 1:** Normal finished at 250 s instead of 158.16 s, still perfect. How many points did those ~92 seconds cost?
-3. **What-if 2:** Normal missed exactly one checkpoint (7 Lv3, no goal) but finished at the *same* 158.16 s. What is the score, and what did that single miss cost in *actual* (multiplied) points?
-4. Verify the miss cost equals $40 \times M$ exactly.
-
-### Lab C (thought experiment) — Rank the levers
-You may buy exactly one upgrade for a perfect Normal run at T = 158 s:
-- (a) finish 20 s faster, or
-- (b) recover one checkpoint you were about to skip (going 7/8-no-goal → 8/8-goal), at unchanged T.
-Compute both gains. Which wins, and by roughly what factor? (This is the decision the v1.8 score-planner makes automatically.)
-
-### Checkpoint quiz
-1. What event starts the official clock $T$? What event stops it?
-2. The goal checkpoint is worth 10 points like any other. What *extra* does it unlock, and under what condition?
-3. A perfect Very hard run finishes at exactly $T = 300$. Score? What is the theoretical ceiling as $T \to 0$?
-4. Why does one missed checkpoint cost more than 10 points? Give both mechanisms.
-5. Name the two "hands" of the program and the one "eye", with their ROS names.
-6. Why did the team build its own offline simulator instead of just practicing on the web?
-
----
-
-
-### Interactive knowledge check
+| Run | Version | Finish time | Score | What separated them |
+|---|---|---:|---:|---|
+| E1 | baseline (local*) | 216.5 s | ~25.6 pt | 2/8, zig-zag order, report without checking |
+| W0 | other team | 262.3 s | ~123.8 pt | Perfect 8/8 + goal, slow JAXA autopilot |
+| W2-N | our v1.5 | 256.0 s | 126.1 pt | Perfect via planning + retries, JAXA autopilot |
+| W12-N | our v2.6 | 158.2 s | 162.0 pt | Perfect **and fast**: custom fan control |
 
 ```{raw} html
-<iframe src="../_static/interactive/module-1.1/checkpoint-quiz.html" title="Module 1.1 knowledge check" width="100%" height="530" style="border:0;" loading="lazy"></iframe>
-<p><a href="../_static/interactive/module-1.1/checkpoint-quiz.html">Open the knowledge check as a standalone page</a>.</p>
+<div class="hb-card">
+  <div class="hb-title">Score jump from baseline to v2.6 (Normal course)</div>
+  <img class="hb-diagram" src="../_static/images/module-1.1/score-evolution.svg" alt="Horizontal bar chart comparing Normal-course scores: E1 baseline 25.6 points, W0 other team 123.8 points, W2-N v1.5 126.1 points, and W12-N v2.6 162.0 points">
+  <p class="hb-caption">*E1 was a local run under older judge rules, so the comparison is illustrative rather than strictly controlled.</p>
+</div>
 ```
 
-### Solutions
-
-**Lab A.**
-1. Hard: $B=130$; $M = 1 + 99.19/300 = 1.33063$; $130 \times 1.33063 = 172.98 \to$ **173.0** ✓
-2. Very hard: $B=150$; $M = 1 + 76.28/300 = 1.25427$; $150 \times 1.25427 = 188.14 \to$ **188.1** ✓
-3. Slopes: $110/300=0.367$, $130/300=0.433$, $150/300=0.500$ pt/s.
-
-**Lab B.**
-2. $110 \times (1 + 50/300) = 128.33$; loss $= 162.0 - 128.3 \approx$ **33.7 pt** (≈ 92 s × 0.367).
-3. $70 \times 1.4728 = 103.10$; loss $= 162.0 - 103.1 =$ **58.9 pt**.
-4. $40 \times 1.4728 = 58.91$ ✓ — the gate loss, amplified by the multiplier.
-
-**Lab C.** At exactly 158 s, $M=1+142/300=1.47333$. (a) $110 \times 20/300=7.33$ points saved for an already-perfect mission. (b) $40 \times 1.47333=58.93$ points gained when the missing counted Lv3 and completion bonus are both restored. **Completeness wins by approximately 8× in this comparison.** These are marginal gains from the respective stated starting conditions, not two plans with the same initial base score.
-
-**Quiz.** 1. Mission Start; Mission Finish. 2. The 30-pt bonus, only if *every* checkpoint passed. 3. $150 \times 1.0 = 150$; ceiling $150 \times 2 = 300$. 4. Lose its 10 pt **and** the 30-pt gate (40 base), then the multiplier scales the loss. 5. Hands: `/ctl/command` (JAXA autopilot), `/ctl/wrench` (direct fans); eye: `/sensor_fusion/navigation`. 6. Web tickets are scarce (~120/month) and noisy (±15 pt pulse luck); a validated offline simulator allows thousands of paired, controlled experiments — web runs confirm, they don't explore.
+- **Resolution:** Three distinct fixes mattered in order: first completeness (2/8 → 8/8+goal adds ~90 base points), second speed (custom fans saved ~98 s over v1.5 for +35.9 pt), and third **reliability** — fixing a judge that missed Mission Start (**E6**: perfect flight scored 0), a preempted first move (**W1**), a hard stop 0.4 s from killing the goal (**W2**), pulses and wall bumps (**W6–W11**), and a slow-judge audit (`148 s → 281 s` in **v2.6**).
+- **Lesson:** *Completeness buys the big jump, speed multiplies it, and reliability stops you from losing points you already earned.*
 
 ---
 
-## Running glossary (Appendix A entries added today)
+## 12. Labs — Practice the numbers yourself
+
+Work each task on paper or in Python before clicking **Reveal answer** below.
+
+- **Lab A (required) — Hand-compute W12:**
+  1. Hard: `10/10 Lv3 + goal`, `T = 200.81 s`. Verify the logged **173.0 pt**.
+  2. Very hard: `12/12 Lv3 + goal`, `T = 223.72 s`. Verify the logged **188.1 pt**.
+  3. Confirm the `B/300` slopes: `0.367 / 0.433 / 0.500 pt/s`.
+- **Lab B (required, ~10 lines of Python) — Code `my_score(n_lv3, goal, t)`:**
+  1. What-if 1: Normal stays perfect (`8/8 + goal`) but finishes at `250 s` instead of `158.16 s`. Points lost?
+  2. What-if 2: Normal misses one checkpoint (`7 Lv3`, no goal) at the *same* `158.16 s`. Score and exact loss `40 × M`?
+- **Lab C (thought experiment) — Rank the levers:**
+  At `T = 158 s` on Normal, compare **(a)** finishing 20 s faster on an already-perfect run vs. **(b)** recovering the last missed checkpoint and completion bonus at the same `T`. Which wins, and by roughly what factor?
+
+```{raw} html
+<iframe class="hb-frame" src="../_static/interactive/module-1.1/labs-reveal.html" title="Module 1.1 Labs reveal answers" width="100%" height="580" style="border:0;" loading="lazy"></iframe>
+```
+
+---
+
+## 13. Checkpoint quiz
+
+Test all six core takeaways before moving to Module 1.2.
+
+```{raw} html
+<iframe class="hb-frame" src="../_static/interactive/module-1.1/checkpoint-quiz.html" title="Module 1.1 knowledge check" width="100%" height="520" style="border:0;" loading="lazy"></iframe>
+```
+
+---
+
+## 14. Final cheat sheet
+
+| Category | Key fact or formula |
+|---|---|
+| Course sizes | Easy `6` · Normal `8` · Hard `10` · Very hard `12` (goal included) |
+| Safe corridor | `x ∈ [0.2, 7.0]` · `y ∈ [−0.8, 0.85]` · `z ∈ [0.0, 1.68]` m |
+| Hardware (sim) | Mass `3.216 kg` · diameter `20 cm` · `8 × 0.06 N` fans · nose `0.181 N` · weakest `0.071 N` |
+| Score formula | `Score = (10 · N_Lv3 + 30 · G) × (1 + (300 − T) / 300)` |
+| Time slope | `0.367` (Normal) · `0.433` (Hard) · `0.500` (Very hard) pt/s |
+| Control fork | `/ctl/command` (JAXA autopilot) vs `/ctl/wrench` (direct 8 fans) |
+| Eyes | `/sensor_fusion/navigation` (0.1 s delayed) |
+| Submission | 9 Python 3.6 files (~2,168 lines) in `KongVong_v2.6.tar.gz` |
+
+---
+
+## 15. Running glossary
 
 | Term | Plain English |
 |---|---|
-| Kibo-RPC | JAXA's competition: student code flies a real robot on the ISS |
-| Int-Ball2 | JAXA's free-flying camera robot; melon-sized, 3.2 kg, 8 fans (in the sim model) |
-| AR marker | A printed tag the camera can locate; each defines a checkpoint 0.5 m in front of it |
-| Checkpoint / goal | A hover-and-aim target; the goal is the mandatory final one |
-| Judge | The referee program that grades reports and keeps the clock |
-| Lv3 | Top accuracy grade (≤0.10 m, ≤10°) — details next module |
-| Mission Start / Finish | The events that start/stop the official stopwatch |
-| Microgravity | Everything floats; inertia remains; stopping is the hard part |
+| Kibo-RPC | JAXA's competition where student code flies a real robot on the ISS |
+| Int-Ball2 | JAXA's free-flying camera robot; melon-sized, 3.2 kg, 8 fans (sim model) |
+| AR marker | Printed square tag the camera locates; checkpoint sits 0.5 m in front of it |
+| Checkpoint / goal | Hover-and-aim target; the goal is the mandatory final one |
+| Judge | Referee program that grades reports and keeps the stopwatch |
+| Lv3 | Top accuracy grade (`≤ 0.10 m`, `≤ 10°`) — full rules next module |
+| Mission Start / Finish | Events that start and stop the observed web scoring clock |
+| Microgravity | Apparent weight disappears; inertia remains; stopping is the hard part |
 | Node / topic / service / action | ROS: employee / radio broadcast / phone call / taxi dispatch |
-| Hand-back / fan mode | (Preview) giving control to JAXA's autopilot vs driving the fans ourselves |
+| Hand-back / fan mode | Using JAXA's autopilot vs driving the 8 fans directly |
 
 ---
 
-## What's next
+## 16. What's next
 
-**Module 1.2 — The rules that dictate every design decision.** We will open the judge's rulebook properly: the Lv3/Lv2/Lv1 band tables, the 1-second hold and its "worst frame counts" sampling, the re-report rules, and the marginal-value analysis that killed several tempting ideas (like aiming for Lv1 to fit everything). By the end of it, the strict goal rule will feel less like a rule and more like a *personality* — one that explains half the code you've uploaded.
+**Module 1.2 — The Rules That Dictate Every Design Decision.** We open the judge's rulebook properly: the Lv3/Lv2/Lv1 grading tables, the 1-second hold and its "worst frame counts" rule, one-shot locking, and why aiming for Lv1 is usually a trap.
 
-A teaser to carry with you: *the judge grades you from ~30 samples per second for one second after you report. You report at distance 0.09 m — inside Lv3's 0.10 m. Are you safe?* Bring your answer to the next lesson.
+A teaser to carry with you: *the judge grades you from ~30 samples per second for one second after you report. You report at distance 0.09 m — inside Lv3's 0.10 m. Are you safe?*
 
+When you've finished Labs A–C and the quiz, move on to **Module 1.2**.

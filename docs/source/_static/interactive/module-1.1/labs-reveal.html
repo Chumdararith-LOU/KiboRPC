@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Module 1.1 Labs — Reveal answers</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--fg:#172334;--muted:#52647b;--line:#cbd5e1;--panel:#f2f5f9;--accent:#2458bb;--good:#137c40;--good-bg:#16a34a18}
+@media(prefers-color-scheme:dark){:root{--bg:#1b1d21;--fg:#e9edf4;--muted:#b6c3d3;--line:#566372;--panel:#272c34;--accent:#8bb3ff;--good:#78d59a;--good-bg:#16a34a26}}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px system-ui,sans-serif;margin:0;padding:12px}
+main{border:1px solid var(--line);border-radius:12px;padding:16px}
+h2{font-size:18px;margin:0 0 6px}
+.sub{font-size:13px;color:var(--muted);margin:0 0 14px}
+.item{border:1px solid var(--line);border-radius:9px;padding:11px 12px;margin-bottom:9px;background:var(--panel)}
+.prompt{font-weight:600;font-size:14px;line-height:1.45;margin:0 0 8px}
+.ans{margin:8px 0 0;padding:8px 10px;border-left:3px solid var(--good);background:var(--good-bg);border-radius:0 6px 6px 0;font-size:14px;line-height:1.45}
+button{font:inherit;font-size:13px;font-weight:600;padding:6px 11px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);cursor:pointer}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.foot{display:flex;justify-content:flex-end;margin-top:10px}
+</style>
+</head>
+<body>
+<main>
+  <h2>Labs A–C — Check one answer at a time</h2>
+  <p class="sub">Work each calculation on paper or in Python first, then click to verify your result.</p>
+
+  <div class="item">
+    <p class="prompt">Lab A.1 — W12 Hard: 10/10 Lv3 + goal, T = 200.81 s. Score?</p>
+    <button type="button" id="reveal0">Reveal answer</button>
+    <div id="answer0" class="ans" hidden><b>173.0 pt.</b> B = 10(10) + 30 = 130; M = 1 + 99.19/300 = 1.33063; 130 × 1.33063 = 172.98 ≈ 173.0 pt.</div>
+  </div>
+
+  <div class="item">
+    <p class="prompt">Lab A.2 — W12 Very hard: 12/12 Lv3 + goal, T = 223.72 s. Score?</p>
+    <button type="button" id="reveal1">Reveal answer</button>
+    <div id="answer1" class="ans" hidden><b>188.1 pt.</b> B = 10(12) + 30 = 150; M = 1 + 76.28/300 = 1.25427; 150 × 1.25427 = 188.14 ≈ 188.1 pt.</div>
+  </div>
+
+  <div class="item">
+    <p class="prompt">Lab A.3 — Value of 1 second saved (B / 300) for Normal, Hard, and Very hard?</p>
+    <button type="button" id="reveal2">Reveal answer</button>
+    <div id="answer2" class="ans" hidden><b>0.367 / 0.433 / 0.500 pt/s.</b> Exact ratios: 110/300, 130/300, and 150/300.</div>
+  </div>
+
+  <div class="item">
+    <p class="prompt">Lab B.1 — What-if: Normal still perfect (8/8 + goal), but T = 250 s instead of 158.16 s. Loss?</p>
+    <button type="button" id="reveal3">Reveal answer</button>
+    <div id="answer3" class="ans" hidden><b>128.33 pt (loss ≈ 33.7 pt).</b> 110 × (1 + 50/300) = 128.33; 162.01 − 128.33 = 33.67 pt (≈ 91.84 s × 0.367 pt/s).</div>
+  </div>
+
+  <div class="item">
+    <p class="prompt">Lab B.2 — What-if: Normal misses 1 checkpoint (7 Lv3, no goal) at T = 158.16 s. Score and actual loss?</p>
+    <button type="button" id="reveal4">Reveal answer</button>
+    <div id="answer4" class="ans" hidden><b>103.10 pt (loss = 58.91 pt).</b> 70 × 1.4728 = 103.10; loss = 40 × 1.4728 = 58.91 pt — the 40-pt gate loss amplified by M.</div>
+  </div>
+
+  <div class="item">
+    <p class="prompt">Lab C — At T = 158 s on Normal: (a) finish 20 s faster, or (b) recover the last missed checkpoint + bonus?</p>
+    <button type="button" id="reveal5">Reveal answer</button>
+    <div id="answer5" class="ans" hidden><b>Completeness wins by ~8×.</b> M = 1.47333. Option (a): 110 × 20/300 = +7.33 pt. Option (b): 40 × 1.47333 = +58.93 pt.</div>
+  </div>
+
+  <div class="foot">
+    <button type="button" id="reset">Hide all answers</button>
+  </div>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+for(let i=0;i<6;i++){
+  const btn=$('reveal'+i),ans=$('answer'+i);
+  btn.onclick=()=>{
+    const show=ans.hidden;
+    ans.hidden=!show;
+    btn.textContent=show?'Hide answer':'Reveal answer';
+  };
+}
+$('reset').onclick=()=>{
+  for(let i=0;i<6;i++){
+    $('answer'+i).hidden=true;
+    $('reveal'+i).textContent='Reveal answer';
+  }
+};
+</script>
+</body>
+</html>
