@@ -1,6 +1,6 @@
 # Module 3.1 — Why Replace JAXA's Controller at All?
 
-**Lesson 25 · Master track · 60–90 minutes · Opens Part 6: Flight control**
+**Lesson 25 · Master track · 60–90 minutes · Opens Part 3: Control Systems**
 
 A Very Hard course needs about 368 s with the stock controller. The limit is 300 s. Can better planning close the gap? No. This lesson shows what can, what it costs, and how to fall back safely.
 
@@ -8,7 +8,7 @@ A Very Hard course needs about 368 s with the stock controller. The limit is 300
 <figure class="m61-figure m61-photo"><img src="../_static/images/module-6.1/photos/int-ball2-airlock.jpg" alt="Int-Ball2 floating in front of the Kibo airlock. Context, not a flight from this lesson." loading="lazy"><figcaption>Int-Ball2 floating in front of the Kibo airlock. Context, not a flight from this lesson. Photo: <a href="https://github.com/jaxa/int-ball2_simulator/blob/main/docs/image/ib2.png">©JAXA/NASA</a> · from JAXA’s simulator repository (Apache 2.0); the image also carries its own © mark.</figcaption></figure>
 ```
 
-**Prerequisites:** Parts 1–5, especially Modules 2.7 (fans), 5.1 (motion time) and 5.3 (budget and score).
+**Prerequisites:** Parts 1–2 and 4, especially Modules 2.7 (fans), 4.1 (motion time) and 4.3 (budget and score).
 
 **Files discussed:** `user_template.py` (`FAN_MODE`, `__visit_any`), `fanmode.py` (`engage`, `release`, `FanAbort`), `fanctl.py` (`Leg`, `FanController`) and `planner.py` (`MotionModel`, `FanModel`).
 
@@ -20,7 +20,7 @@ A Very Hard course needs about 368 s with the stock controller. The limit is 300
 
 ## 1. Why can't better routing fix it?
 
-Part 5 chose the best order, budgeted the clock and stopped just short of each centre. None of that changed **how the robot moves** between stops.
+Part 4 chose the best order, budgeted the clock and stopped just short of each centre. None of that changed **how the robot moves** between stops.
 
 On the Very Hard course, the notes give an estimate of 368 s to visit everything. That is 68 s over the limit.
 
@@ -149,7 +149,7 @@ Only about one direction in five can give that, even at full fan power.
 
 > **Correction C3.** The source says 0.034 m/s² uses about 80% of capacity. It is about 60% of the **best** direction. At 80%, only about 3% of directions can reach it. It is a best case, not a typical leg. The turn value of 0.50 rad/s² is also a best-axis figure.
 
-Module 5.1 records a real fan-mode leg of 3 m with a 167° turn: **29.7 s**, from version 2.0. That is well above the 20.95 s best case, though the settings and turn differ.
+Module 4.1 records a real fan-mode leg of 3 m with a 167° turn: **29.7 s**, from version 2.0. That is well above the 20.95 s best case, though the settings and turn differ.
 
 ```{raw} html
 <figure class="m61-figure"><img src="../_static/images/module-6.1/leg-by-accel.svg" alt="The same 3 m leg at different pushes" loading="lazy"></figure>
@@ -195,7 +195,7 @@ The move shrinks by 15.29 s. Higher acceleration gives 13.76 s of that. The high
 
 > **Correction C4.** The source names two levers: overlap and capacity. There is a third, the shorter settle (3.0 s to 1.6 s). The speed cap also rose from 0.20 to 0.25 m/s.
 
-Module 5.1 split the real 29.7 s leg the same way.
+Module 4.1 split the real 29.7 s leg the same way.
 
 ```{raw} html
 <figure class="m61-figure"><img src="../_static/images/module-6.1/logged-split.svg" alt="The logged leg saved 17.04 s" loading="lazy"></figure>
@@ -233,7 +233,7 @@ A sudden gravity pulse still pushes a fast robot off its line. That is why the n
 
 ## 10. From one leg to a whole course
 
-Very Hard has **11 checkpoints and the goal**: 12 legs. Module 5.2 gives that count.
+Very Hard has **11 checkpoints and the goal**: 12 legs. Module 4.2 gives that count.
 
 ```{raw} html
 <figure class="m61-figure"><img src="../_static/images/module-6.1/twelve-legs.svg" alt="Very Hard is 12 legs, not 13" loading="lazy"></figure>
@@ -382,7 +382,7 @@ On 22 November 2026, version 1.8 flew on the web simulator. Very Hard scored 95.
 
 That agreement shows the planner timed **its chosen route** well. Reaching all stops needed about 370–390 s.
 
-The score checks out with Module 5.3's rule. Eight ordinary stops and the goal give 90 points. The time factor is 2 − 280.4 / 300.
+The score checks out with Module 4.3's rule. Eight ordinary stops and the goal give 90 points. The time factor is 2 − 280.4 / 300.
 
 ```{raw} html
 <figure class="m61-figure"><img src="../_static/images/module-6.1/score-check.svg" alt="The score fits 11 stops plus goal" loading="lazy"></figure>
@@ -448,10 +448,10 @@ Answer before you reveal.
 | C11 | A failure never crashes the mission | Only some failures are covered |
 | C12 | Phase 2 was required to win | Not shown |
 
-**Next — Module 6.2, feedback control from zero.** The robot should accelerate at 0.034 m/s². A force of 0.109 N would do that in a perfect world. Why is sending only that force not enough?
+**Next — Module 3.2, feedback control from zero.** The robot should accelerate at 0.034 m/s². A force of 0.109 N would do that in a perfect world. Why is sending only that force not enough?
 
 ```{raw} html
 <figure class="m61-figure"><img src="../_static/images/module-6.1/drift.svg" alt="Without feedback, errors pile up" loading="lazy"></figure>
 ```
 
-Pulses, fan noise and measurement error move the real robot off the plan. Module 6.2 adds feedback that pulls it back.
+Pulses, fan noise and measurement error move the real robot off the plan. Module 3.2 adds feedback that pulls it back.

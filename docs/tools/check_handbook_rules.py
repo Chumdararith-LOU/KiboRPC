@@ -33,6 +33,7 @@ H1_RE = re.compile(r"^# Module \d+\.\d+ — .+")
 SINGLE_READER_RE = re.compile(r"\byour (?:module|project|repo(?:sitory)?)\b", re.IGNORECASE)
 FENCED_CODE_RE = re.compile(r"```(?:[a-zA-Z0-9_-]*)(?!\s*\{(?:figure|image|raw)\}).*?\n.*?```", re.DOTALL)
 RAW_HTML_BLOCK_RE = re.compile(r"```\{raw\}\s*html\s*\n(.*?)```", re.DOTALL)
+RAW_HTML_MATH_RE = re.compile(r"\$[^$\n]{1,120}\$")
 MYST_FIG_RE = re.compile(r"```\{(figure|image)\}\s+([^\s\n]+)\n(.*?)```", re.DOTALL)
 MD_IMG_RE = re.compile(r"!\[([^\]]*)\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 HTML_IMG_RE = re.compile(r"<img\b[^>]*>", re.IGNORECASE)
@@ -296,6 +297,15 @@ def check_module(
     sr_hits = SINGLE_READER_RE.findall(prose)
     if sr_hits:
         failures.append(("single_reader", f"{len(sr_hits)} single-reader phrase(s): {sorted(set(sr_hits))}"))
+
+    # 2b. No literal TeX math ($...$) inside {raw} html blocks
+    raw_math_hits: List[str] = []
+    for rm in RAW_HTML_BLOCK_RE.finditer(text):
+        # Strip inline <script>/<style> blocks just in case
+        body = re.sub(r"<(script|style)\b[^>]*>.*?</\1>", "", rm.group(1), flags=re.DOTALL | re.IGNORECASE)
+        raw_math_hits.extend(RAW_HTML_MATH_RE.findall(body))
+    if raw_math_hits:
+        failures.append(("raw_html_math", f"literal TeX math inside raw html block: {raw_math_hits[:3]}"))
 
     # 3. Media and widget checks
     image_refs, iframe_srcs = extract_media_refs(mod_path, text)

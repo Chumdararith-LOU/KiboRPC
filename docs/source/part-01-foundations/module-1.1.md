@@ -178,9 +178,9 @@ Notice there are three scoring levers — plus a fourth hidden lever that protec
 
 ```{raw} html
 <div class="hb-grid">
-  <div class="hb-panel"><span class="hb-badge blue">Lever 1</span><p><b>Accuracy ($N_{Lv3}$)</b><br>10 base points per Lv3 checkpoint, goal included.</p></div>
-  <div class="hb-panel"><span class="hb-badge green">Lever 2</span><p><b>Completeness ($G$)</b><br>+30 base points if every checkpoint passes and the goal validates.</p></div>
-  <div class="hb-panel"><span class="hb-badge orange">Lever 3</span><p><b>Speed ($T$)</b><br>Multiplies every earned point by $M = 1 + (300 - T)/300$.</p></div>
+  <div class="hb-panel"><span class="hb-badge blue">Lever 1</span><p><b>Accuracy (<i>N</i><sub>Lv3</sub>)</b><br>10 base points per Lv3 checkpoint, goal included.</p></div>
+  <div class="hb-panel"><span class="hb-badge green">Lever 2</span><p><b>Completeness (<i>G</i>)</b><br>+30 base points if every checkpoint passes and the goal validates.</p></div>
+  <div class="hb-panel"><span class="hb-badge orange">Lever 3</span><p><b>Speed (<i>T</i>)</b><br>Multiplies every earned point by <i>M</i> = 1 + (300 &minus; <i>T</i>)/300.</p></div>
   <div class="hb-panel"><span class="hb-badge">Hidden Lever 4</span><p><b>Reliability</b><br>Not a term in the formula — it stops crashes, races, and pulses from wiping out points you already earned.</p></div>
 </div>
 ```

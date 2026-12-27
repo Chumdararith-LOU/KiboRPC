@@ -1,14 +1,14 @@
 # Module 6.1 — Edge Targeting and the Tolerance Study
 
-**Lesson 24 · Master track · 60–90 minutes · Closes Part 5: Planning and motion**
+**Lesson 24 · Master track · 60–90 minutes · Opens Part 6: Optimization**
 
 Can the robot save time by stopping a little short of each checkpoint? Yes, a little. This lesson shows how much, why it is safe only with a margin, and what it cannot fix.
 
-**Prerequisites:** Modules 2.5 (`aim_from_here`), 5.1 (motion profiles), and 5.2–5.4 (routing and budgeting).
+**Prerequisites:** Modules 2.5 (`aim_from_here`), 4.1 (motion profiles), and 4.2–4.4 (routing and budgeting).
 
 **Files discussed:** `analysis/tolerance_study.py` and `user_template.py` (`__edge_target`, `EDGE_*` constants).
 
-**Evidence boundary:** neither file, nor any flight log or rulebook, was supplied. Study results, arrival errors and run W4 are **reported by the lesson notes**, not reproduced here. Timing examples use the Module 5.1 refit model: acceleration 0.010 m/s², speed cap 0.20 m/s, turn acceleration 0.18 rad/s², turn-rate cap 0.4363 rad/s. These are teaching values.
+**Evidence boundary:** neither file, nor any flight log or rulebook, was supplied. Study results, arrival errors and run W4 are **reported by the lesson notes**, not reproduced here. Timing examples use the Module 4.1 refit model: acceleration 0.010 m/s², speed cap 0.20 m/s, turn acceleration 0.18 rad/s², turn-rate cap 0.4363 rad/s. These are teaching values.
 
 **Corrections:** boxes marked C1–C9 show where this lesson differs from the source notes. Section 16 lists them all.
 
@@ -422,7 +422,7 @@ The tolerance study shows that slack alone did not bring Very Hard under 300 s.
 
 > **Correction C9.** The source calls this the absolute physical limit of the stock controller. The study changed only tolerance. It did not test speed, acceleration, settle time or other settings.
 
-**Next — Part 6, Module 6.1.** Why replace the stock controller at all? The notes report that it moves, then turns, and uses 40% of fan capacity.
+**Next — Module 6.2, Fan-Aware Planning (and Part 3, Module 3.1 for why the team replaced the stock controller).** Why replace the stock controller at all? The notes report that it moves, then turns, and uses 40% of fan capacity.
 
 ```{raw} html
 <figure class="m55-figure"><img src="../_static/images/module-5.5/next-step.svg" alt="Part 6: move and turn together" loading="lazy"></figure>
