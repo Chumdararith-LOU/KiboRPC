@@ -16,7 +16,7 @@ The notes promise this. You will also find the places where the program does not
 <div class="p7-card"><div class="p7-title">Know which one it is</div><img class="p7-photo" src="../_static/images/part-7/photos/int-ball2-label.jpg" alt="A black and white photograph of an Int-Ball2 robot with a label that reads JEM Camera Robot 2, part number 217017-001, serial number 001." loading="lazy" style="max-width:420px"><p class="p7-caption">An Int-Ball2 with its name label. A surface picture from <a href="https://github.com/jaxa/int-ball2_simulator">JAXA’s public Int-Ball2 simulator</a> (Apache 2.0), resized. No date is given.</p></div>
 ```
 
-**You need:** Parts 1 to 6. You will use the planner (Part 5) and the controller (Part 6) without opening them again.
+**You need:** Parts 1–2, Modules 3.1–3.7, and Part 4. You will use the planner (Part 4) and the controller (Modules 3.1–3.7) without opening them again.
 
 **Take it in three sittings:** sections 2 to 7, then 8 to 10, then 11 to 16.
 
@@ -491,7 +491,7 @@ Three small traps:
 
 **The looser margin is there because this path aims off centre.**
 
-**A small correction to the source notes:** they say a 1 to 1.5 cm arrival error would rarely meet a tighter margin. That error is well inside 5 cm. The reason is **edge targeting** (Module 5.5): the goal is set up to 5 cm from the marker. Add 1.5 cm and 5 cm is no longer enough.
+**A small correction to the source notes:** they say a 1 to 1.5 cm arrival error would rarely meet a tighter margin. That error is well inside 5 cm. The reason is **edge targeting** ([Module 6.1](../part-06-optimization/module-6.1.md)): the goal is set up to 5 cm from the marker. Add 1.5 cm and 5 cm is no longer enough.
 
 They also say both paths read the bands from the checkpoint. The fan margins are fixed numbers, `SAFE_DIST_M` and `SAFE_ANG_DEG`. The 5.5 excerpt of edge targeting also fixes the radius at 0.10 m. Check what `_safe` does for a checkpoint with tighter bands.
 
@@ -650,10 +650,10 @@ Now see the whole program at once.
 - Test your gate on code it should refuse.
 - Write the log for the tool that will read it.
 
-**Part 7 is complete.** Part 8 asks why each response has the value it does.
+**Module 3.8 is complete.** Module 3.9 asks why each response has the value it does.
 
 **A teaser from the notes:** a "pulse-aware hold" passed every test and was still refused. It cost 1.5 points a run, to prevent a failure worth about 0.1.
 
 You cannot get the failure rate from those two numbers alone. You would need the cost of one failure. But you can say this: the fix pays only if failures become more than **15 times** as common, if it stops all of them.
 
-When you are ready, say **"next"** and we begin Part 8.
+When you are ready, move on to **Module 3.9**.

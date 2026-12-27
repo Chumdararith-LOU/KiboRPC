@@ -527,10 +527,13 @@ $$a = \frac{v}{T - d/v} \quad (T < 2d/v)$$
 
 ## 16. What's next
 
-**Module 6.6 — Prediction: flying on 0.1-second-old senses.**
+**Part 6 — and the Core Handbook — are complete.**
 
-Your plan is now fast. But the robot steers from where it **was**. At 0.25 m/s, 0.1 s is 25 mm: half the report margin.
+You now have the full stack from rules and physics to direct fan control, optimal routing, simulation twins, and balanced-leg optimization. Continue to the Empirical & Reference sections to see how these mechanisms played out in real runs:
 
-**A question to carry with you:** `_predict` replays the command **after** the fan limit cut it, not the one you wanted. Why? What goes wrong if it replays the wish?
+- [Case Studies](../case-studies/index.md) — nine real engineering postmortems (`E1`–`W11` and the stress audit).
+- [Experiments](../experiments/index.md) — local Gazebo, web simulator sweeps, offline benchmarks, rejected ideas, and post-v2.6 R&D.
+- [Glossary](../glossary/index.md) — A–Z quick reference for every key term, constant, and acronym.
+- [References](../references/index.md) — JAXA docs, ROS interfaces, source map, and mathematical references.
 
-When you are ready, say **"next"** and we begin Module 6.6.
+For how `_predict` compensates for the 0.1-second navigation delay during flight, revisit [Module 3.4](../part-03-control-systems/module-3.4.md).

@@ -321,7 +321,7 @@ The toy figures ignore walls.
 
 **A small correction to the source notes:** their distances are where the robot is **when the pulse ends**. It is still moving out, sideways at 23 cm/s. Stopping adds almost a metre.
 
-This holds if the pulse is a steady 140 mN for all 16 s, which gives the notes' three numbers. Check the pulse shape in Module 3.4.
+This holds if the pulse is a steady 140 mN for all 16 s, which gives the notes' three numbers. Check the pulse shape in [Module 5.1](../part-05-simulation/module-5.1.md).
 
 ```{raw} html
 <div class="m68-card"><div class="m68-title">After the pulse</div><img class="m68-diagram" src="../_static/images/module-6.8/pulse.svg" alt="Distance against time. Sideways, the robot is at 1.9 metres when the 16 second pulse ends and drifts on to 2.8 metres, past the 2 metre abort line. Up or down peaks at 1.3 metres." loading="lazy"><p class="m68-caption">Toy. A steady 140 mN for 16 s. No walls.</p></div>
@@ -488,10 +488,10 @@ The late-report figure assumes a report every 0.05 s. Check your own rate.
 
 ## 16. What's next
 
-**Module 6.9 — Braking and handover.**
+**Module 3.7 — Braking and handover.**
 
 The curve brings the robot back to its target. Next you learn what happens when it must stop completely.
 
 **A question to carry with you:** `brake_to_rest` waits for low speed **and** low spin. `brake_and_release` checks only speed. Why does one need the spin check and not the other?
 
-When you are ready, say **"next"** and we begin Module 6.9.
+When you are ready, move on to **Module 3.7**.

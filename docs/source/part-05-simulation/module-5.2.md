@@ -707,7 +707,7 @@ The ZIP includes tools/physics_twin_labs.py, a standard-library teaching impleme
 
 ### Lab A — Fly one leg, with and without bias learning
 
-The original bare-twin example is preserved in reference/original-module-3.5.txt. With your real krpc_user repository, import geometry, fanctl and IB2Sim from scripts/ and sim/. Prime history at rest; arrange the physical starting pose to match the leg's start. Build a leg from (0.2, 0, 0) to (3.2, 0, 1) and a 90° yaw; distance $\sqrt{3^2+1^2}=3.162$ m. Feed only nav() and leg.ref(tau) to ctl.wrench, command the wrench, step 0.02 s, and inspect truth only for logging. Verify the actual ref tuple layout, step signature and quaternion convention.
+With a real `krpc_user` repository, import geometry, fanctl and IB2Sim from `scripts/` and `sim/`. Prime history at rest; arrange the physical starting pose to match the leg's start. Build a leg from (0.2, 0, 0) to (3.2, 0, 1) and a 90° yaw; distance $\sqrt{3^2+1^2}=3.162$ m. Feed only nav() and leg.ref(tau) to ctl.wrench, command the wrench, step 0.02 s, and inspect truth only for logging. Verify the actual ref tuple layout, step signature and quaternion convention.
 
 For calibration, sample while truly stationary, advancing time between navigation samples. Compare final distance, attitude, speed and saturation count with and without learning. Under an isolated velocity-bias steady-state PD example, $k_p=1.44$, $k_d=2.16$, and bias magnitude ≈0.00706 m/s, the predicted offset magnitude is $k_d|b_v|/k_p≈10.6$ mm. Position bias and other effects can change the actual result.
 

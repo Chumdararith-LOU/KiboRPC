@@ -293,7 +293,7 @@ Then the team tried margins on both sides.
 | top speed 0.30 | −0.25 pt, more contact | no |
 | top speed 0.15 / 0.12 | −2.4 / −4.8 pt, all runs perfect | no |
 
-**A small correction to the source notes:** the rows seem to use different starting points. If 0.85 were measured from the same one as 0.80, it would be 8 points worse. Your Part 6 notes also use +6.7 for 0.80 itself. Run 0.75, 0.80 and 0.85 in one paired batch.
+**A small correction to the source notes:** the rows seem to use different starting points. If 0.85 were measured from the same one as 0.80, it would be 8 points worse. The balanced-legs notes ([Module 6.3](../part-06-optimization/module-6.3.md)) also use +6.7 for 0.80 itself. Run 0.75, 0.80 and 0.85 in one paired batch.
 
 The last row is the lesson. **Slower was safer, and still worse**, because every leg took longer.
 
@@ -437,7 +437,7 @@ That last step assumes the whole gain came from those six.
 
 **The surprise: the clock is not a perfect outer guard.**
 
-**A small correction to the source notes:** they say the go-home rule and hard stops bound the worst case. Part 7 found gaps. The hand-over brake does not check them, and `engage()` and one verdict wait do not either.
+**A small correction to the source notes:** they say the go-home rule and hard stops bound the worst case. Module 3.8 found gaps. The hand-over brake does not check them, and `engage()` and one verdict wait do not either.
 
 ## 11. The late referee
 
@@ -462,7 +462,7 @@ if retry:
 
 `already` means the checkpoint is locked. `not started` means the judge never heard Mission Start. Neither can be won.
 
-**The surprise: an overlapped report is different.** Part 7 found that an unanswered one is recorded as 0 and **not** flown again.
+**The surprise: an overlapped report is different.** Module 3.8 found that an unanswered one is recorded as 0 and **not** flown again.
 
 **A small correction to the source notes:** they give the web's first answer as 2.7 to 3.7 s here, and as 0.9 to 3.0 s in the risk table. Check which logs each uses.
 
@@ -611,8 +611,8 @@ A number without its settings and its checks is a claim, not proof.
 <div class="p8-card"><div class="p8-title">Eleven rules</div><ol class="p8-rules"><li>List the enemy before the defence.</li><li>Kill the cheap idea with a count.</li><li>Ask what physics allows.</li><li>Leave room in the plan.</li><li>Test each margin on both sides.</li><li>Price a fix against the expected loss.</li><li>Retry what can be retried.</li><li>Give every wait an end.</li><li>Replay the failure before you fix it.</li><li>Record the settings and the checks.</li><li>Not every loophole is for using.</li></ol></div>
 ```
 
-**Part 8 is complete.** Part 9 builds the test tools you have been using.
+**Part 3 is complete.** Next is **Part 4 — Mission Planning** (and [Module 5.4](../part-05-simulation/module-5.4.md) builds the test tools used in this analysis).
 
 **A teaser from the notes:** `localization_history.txt` has no timestamps, only about 190 pose lines per second. How can you get a clock back from it, and what must you assume?
 
-When you are ready, say **"next"** and we begin Part 9.
+When you are ready, move on to **Part 4 — Mission Planning**.

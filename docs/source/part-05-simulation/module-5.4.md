@@ -384,7 +384,7 @@ Adopt a change only if all three hold.
 
 **A small correction to the source notes:** they say both passed condition 1. The second did not: its mean fell. So a mean-only rule adopts just the first.
 
-**A small correction to the source notes:** as in Part 8, the +0.24 mean already includes the failed runs. Do not subtract them again. Reject it on condition 2.
+**A small correction to the source notes:** as in Module 3.9, the +0.24 mean already includes the failed runs. Do not subtract them again. Reject it on condition 2.
 
 ### 8.4 The surprise
 
@@ -493,7 +493,7 @@ These floors assume fresh noise on every line. If the log repeats or smooths val
 
 ### 10.4 The 174 or 181 question
 
-Part 8 asked: did the fans push 174 or 181 mN? Fans take a moment to spin up, so the average starts low.
+Module 3.9 asked: did the fans push 174 or 181 mN? Fans take a moment to spin up, so the average starts low.
 
 ```{raw} html
 <iframe class="p9-frame" title="174 or 181 mN?" src="../_static/interactive/part-9/lag.html" height="700" loading="lazy"></iframe>
@@ -606,7 +606,7 @@ awk -F, '{for (i = 3; i <= 10; i++)
 
 - Step 3 says saturation came **after** the hand-back. Step 5 reads "the first second". The notes do not say the first second of what.
 - Step 8 replays a generated Very hard course, but the failure was on Normal. Use `--cheat` with the logged course.
-- The W10 replay used W10's own recording. As Part 8 said, that is a good explanation, not a separate test.
+- The W10 replay used W10's own recording. As Module 3.9 said, that is a good explanation, not a separate test.
 
 ### 13.4 The surprise: the evidence code has bugs too
 
@@ -650,8 +650,8 @@ The notes say none of these is in the flight code. They are in the code you use 
 <div class="p9-card"><div class="p9-title">Ten rules</div><ol class="p9-rules"><li>Test where it is cheap first.</li><li>Test against the real rules when you can.</li><li>Say what your fake world leaves out.</li><li>Work out the power before the batch.</li><li>Pair the runs.</li><li>Keep every flag and every failed run.</li><li>Probe the original bag.</li><li>State the noise beside the number.</li><li>Let one output remove one idea.</li><li>Test the tools that judge your code.</li></ol></div>
 ```
 
-**Part 9 is complete.** Part 10 uses these tools on eight real failures.
+**Part 5 is complete.** The [Case Studies](../case-studies/index.md) section applies these tools to real mission failures, and **Part 6 — Optimization** covers edge targeting, fan-aware planning, and balanced legs.
 
-**A teaser from the notes:** one run scored zero, yet flew 9 of 12 checkpoints perfectly and reached the goal at 256.3 s. Your log showed no error. Which output explains it in one line, and why did it take two nodes' logs to find the cause?
+**A teaser from the notes:** one run scored zero, yet flew 9 of 12 checkpoints perfectly and reached the goal at 256.3 s. The log showed no error. Which output explains it in one line, and why did it take two nodes' logs to find the cause?
 
-When you are ready, say **"next"** and we begin Part 10.
+When you are ready, move on to **Part 6 — Optimization** (or inspect **Case Studies**).

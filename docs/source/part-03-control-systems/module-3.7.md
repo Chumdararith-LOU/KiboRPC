@@ -490,10 +490,10 @@ $$\text{damp} \rightarrow \text{wait} \rightarrow \text{fly or let go}$$
 
 ## 16. What's next
 
-**Part 6 is complete.** You know why the controller exists, how it flies and how it lets go.
+**The core controller sequence is complete.** You know why the controller exists, how it flies and how it lets go.
 
-**Module 7.1 — the `user_template.py` skeleton.** You step out to the program that owns the loop.
+**Module 3.8 — Mission Software Architecture (`user_template.py`).** You step out to the program that owns the loop.
 
 **A question to carry with you:** navigation arrives on one thread and the mission runs on another. What goes wrong without a lock? And why keep 2 s of history when the stillness test looks back 0.5 s?
 
-When you are ready, say **"next"** and we begin Module 7.1.
+When you are ready, move on to **Module 3.8**.

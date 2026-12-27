@@ -8,7 +8,7 @@ How can we predict the time a floating robot needs to move from one checkpoint t
 
 **Files discussed:** `planner.py` (MotionModel, profile_time, move_time, route_time), `fanctl.py` (_profile, _sample, Leg, ref, s_at, _need), `fanmode.py` (FanModel, STOP_PER_CP_S), `user_template.py` (MODEL, FAN_PAD, GOAL_LEG_FACTOR, MOVE_TIMEOUT_*).
 
-**Evidence boundary:** the exact supplied Lesson 20 is preserved under reference/original-module-5.1.txt. This is a simplified teaching refinement with corrections. The project repository, raw logs, official course/rules and complete controller implementation are not supplied. E1/E2/E3/L1, W2/W4, scores and source-specific constants are reported in the notes, not independently reproduced flight results. Code fragments attributed to the project are from those notes. All labs here are ideal or synthetic and do not control a robot or judge.
+**Evidence boundary:** this is a simplified teaching refinement with corrections based on the original Lesson 20 source notes. The project repository, raw logs, official course/rules and complete controller implementation are not supplied. E1/E2/E3/L1, W2/W4, scores and source-specific constants are reported in the notes, not independently reproduced flight results. Code fragments attributed to the project are from those notes. All labs here are ideal or synthetic and do not control a robot or judge.
 
 **Learning goals:** choose a feasible profile, derive both equations, inspect a sample at any time, calculate a combined leg, solve inverse acceleration, calibrate and audit a model, and explain how a timeout and a route use estimates rather than measurements.
 

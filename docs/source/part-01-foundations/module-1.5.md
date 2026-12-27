@@ -4,7 +4,7 @@
 
 The robot may fly exactly where we asked it to fly, yet receive a lower checkpoint grade. Why? Because arriving at a location, accurately aiming a camera, and keeping the camera's roll aligned are three different requirements. This module connects the physical measurements from Part 2 to the grading logic in scorer.py.
 
-**Prerequisites:** Module 1.4 (ROS services) and Part 2, Modules 2.3–2.5 (vectors, quaternions, aiming). We will read the supplied excerpts of scorer.py, the geometry helpers and the course-loading contract. The actual repository, course payloads, judge implementation and run logs were not supplied; the original notes are kept in reference/original-module-4.1.txt. All specific project observations below are source-reported, not independent inspection of the official judge.
+**Prerequisites:** Module 1.4 (ROS services) and Part 2, Modules 2.3–2.5 (vectors, quaternions, aiming). We will read the supplied excerpts of scorer.py, the geometry helpers and the course-loading contract. This lesson adapts the original Lesson 17 source notes. All specific project observations below are source-reported, not independent inspection of the official judge.
 
 **By the end you should be able to:**
 

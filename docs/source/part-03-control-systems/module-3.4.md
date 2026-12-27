@@ -148,7 +148,7 @@ Start at the old photo. Do each step in your diary again. You arrive at now.
 
 ### 5.2 The rule
 
-Each order is held until the next one. This is the **zero-order hold** from Module 3.2.
+Each order is held until the next one. This is the **zero-order hold** from Module 2.8.
 
 ```python
 # Simplified from the source notes
@@ -522,10 +522,10 @@ $$\text{now} = \text{old report} + \text{my orders since}$$
 
 ## 16. What's next
 
-**Module 6.7 — The wrench computation, line by line.**
+**Module 3.5 — The wrench computation, line by line.**
 
 You now have a fast plan, a present-time position and a control law. Next, they become the one function that runs 50 times a second.
 
 **A question to carry with you:** `_limit` sets the **twist** first, then shrinks the force to fit. Why does turning go first? What would a report cost if it were the other way round?
 
-When you are ready, say **"next"** and we begin Module 6.7.
+When you are ready, move on to **Module 3.5**.

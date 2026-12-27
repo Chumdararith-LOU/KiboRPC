@@ -1667,9 +1667,9 @@ That is how we move from being programmers who can operate a robot to engineers 
 
 ---
 
-## Next module — Module 2.1: Int-Ball2 Hardware and Life in Microgravity
+## Next module — Module 1.4: ROS in Plain English (and Module 2.1: Hardware)
 
-Now that we understand the software repository and experimental methodology, we are ready to study the robot itself.
+Part 1 continues next with **Module 1.4 — ROS in Plain English**, which covers the topics, services, and actions that connect our software to the simulator. After completing Part 1, **Part 2 — Robot Physics** opens with **Module 2.1 — Int-Ball2 Hardware and Life in Microgravity**.
 
 ```{raw} html
 <div class="m13-card"><div class="m13-photo-row"><div class="m13-photo-wrap"><img class="m13-photo" src="../_static/images/module-1.3/illustration-int-ball2.svg" alt="Conceptual illustration of Int-Ball2 in Kibo cabin"><p class="m13-caption">Replacement illustration</p></div><div class="m13-flex"><strong>We will investigate:</strong><ul><li>The robot&#x27;s mass and inertia.</li><li>Eight-fan thrust allocation.</li><li>Acceleration and braking.</li><li>Why movement in microgravity is challenging.</li><li>Direction-dependent pushing and turning capability.</li><li>How physical limitations influence our software.</li></ul></div></div></div>

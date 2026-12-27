@@ -6,7 +6,7 @@ A robot can be inside a checkpoint when it sends a report, yet receive Lv2. The 
 
 **Prerequisites:** Modules 1.2 (mission traits), 2.5 (aiming), 3.3 (navigation uncertainty), 3.4 (mixed clocks), 4.1 (three metrics).
 
-**Files to study:** scorer.py, fanmode.py, dry_run.py, test_offline.py. This lesson adapts the supplied Lesson 18 notes, preserved verbatim in reference/original-module-4.2.txt. The repository, current official rules, judge source, courses and raw logs were not included; C1, E5/E7, S5/S6/S8/S9, L1/W12/W13 observations are source-reported. Our offline tools model explicit teaching assumptions, not a validated competition judge.
+**Files to study:** scorer.py, fanmode.py, dry_run.py, test_offline.py. This lesson adapts the original Lesson 18 source notes. The repository, current official rules, judge source, courses and raw logs were not included; C1, E5/E7, S5/S6/S8/S9, L1/W12/W13 observations are source-reported. Our offline tools model explicit teaching assumptions, not a validated competition judge.
 
 **Learning goals:** Predict whether a grade survives delayed evaluation; understand offline equivalence testing; compute timing and disturbance margins; distinguish stillness from moving reference; compare reliability and mean scores.
 

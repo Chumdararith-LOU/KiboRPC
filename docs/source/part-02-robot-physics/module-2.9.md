@@ -652,7 +652,7 @@ The source treats stale navigation in the fan path as non-recoverable in that vi
 
 ## 13. Walk through the code, file by file
 
-These excerpts are condensed for learning; the original source snapshot in reference/original-module-3.3.md contains the supplied snippets with their original wording. They are not production code replacements.
+These excerpts are condensed for learning from the original lesson source notes. They are not production code replacements.
 
 ### 13.1 ib2sim.py — generate the observation
 

@@ -639,10 +639,10 @@ $$k = \min\left(1,\ \frac{0.8}{\text{peak load}}\right)$$
 
 ## 16. What's next
 
-**Module 6.5 — Balanced legs (v2.4): the biggest speed win.**
+**Module 6.3 — Balanced legs (v2.4): the biggest speed win.**
 
 Your plan is now legal. It is not yet fast. One of the two motions often finishes early and waits.
 
 **A question to carry with you:** the dimmer searches over a scale, and can only make a leg slower. The balancer searches over **time**. How can that make a leg faster?
 
-When you are ready, say **"next"** and we begin Module 6.5.
+When you are ready, move on to **Module 6.3**.

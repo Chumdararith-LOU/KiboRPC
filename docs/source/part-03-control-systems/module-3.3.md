@@ -629,10 +629,10 @@ $$k = \frac{0.8}{\text{load}}$$
 
 ## 15. What's next
 
-**Module 6.4 — Fan-aware planning: caps, sampling, joint scaling.**
+**Module 3.4 — Prediction: flying on 0.1-second-old senses.** (Fan-aware planning — caps, sampling, and joint scaling — is covered in [Module 6.2](../part-06-optimization/module-6.2.md).)
 
-You have seen the whole `Leg`. Next you open the three tools that keep it safe: `force_cap`, `torque_cap` and the load check.
+You have seen the whole `Leg`. Next in Part 3 you see how `_predict` compensates for the 0.1-second navigation delay so the controller steers from where the robot is *now*.
 
 **A question to carry with you:** one check lists 36 orders, though only 9 differ here, and a leg repeats it many times. How can the planner afford this? And what would you lose with 5 looks instead of 9?
 
-When you are ready, say **"next"** and we begin Module 6.4.
+When you are ready, move on to **Module 3.4**.

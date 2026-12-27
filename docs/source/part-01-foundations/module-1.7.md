@@ -6,7 +6,7 @@ Imagine a robot that follows its planned route, reaches several checkpoints and 
 
 **Prerequisites:** Modules 1.4 (ROS topics, services/actions and registration), 1.5–1.6 (pose grades and hold), and Part 5, Module 5.1 (simulation time and RTF).
 
-**Files:** judge_link.py, startup_probe.py, user_template.py and dry_run.py. This is a teaching refinement of the supplied Lesson 19 notes. The exact original is in reference/original-module-4.3.txt. The project repository, official rulebook version, raw logs, judge code and course files are not included. Project-specific findings (E6/E7/W1/W2/L1/C1/W13) are source-reported, not independently reproduced. Python and browser activities use synthetic data; no live mission or judge is contacted.
+**Files:** judge_link.py, startup_probe.py, user_template.py and dry_run.py. This is a teaching refinement of the original Lesson 19 source notes. The project repository, official rulebook version, raw logs, judge code and course files are not included. Project-specific findings (E6/E7/W1/W2/L1/C1/W13) are source-reported, not independently reproduced. Python and browser activities use synthetic data; no live mission or judge is contacted.
 
 **By the end:** distinguish registration from connection and application readiness; trace the XML-RPC queries and adaptive wait; explain the observer's two clocks; calculate startup and deadline margins; test delayed startup offline; compare reported performance responsibly.
 

@@ -706,6 +706,6 @@ Your loop needs a plan every tick: `pr, vr, ar, qr, wr, alr`.
 
 The notes call these six numbers. They are six items, holding 19 numbers.
 
-In Module 6.3 you will meet the `Leg` class. It makes those items, moving and turning together.
+In Module 3.3 you will meet the `Leg` class. It makes those items, moving and turning together.
 
 **Carry this question with you:** a move takes 15 s and a turn takes 5 s. How do you make both finish at the same moment?

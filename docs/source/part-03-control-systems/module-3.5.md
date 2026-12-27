@@ -538,10 +538,10 @@ $$\text{want} \rightarrow \text{cap} \rightarrow \text{fit} \rightarrow \text{re
 
 ## 16. What's next
 
-**Module 6.8 — The return-speed braking curve.**
+**Module 3.6 — The return-speed braking curve.**
 
 You saw the cap stop an overshoot. Next you derive it, and see why `RET_ETA = 0.4` and `RET_VMAX = 0.20` were chosen.
 
 **A question to carry with you:** a bolder return (65% braking, 0.25 m/s) once failed. The curve promises a stop 3 cm short. How can going faster break that promise?
 
-When you are ready, say **"next"** and we begin Module 6.8.
+When you are ready, move on to **Module 3.6**.

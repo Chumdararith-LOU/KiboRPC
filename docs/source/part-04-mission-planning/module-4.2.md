@@ -8,7 +8,7 @@ Imagine Int-Ball2 knows how to fly between any two checkpoints. It still has a d
 
 **Project files discussed:** planner.py (plan_route, route_time, cost matrix), test_offline.py (optimality and speed tests), fans.py (WP/WM), fanctl.py (Leg).
 
-**Evidence boundary:** source Lesson 21 is preserved exactly in reference/original-module-5.2.txt. This lesson is an intentional simplification and mathematical correction. The project implementation, official rules, actual course data and raw W/E/S/C logs were not supplied. Reported performances are not independently reproduced. The rounded allocation-column data are from the supplied Module 2.7 notes and the current Module 5.2 notes; the six-column fixture is educational, not the actual production fan table. All examples and tests are offline.
+**Evidence boundary:** this lesson is an intentional simplification and mathematical correction based on the original Lesson 21 source notes. The project implementation, official rules, actual course data and raw W/E/S/C logs were not supplied. Reported performances are not independently reproduced. The rounded allocation-column data are from the supplied Module 2.7 notes and the current Module 4.2 notes; the six-column fixture is educational, not the actual production fan table. All examples and tests are offline.
 
 **Learning goals:** formulate fixed-end routing, explain greedy failure, derive the Held–Karp state and transition, use bitmasks, reconstruct the answer, audit costs and complexity, understand conditional symmetry, and test against brute-force oracles.
 

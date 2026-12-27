@@ -17,7 +17,7 @@ Today we will open the geometry subsystem that the physics twin used in Module 5
 - Read the supplied station.py and _contact excerpts and identify hardening opportunities.
 - Design a real-geometry test to resolve the reported clearance discrepancy.
 
-The original lesson is preserved in reference/original-module-3.6.txt. The actual DAE, production files, course JSON, distance-grid cache and raw logs were not supplied. We will refer to their contents as described in the source and keep measured claims separate from teaching calculations.
+The actual DAE, production files, course JSON, distance-grid cache and raw logs were not supplied with the original lesson source notes. We will refer to their contents as described in the source and keep measured claims separate from teaching calculations.
 
 ## 1. Three questions the robot must ask about a wall
 
