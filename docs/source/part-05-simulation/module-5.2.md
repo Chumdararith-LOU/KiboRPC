@@ -19,7 +19,7 @@ By the end, you should be able to:
 We already have the official web simulator and local Gazebo. Why introduce a third one? Each tool answers a different engineering question.
 
 ```{raw} html
-<figure class="m35-figure"><img src="../_static/images/module-3.5/three-worlds.svg" alt="Choose the test layer for the question" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Choose the test layer for the question</div><div class="hb-grid3"><div class="hb-panel"><span class="hb-badge green">Physics twin</span><p>Fast, repeatable<br>Many seeds</p></div><div class="hb-panel"><span class="hb-badge blue">Local Gazebo</span><p>Packaged ROS + judge<br>Env differs</p></div><div class="hb-panel"><span class="hb-badge orange">Web simulator</span><p>Competition context<br>Limited tickets</p></div></div><p class="hb-caption">These three test layers complement each other.</p></div>
 ```
 
 Local Gazebo provides the packaged simulator, interfaces and judge, but the source describes important differences from web disturbances. The web environment is the competition-oriented validation layer; tickets are limited. Our twin deliberately sacrifices detail for rapid, repeatable tests. We can expose the same controller to many seeds or disturbance phases, compare two versions fairly, and observe exactly what the modeled robot did.
@@ -33,13 +33,13 @@ Think of a pilot practicing in a flight simulator before flying the actual aircr
 The instructor can introduce weak engines, adverse weather and instrument delay without risking an aircraft. The simulator need not reproduce the cockpit paint perfectly. It must reproduce the behavior that determines whether the pilot can recover.
 
 ```{raw} html
-<figure class="m35-figure"><img src="../_static/images/module-3.5/training-logic.svg" alt="Use a simulator like a flight instructor" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Use a simulator like a flight instructor</div><div class="m12-steps"><div class="m12-step"><b class="blue">Calibrate</b><br><span class="hb-caption">Nominal</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Challenge</b><br><span class="hb-caption">Failures</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Compare</b><br><span class="hb-caption">Recovery</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="red">Validate</b><br><span class="hb-caption">External</span></div></div><p class="hb-caption">Training evidence ≠ operational certification.</p></div>
 ```
 
-This is also the answer to Module 3.4's teaser. Our lesson reports that local Gazebo leg times differed from plan by only −0.2 to +0.1 seconds. It also reports that a collision in W10 produced a 0.13 m displacement and 60° rotation; the twin replayed 0.13 m and 61°, including the abort.
+This is also the answer to Module 5.1's teaser. Our lesson reports that local Gazebo leg times differed from plan by only −0.2 to +0.1 seconds. It also reports that a collision in W10 produced a 0.13 m displacement and 60° rotation; the twin replayed 0.13 m and 61°, including the abort.
 
 ```{raw} html
-<figure class="m35-figure"><img src="../_static/images/module-3.5/validation-compare.svg" alt="Two different kinds of validation" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Two different kinds of validation</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Nominal timing</span><p>6.6 m leg<br>Plan 40.1 s; actual 40.2 s<br>One measured quantity</p></div><div class="hb-panel"><span class="hb-badge green">W10 anomaly replay</span><p>Web: 0.13 m / 60°<br>Twin: 0.13 m / 61°<br>Both: abort</p></div></div><p class="hb-caption">Retrospective comparison (n = 1).</p></div>
 ```
 
 The nominal agreement is valuable but partly a calibration check: the E1/E2 local measurements informed the nominal acceleration constants 0.010 m/s² and 0.18 rad/s². Matching duration is only one constraint. The anomaly comparison probes gravity, geometry, friction, rotation and the controller together. However, the model was developed after the anomaly was observed. This is a reported retrospective out-of-course replay, not necessarily a blind held-out prediction. One reproduction supports the mechanism; it does not prove uniqueness or general robustness.
@@ -136,7 +136,7 @@ Exact event counts depend on startup, endpoint inclusion and whether a station o
 Each of the eight fans has two numbers:
 
 ```{raw} html
-<figure class="m35-figure"><img src="../_static/images/module-3.5/fan-arrays.svg" alt="One target array, one lagged-force array" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">One target array, one lagged-force array</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">cmd_f[0..7]</span><p>Eight commanded forces<br>Held until next command<br>After saturation</p></div><div class="hb-panel"><span class="hb-badge orange">fan[0..7]</span><p>Eight internal states<br>Update every physics tick<br>Noise applied after</p></div></div><p class="hb-caption">Each fan tracks its own held target.</p></div>
 ```
 
 - cmd_f: the requested force after allocation and saturation, held until the next command.
@@ -161,7 +161,7 @@ For h = 2 ms, k = 1 − exp(−0.2) = 0.181269. If we request 50 mN starting fro
 The lagged force state is not identical to the realized sample, either. The reported model adds Gaussian noise with standard deviation 20% of the lagged force, clips negative realized force to zero, and multiplies by fan_k. A 50 mN lagged value has a 10 mN noise standard deviation. A +15 mN draw becomes 65 mN before scaling; the 60 mN target cap is not necessarily a cap on every noisy realized sample.
 
 ```{raw} html
-<figure class="m35-figure"><img src="../_static/images/module-3.5/allocation-flow.svg" alt="Wrench request to eight realized fan forces" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Wrench request to eight realized fan forces</div><div class="m12-steps"><div class="m12-step"><b class="blue">Allocate</b><br><span class="hb-caption">F, T → 8</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Count</b><br><span class="hb-caption">Over-cap</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="red">Saturate</b><br><span class="hb-caption">Cliff</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Hold</b><br><span class="hb-caption">cmd_f</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">Realize</b><br><span class="hb-caption">Lag+noise</span></div></div><p class="hb-caption">Shared allocation function is a critical dependency.</p></div>
 ```
 
 The command() function uses the same supplied fans.py allocation logic. It counts commands with at least four raw forces strictly over FMAX = 0.06 N, then applies saturation. According to Module 2.7's rule, if the four-fan cliff is triggered the four largest are full and the other four zero; otherwise individual limiting applies. The exact handling of ties and common mode belongs to fans.py. A 95% nominal controller limit is 57 mN per fan, not 95 mN.
@@ -202,7 +202,7 @@ $$
 Here $g_p$ is a force computed using nominal m times the replay acceleration, and $m_k$ is the mass multiplier. Why the two denominators? Doubling mass halves acceleration from the same fan force, but not the acceleration of gravity. Example: 64.32 mN yields 0.02 m/s² at nominal mass and 0.01 m/s² at double mass. Replay acceleration 0.03 m/s² remains 0.03 m/s².
 
 ```{raw} html
-<figure class="m35-figure"><img src="../_static/images/module-3.5/mass-gravity.svg" alt="Doubling mass changes thrust acceleration, not gravity" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Doubling mass changes thrust accel, not gravity</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Nominal: 3.216 kg</span><p>64.32 mN / 3.216 kg<br>Thrust: 0.020 m/s²<br>Gravity: 0.030 m/s²</p></div><div class="hb-panel"><span class="hb-badge green">Double: 6.432 kg</span><p>64.32 mN / 6.432 kg<br>Thrust: 0.010 m/s²<br>Gravity: 0.030 m/s²</p></div></div><p class="hb-caption">Independent stress multipliers.</p></div>
 ```
 
 $$
@@ -227,7 +227,7 @@ $$
 Explicit Euler uses old velocity for position; semi-implicit Euler updates velocity first:
 
 ```{raw} html
-<figure class="m35-figure"><img src="../_static/images/module-3.5/euler-order.svg" alt="Which velocity is used to update position?" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Which velocity is used to update position?</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge orange">Explicit Euler</span><p>p ← p + old v × h<br>v ← v + a × h<br>Lags for positive a</p></div><div class="hb-panel"><span class="hb-badge blue">Semi-implicit Euler</span><p>v ← v + a × h<br>p ← p + new v × h<br>Leads for positive a</p></div></div><p class="hb-caption">Same velocity update under constant a.</p></div>
 ```
 
 $$
@@ -256,7 +256,7 @@ $$
 That is 1.12% of a 100 mm Lv3 radius, or 2.24% of a 50 mm internal tolerance. At 100 ms, the result is 56 mm, or 56% of 100 mm. These are *exact constant-acceleration* errors, not universal error bounds for nonlinear dynamics.
 
 ```{raw} html
-<figure class="m35-figure"><img src="../_static/images/module-3.5/euler-errors.svg" alt="Position lead over 20 seconds" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Position lead over 20 seconds (a = 0.056 m/s²)</div><div class="m12-barlabel"><span>2 ms physics step</span><b>1.12 mm</b></div><div class="m12-track"><div style="background:#16a34a;width:1.12%"></div></div><div class="m12-barlabel"><span>100 ms step</span><b>56 mm</b></div><div class="m12-track"><div style="background:#d97706;width:56.00%"></div></div><div class="m12-barlabel"><span>Lv3 radius (ref)</span><b>100 mm</b></div><div class="m12-track"><div style="background:#2563eb;width:100.00%"></div></div><p class="hb-caption">Signed lead for positive constant acceleration.</p></div>
 ```
 
 ```{raw} html
@@ -313,7 +313,7 @@ $$
 This is 29.7% of mass: the contact-point velocity changes more than the centre velocity alone because rotation contributes. It does not mean the sphere loses physical mass or that only 30% of the force is applied.
 
 ```{raw} html
-<figure class="m35-figure"><img src="../_static/images/module-3.5/effective-mass.svg" alt="Effective contact mass versus physical mass" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Effective contact mass vs physical mass (kg)</div><div class="m12-barlabel"><span>Physical mass m</span><b>3.216 kg</b></div><div class="m12-track"><div style="background:#2563eb;width:100.00%"></div></div><div class="m12-barlabel"><span>Contact m_eff</span><b>0.954 kg</b></div><div class="m12-track"><div style="background:#d97706;width:29.66%"></div></div><p class="hb-caption">Translation + spin reduce effective contact inertia.</p></div>
 ```
 
 Friction is limited both by the normal impulse and by just stopping tangential slip:
@@ -330,7 +330,7 @@ $$
 $$
 
 ```{raw} html
-<figure class="m35-figure"><img src="../_static/images/module-3.5/impulse-path.svg" alt="Size the impulse, then apply to both states" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Size J = min(μJn, m_eff × slip), then apply to both states</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Translation</span><p>Δv = J / full mass</p></div><div class="hb-panel"><span class="hb-badge green">Rotation</span><p>Δω = I⁻¹ × body angular impulse</p></div></div><p class="hb-caption">m_eff sizes J; real m and I update the state.</p></div>
 ```
 
 ### Worked example: a small graze
@@ -347,7 +347,7 @@ Assume friction coefficient μ = 0.5 (the source exercise), inward speed 0.02 m/
 | Mean-inertia angular change | 0.10 × 0.03216 / 0.013559333 | ≈0.2372 rad/s = 13.59°/s |
 
 ```{raw} html
-<figure class="m35-figure"><img src="../_static/images/module-3.5/impulse-caps.svg" alt="Friction example: choose the smaller allowable impulse" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Friction example: smaller allowable impulse wins (N·s)</div><div class="m12-barlabel"><span>μ × Jn</span><b>0.03216</b></div><div class="m12-track"><div style="background:#d97706;width:29.24%"></div></div><div class="m12-barlabel"><span>m_eff × slip</span><b>0.0954</b></div><div class="m12-track"><div style="background:#2563eb;width:86.71%"></div></div><div class="m12-barlabel"><span>Chosen Jt</span><b>0.03216</b></div><div class="m12-track"><div style="background:#16a34a;width:29.24%"></div></div><p class="hb-caption">μ = 0.5, 0.02 m/s approach, 0.10 m/s slip.</p></div>
 ```
 
 ```{raw} html
@@ -357,7 +357,7 @@ Assume friction coefficient μ = 0.5 (the source exercise), inward speed 0.02 m/
 If we want a change of 0.75 rad/s, mean-inertia sizing requires $J_t=\bar I(0.75)/0.1\approx0.10170$ N·s. For μ=0.5, normal approach must be at least $0.10170/(0.5\cdot3.216)\approx0.06324$ m/s. **That alone is not enough.** The slip cap must also permit the impulse, requiring $v_{slip}\ge0.10170/0.9538\approx0.1066$ m/s. At 0.10 m/s slip the target is not possible even with a large normal impulse. Rotation rate and total rotation angle are different quantities; W10's approximate 0.1 m/s sink does not by itself establish a 60° outcome.
 
 ```{raw} html
-<figure class="m35-figure"><img src="../_static/images/module-3.5/contact-threshold.svg" alt="A 0.75 rad/s change requires both limits to allow J" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">A 0.75 rad/s change needs both limits to allow J</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Normal impulse limit</span><p>Approach ≥ 0.06324 m/s<br>At μ = 0.5, J ≈ 0.10170 N·s</p></div><div class="hb-panel"><span class="hb-badge orange">Slip limit</span><p>Slip ≥ 0.1066 m/s<br>0.10 m/s is insufficient</p></div></div><p class="hb-caption">Mean-inertia approximation.</p></div>
 ```
 
 ```{raw} html
@@ -371,7 +371,7 @@ The three principal inertias have a spread of about 6.9% of their mean. The cont
 Exact surface queries against the station mesh are relatively expensive. Most of the time the robot is far enough from a surface to skip the expensive check.
 
 ```{raw} html
-<figure class="m35-figure"><img src="../_static/images/module-3.5/geometry-tiers.svg" alt="Fast collision query decision" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Fast collision query decision</div><div class="m12-steps"><div class="m12-step"><b class="green">Grid</b><br><span class="hb-caption">4 cm</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Cache</b><br><span class="hb-caption">&gt;4 mm?</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">Exact</b><br><span class="hb-caption">Mesh</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="red">Plane</b><br><span class="hb-caption">r − d</span></div></div><p class="hb-caption">Valid cache bypasses exact mesh query.</p></div>
 ```
 
 The source describes three tiers:
@@ -414,14 +414,14 @@ At 0.25 m/s and 10 ms, the centre travels 2.5 mm per check. It can reuse the cac
 <iframe class="m35-frame" title="Travel from the last exact-query anchor" src="../_static/interactive/module-3.5/cache-calculator.html" height="850" loading="lazy" style="width:100%;border:0;display:block"></iframe>
 ```
 
-Near a corner the nearest surface or normal may change even with small motion. Test that separately; use Module 3.6's geometry audit.
+Near a corner the nearest surface or normal may change even with small motion. Test that separately; use Module 5.3's geometry audit.
 
 ## 9. Gravity replay: the adversary that moves the robot
 
-Module 3.4 showed why a constant disturbance of 2 mN is insufficient to represent the web. The source reports a baseline gravity-force norm around 11.9 mN and a peak component near 141.8 mN.
+Module 5.1 showed why a constant disturbance of 2 mN is insufficient to represent the web. The source reports a baseline gravity-force norm around 11.9 mN and a peak component near 141.8 mN.
 
 ```{raw} html
-<figure class="m35-figure"><img src="../_static/images/module-3.5/disturbance-scale.svg" alt="Magnitude scale of disturbance forces" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Magnitude scale of disturbance forces (mN)</div><div class="m12-barlabel"><span>Constant default</span><b>2 mN</b></div><div class="m12-track"><div style="background:#2563eb;width:1.33%"></div></div><div class="m12-barlabel"><span>Web baseline norm</span><b>11.9 mN</b></div><div class="m12-track"><div style="background:#d97706;width:7.92%"></div></div><div class="m12-barlabel"><span>6× constant</span><b>12 mN</b></div><div class="m12-track"><div style="background:#16a34a;width:8.00%"></div></div><div class="m12-barlabel"><span>15× constant</span><b>30 mN</b></div><div class="m12-track"><div style="background:#16a34a;width:20.00%"></div></div><div class="m12-barlabel"><span>Breaking-point test</span><b>50 mN</b></div><div class="m12-track"><div style="background:#9ca3af;width:33.33%"></div></div><div class="m12-barlabel"><span>Peak component</span><b>141.8 mN</b></div><div class="m12-track"><div style="background:#dc2626;width:94.55%"></div></div><p class="hb-caption">Norm and peak component are distinct statistics.</p></div>
 ```
 
 The source also reports robustness ladder runs at 12 and 30 mN (6× and 15× constant-force stress) and a breaking-point investigation at 50 mN. These are reported tests under particular conditions, not certified tolerances.
@@ -429,7 +429,7 @@ The source also reports robustness ladder runs at 12 and 30 mN (6× and 15× con
 Gravity replay has two modes:
 
 ```{raw} html
-<figure class="m35-figure"><img src="../_static/images/module-3.5/gravity-modes.svg" alt="Historic synthetic vs recorded replay" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Historic synthetic vs recorded replay</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge orange">Synthetic --gravity1d</span><p>Five idealized X pulses<br>Regression mode</p></div><div class="hb-panel"><span class="hb-badge blue">Recorded --gravity</span><p>15 three-axis traces<br>Flatten + wrap via --gstart</p></div></div><p class="hb-caption">Read the mode before interpreting the start parameter.</p></div>
 ```
 
 The historical --gravity1d model generates five synthetic pulses on Gazebo X, with gaps and a configured start or random onset in 20–120 s. The recorded --gravity mode concatenates all 15 three-axis recording series. The actual recording JSON is not supplied here.
@@ -507,7 +507,7 @@ self.vel_bias = [-0.0056, -0.0043, 0.00024]
 Initial targets and actual fan states are zero. The disturbance direction is fixed through a run. The nav biases are planted in the model, not passed directly as hidden truth to the controller. The source describes a truthy if web_gravity branch that constructs the synthetic schedule even when web_gravity is the string "real". Recorded replay takes precedence, so the synthetic schedule is unused. However, if this branch consumes random numbers, it can alter subsequent seeded random draws; verify rather than calling it unconditionally harmless.
 
 ```{raw} html
-<figure class="m35-figure"><img src="../_static/images/module-3.5/constructor.svg" alt="Initialize state, disturbances and measurements" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Initialize state, disturbances and measurements</div><div class="hb-grid3"><div class="hb-panel"><span class="hb-badge blue">Plant</span><p>Mass, I, DT<br>8 fans + history</p></div><div class="hb-panel"><span class="hb-badge orange">Disturbance</span><p>World F<br>Body T</p></div><div class="hb-panel"><span class="hb-badge green">Navigation</span><p>Bias + noise<br>Delay history</p></div></div><p class="hb-caption">Verify copy semantics, clocks, RNG seed and startup.</p></div>
 ```
 
 ### 10.2 gravity_push and stress knobs
@@ -524,7 +524,7 @@ if self.real_g is not None:
 The pattern getattr(instance, name, default) allows dry_run to inject stress parameters after construction without modifying the constructor signature. Validate positive mass, nonnegative multipliers and sufficient history when increasing delay. Verify argument contracts for mass_k, fan_k, gravity_scale and nav_delay.
 
 ```{raw} html
-<figure class="m35-figure"><img src="../_static/images/module-3.5/stress-knobs.svg" alt="Instructor fault panel: three physical stress knobs" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Instructor fault panel: three physical stress knobs</div><div class="hb-grid3"><div class="hb-panel"><span class="hb-badge blue">mass_k</span><p>Increase inertia<br>Lower thrust accel</p></div><div class="hb-panel"><span class="hb-badge orange">fan_k</span><p>Weaken jets<br>Less force</p></div><div class="hb-panel"><span class="hb-badge red">gravity_scale</span><p>Scale pulse<br>More disturb.</p></div></div><p class="hb-caption">nav_delay separately stresses the measurement channel.</p></div>
 ```
 
 ### 10.3 command
@@ -564,7 +564,7 @@ self.t += DT
 ~~~
 
 ```{raw} html
-<figure class="m35-figure"><img src="../_static/images/module-3.5/step-flow.svg" alt="The inner 2 ms integration sequence" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">The inner 2 ms integration sequence</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">1. Fans &amp; 2. Wrench</span><p>Lag + noise<br>Sum &amp; rotate force</p></div><div class="hb-panel"><span class="hb-badge orange">3. Acceleration</span><p>Newton + Euler</p></div><div class="hb-panel"><span class="hb-badge orange">4. Integrate</span><p>v, p, ω, q</p></div><div class="hb-panel"><span class="hb-badge green">5. Contacts &amp; 6. Clock</span><p>Every 5th tick<br>Store truth snapshot</p></div></div><p class="hb-caption">History records the updated physical state.</p></div>
 ```
 
 Read the lines as a pipeline: lag and noise, wrench, frame conversion, external loads, Newton/Euler acceleration, semi-implicit translation, quaternion rotation, contact, then advance time and history. Ensure the quaternion axis helper receives the right normalization convention and handles zero angular speed. History must hold snapshots, not references that later mutate.
@@ -601,7 +601,7 @@ self.contacts.append((t, depth, -vn, norm(w)))
 ~~~
 
 ```{raw} html
-<figure class="m35-figure"><img src="../_static/images/module-3.5/contact-flow.svg" alt="Collision handler from query to logged result" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Collision handler from query to logged result</div><div class="m12-steps"><div class="m12-step"><b class="blue">Gate</b><br><span class="hb-caption">Coarse</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">Surface</b><br><span class="hb-caption">Cache</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Project</b><br><span class="hb-caption">Depth</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="red">Impulse</b><br><span class="hb-caption">N+slip</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Log</b><br><span class="hb-caption">t,d,vn,ω</span></div></div><p class="hb-caption">Returns early when outside or separating.</p></div>
 ```
 
 The center correction is not a force simulation of a deforming shell; it is a geometric projection. The normal and tangent updates follow Section 7. Check the actual code's zero-slip guard, cache invalidation, normal directions, mass-stress behavior and the meaning of the logged final angular rate (not necessarily the increment).
@@ -624,7 +624,7 @@ Prime the history first. Check actual delay, sampling cadence and oldest-record 
 ### 10.7 dry_run coupling: two different control modes
 
 ```{raw} html
-<figure class="m35-figure"><img src="../_static/images/module-3.5/handover.svg" alt="dry_run switches between two control modes" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">dry_run switches between two control modes</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Wrench mode</span><p>Physics owns time<br>Plant integrates<br>Judge sees nav</p></div><div class="hb-panel"><span class="hb-badge orange">Kinematic mode</span><p>Shadow pose<br>Zero v and ω<br>Judge sees truth</p></div></div><p class="hb-caption">Inspect state and clock continuity at handover.</p></div>
 ```
 
 In wrench mode, the physical simulation provides the clock and the fan controller evolves the plant. The dry-run judge sees the delayed biased estimated pose. In kinematic mode, _kin_tick moves the fake JAXA state; the plant shadows its position and orientation, sets its v and w to zero, and keeps a recent history (source states 0.3 s). The fake judge then sees kinematic truth.
@@ -648,7 +648,7 @@ This is useful for exercising handovers without the real JAXA controller. It can
 ## 11. Fidelity ledger: what does this twin not do?
 
 ```{raw} html
-<figure class="m35-figure"><img src="../_static/images/module-3.5/fidelity-ledger.svg" alt="Know the model boundary before trusting a result" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Know the model boundary before trusting a result</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge green">Represented</span><p>6-DOF rigid body<br>Fan lag, alloc, noise<br>Delayed nav + replay + contact</p></div><div class="hb-panel"><span class="hb-badge orange">Missing / approximate</span><p>Airflow, power, jitter<br>Real JAXA dynamics<br>Attitude bias / static mesh</p></div></div><p class="hb-caption">Use the ledger to pick independent experiments.</p></div>
 ```
 
 | Included | Gap / limitation | Test to expose it |
@@ -668,7 +668,7 @@ Missing effects are not all optimistic or pessimistic. No attitude bias may be o
 ## 12. Evidence timeline: when did the twin earn trust?
 
 ```{raw} html
-<figure class="m35-figure"><img src="../_static/images/module-3.5/case-timeline.svg" alt="How the model evolved after web failures" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">How the model evolved after web failures</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">L1 → W6</span><p>Nominal calibration<br>Web handbacks</p></div><div class="hb-panel"><span class="hb-badge orange">P1 → S8/W13</span><p>Synthetic pulses<br>Second controller</p></div><div class="hb-panel"><span class="hb-badge green">v2.5 / v2.6</span><p>Paired recovery tests</p></div><div class="hb-panel"><span class="hb-badge red">W10 / S6</span><p>3-axis + contact replay</p></div></div><p class="hb-caption">Source project narrative.</p></div>
 ```
 
 **L1 / v2.0 — calibration.** The source reports local settling between −0.2 s and +0.1 s versus plan; one 6.6 m leg was planned at 40.1 s and completed at 40.2 s. Position reports at 2–4 mm and centering ≤0.5° demonstrate nominal agreement, not adversarial validity.
@@ -678,7 +678,7 @@ Missing effects are not all optimistic or pessimistic. No attitude bias may be o
 **P1 → v2.1 — partial improvement.** Five-pulse synthetic gravity was added. In the reported very-hard tests with pulses, perfect runs improved from 3/10 (7 handbacks) to 10/10 (0). The sample is small and model-specific.
 
 ```{raw} html
-<figure class="m35-figure"><img src="../_static/images/module-3.5/p1-improvement.svg" alt="Reported perfect runs, before and after synthetic pulse work" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Reported perfect runs, before and after pulse work</div><div class="m12-barlabel"><span>Before</span><b>3 / 10</b></div><div class="m12-track"><div style="background:#d97706;width:30.00%"></div></div><div class="m12-barlabel"><span>After</span><b>10 / 10</b></div><div class="m12-track"><div style="background:#16a34a;width:100.00%"></div></div><p class="hb-caption">Small-sample offline experiment.</p></div>
 ```
 
 **W10 → S6 — replaying the failure.** A one-axis model could not represent the downward disturbance and deck collision. The team added recorded 3-axis replay and contact. The supplied report compares the W10 Normal course with the replay: 0.13 m and 60° versus 0.13 m and 61°, with an abort. These rounded figures are evidence consistent with the proposed chain; raw logs are not supplied for independent verification.
@@ -690,13 +690,13 @@ Missing effects are not all optimistic or pessimistic. No attitude bias may be o
 **v2.5/v2.6 — improve recovery.** The team used a more capable plant for bounded recovery logic and 200-run paired comparisons. Keep seed, course, controller version, gravity phase, and contact flags identical across A/B. Source S6/S7 used --nocontact; the report also describes another contact-on 200-run benchmark. These cannot be combined as one result.
 
 ```{raw} html
-<figure class="m35-figure"><img src="../_static/images/module-3.5/paired-tests.svg" alt="Compare controllers under matched test inputs" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Compare controllers under matched test inputs</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Controller A</span><p>Same seed, course, phase<br>Record score &amp; failures</p></div><div class="hb-panel"><span class="hb-badge green">Controller B</span><p>Same exact flags<br>Different policy</p></div></div><p class="hb-caption">Contact-on and --nocontact answer different questions.</p></div>
 ```
 
 **S8 / W13 — reuse.** S8's sim/flythrough_test.py drives the same twin with a second controller. The supplied W13 entry reports v5.0 MPC 203.51 points and zero failed solves across 937 calls. It also explicitly says Docker was stopped during analysis, and reconstruct_web_logs.py and probe_bag.sh had not been run. The reported absorbed pulse measurements 92 and 94 mN come from the controller's own log, not yet an independently checked bag and duty trace.
 
 ```{raw} html
-<figure class="m35-figure"><img src="../_static/images/module-3.5/provenance.svg" alt="Reported results are not yet independently checked" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Reported results are not yet independently checked</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">W13 self-report</span><p>203.51 points<br>0 / 937 failed solves<br>Absorbed 92, 94 mN pulses</p></div><div class="hb-panel"><span class="hb-badge orange">Independent cross-check</span><p>Align rosbag + clock<br>/rosout + duty.csv<br>Probe pending</p></div></div><p class="hb-caption">W13 states Docker was stopped during analysis.</p></div>
 ```
 
 Do not equate 937 successful optimization solves with 937 successful missions or proven safety. Independent verification would align /rosout, duty.csv, reconstructed timing, gravity and actual outcome. Keep the distinction between a reported number and a cross-validated measurement. Offline batches complement, not replace, official validation.
@@ -796,7 +796,7 @@ Try answering before revealing the explanations. The goal is to understand the m
 | Retrodiction | Reproducing an observed past event with a model |
 | Fidelity ledger | A record of modeled effects, omissions, and tests |
 
-## 16. What's next — Module 3.6
+## 16. What's next — Module 5.3
 
 We treated station.py as a black box: where is the nearest surface? Next we examine the jpm.dae mesh, scale factor, marker-fit frame transform and cached distance grid. The supplied source teaser gives this transformation:
 
@@ -812,4 +812,4 @@ How would you discover that formula? Match corresponding marker positions in bot
 
 ---
 
-**Source and reproducibility.** This lesson reworks the supplied Module 3.5 text into one integrated learning page. Historical project results are attributed to that supplied lesson, not independently retrieved logs. The local photos are authentic, with individual source/license captions. Vector illustrations and browser calculators are original educational schematics; they do not reconstruct an observed trajectory. Offline activities use stated assumptions and can be audited with the included scripts.
+**Source and reproducibility.** This lesson reworks the supplied source lesson text into one integrated learning page. Historical project results are attributed to that supplied lesson, not independently retrieved logs. The local photos are authentic, with individual source/license captions. Vector illustrations and browser calculators are original educational schematics; they do not reconstruct an observed trajectory. Offline activities use stated assumptions and can be audited with the included scripts.

@@ -1,10 +1,10 @@
 # Module 4.2 — TSP and Held–Karp: Optimal Routing
 
-**Lesson 21 · Master track · 2–2.5 hours · Part 5: Planning and motion**
+**Lesson 21 · Master track · 2–2.5 hours · Part 4: Mission Planning**
 
 Imagine Int-Ball2 knows how to fly between any two checkpoints. It still has a difficult decision: which checkpoint should it visit first, second, third, and so on? Travelling in the order in which the course lists checkpoints can waste time crossing the same corridor repeatedly. This lesson turns the physics of Module 5.1 into a globally optimal **order for a fixed set of stops**, using a surprisingly small dynamic-programming notebook.
 
-**Prerequisites:** Module 5.1 (motion profiles and leg-time model), 2.4 (quaternion angle), 2.7 (allocation weights), 4.3 (startup and clocks).
+**Prerequisites:** Module 4.1 (motion profiles and leg-time model), 2.4 (quaternion angle), 2.7 (allocation weights), 1.7 (startup and clocks).
 
 **Project files discussed:** planner.py (plan_route, route_time, cost matrix), test_offline.py (optimality and speed tests), fans.py (WP/WM), fanctl.py (Leg).
 
@@ -14,10 +14,10 @@ Imagine Int-Ball2 knows how to fly between any two checkpoints. It still has a d
 
 ## 1. From motion prediction to a route
 
-Module 5.1 answered: “How many seconds would it take to move and rotate from pose i to pose j?” This module answers: “Which sequence of poses minimizes the total of those estimates?”
+Module 4.1 answered: “How many seconds would it take to move and rotate from pose i to pose j?” This module answers: “Which sequence of poses minimizes the total of those estimates?”
 
 ```{raw} html
-<figure class="m52-figure"><img src="../_static/images/module-5.2/motion-to-route.svg" alt="First price each leg; then choose the global order" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">First price each leg; then choose the global order</div><div class="m12-steps"><div class="m12-step"><b class="blue">Motion</b><br><span class="hb-caption">i → j</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">Matrix</b><br><span class="hb-caption">sec/edge</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Held–Karp</b><br><span class="hb-caption">Min time</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Execute</b><br><span class="hb-caption">Feedback</span></div></div><p class="hb-caption">The model predicts; the planner chooses; the controller executes.</p></div>
 ```
 
 The notes report W13 (v5.0 MPC) with a 203.51 pt average and 157.54 s for one Very hard run. That is a source-reported controller development; the notes state the same Held–Karp search underlies earlier versions. An unchanged algorithm does not imply an unchanged cost matrix, route, speed or objective. Keep routing, model prediction and controller quality separate.
@@ -67,7 +67,7 @@ You enter a supermarket at one door and must leave from another. Your shopping l
 Instead of copying complete routes, write one row per (set completed, current location). Keep only the lowest elapsed cost and a pointer to its predecessor. The slower prefix is dominated. This is the central idea, not memorizing every permutation.
 
 ```{raw} html
-<figure class="m52-figure"><img src="../_static/images/module-5.2/notebook-state.svg" alt="Notebook stores one minimum per state" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Notebook stores one minimum per state</div><div class="wy-table-responsive"><table style="width:100%;border-collapse:collapse;font-size:.9rem"><thead><tr><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Visited set</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Last</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Min cost</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Prev</th></tr></thead><tbody><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">{A, B, C}</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">C</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">32 min</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">B</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">{A, B, C}</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">A</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">Other state</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">…</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">{A, B}</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">B</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">Other state</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">A</td></tr></tbody></table></div><p class="hb-caption">Each row is identified by BOTH visited set and last stop.</p></div>
 ```
 
 ## 5. Analogy — a layover and the state sufficiency assumption
@@ -85,13 +85,13 @@ Two example itineraries visit A,B,C in different orders and end at C:
 The outcomes are 50 and 55 min. Keep the 32 min prefix, because the other can never beat it for that identical future.
 
 ```{raw} html
-<figure class="m52-figure"><img src="../_static/images/module-5.2/dominance.svg" alt="Same state, same future: cheaper prefix wins" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Same state, same future: cheaper prefix wins</div><div class="m12-barlabel"><span>Prefix 32 + future 18</span><b>50 min</b></div><div class="m12-track"><div style="background:#16a34a;width:90.91%"></div></div><div class="m12-barlabel"><span>Prefix 37 + future 18</span><b>55 min</b></div><div class="m12-track"><div style="background:#d97706;width:100.00%"></div></div><p class="hb-caption">If the future is identical, the 5 min advantage persists.</p></div>
 ```
 
 For a fixed k-element set ending at a particular member, there are **(k−1)!** possible orders, not k!. Across all possible last stops there are k!. The key is equivalence of future choices and costs. If arrival time changes a flight schedule, batteries deplete differently, velocity depends on previous legs, collision constraints are path-dependent, or residual momentum matters, the state may no longer be sufficient. A richer state or different planner is needed.
 
 ```{raw} html
-<figure class="m52-figure"><img src="../_static/images/module-5.2/state-boundary.svg" alt="When can we discard a prefix?" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">When can we discard a prefix?</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge green">State is sufficient</span><p>Same visited set &amp; last node<br>Static additive costs</p></div><div class="hb-panel"><span class="hb-badge orange">History matters</span><p>Time windows / battery<br>Residual velocity / risk<br>Augment the state</p></div></div><p class="hb-caption">A proof about the model is not proof about all real dynamics.</p></div>
 ```
 
 This is a Markov-style property of the modeled state: history matters only through its accumulated cost and the state variables that fully determine future choices. It is not a guarantee about the real robot.
@@ -104,10 +104,10 @@ $$
 c[i][j]=\operatorname{move\_time}(p_i,q_i,p_j,q_j).
 $$
 
-Module 5.1’s baseline MotionModel uses translation time plus rotation time and settle (plus any constant overhead configured). The concurrent FanModel uses max(push,turn) plus stop overhead when simultaneous motion is feasible. The same distance can cost different times because orientation and directional capacity affect the model.
+Module 4.1’s baseline MotionModel uses translation time plus rotation time and settle (plus any constant overhead configured). The concurrent FanModel uses max(push,turn) plus stop overhead when simultaneous motion is feasible. The same distance can cost different times because orientation and directional capacity affect the model.
 
 ```{raw} html
-<figure class="m52-figure"><img src="../_static/images/module-5.2/leg-price.svg" alt="From pose pair to one time cost" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">From pose pair to one time cost</div><div class="m12-steps"><div class="m12-step"><b class="blue">Distance</b><br><span class="hb-caption">‖pⱼ − pᵢ‖</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Turn</b><br><span class="hb-caption">θ(qᵢ, qⱼ)</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Profile</b><br><span class="hb-caption">Sum / max</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">Settle</b><br><span class="hb-caption">+ per leg</span></div></div><p class="hb-caption">Fixed attitude costs may distinguish equal-distance legs.</p></div>
 ```
 ```{raw} html
 <iframe class="m52-frame" title="Build a leg price from translation and turn" src="../_static/interactive/module-5.2/leg-calculator.html" height="1300" loading="lazy" style="width:100%;border:0;display:block"></iframe>
@@ -116,7 +116,7 @@ Module 5.1’s baseline MotionModel uses translation time plus rotation time and
 A fixed-set route with n ordinary checkpoints has n+1 legs. If every non-self entry includes 3 s of settle, then the route already contains 3(n+1) s; adding it again double-counts. Under the quoted convention a self-edge costs settle (plus any overhead), but it is never used for a distinct ordinary stop order. A teaching matrix may instead have zero diagonal; the diagonal is irrelevant for this problem.
 
 ```{raw} html
-<figure class="m52-figure"><img src="../_static/images/module-5.2/matrix-cost.svg" alt="A cost matrix includes the final edge" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">A cost matrix includes the final edge</div><div class="wy-table-responsive"><table style="width:100%;border-collapse:collapse;font-size:.9rem"><thead><tr><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">From \ To</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">S</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">A</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">B</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">G</th></tr></thead><tbody><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">S</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">—</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">cSA</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">cSB</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">cSG</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">A</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">cAS</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">—</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">cAB</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">cAG</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">B</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">cBS</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">cBA</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">—</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">cBG</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">G</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">cGS</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">cGA</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">cGB</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">—</td></tr></tbody></table></div><p class="hb-caption">Each route sums only chosen directed edges; diagonal unused.</p></div>
 ```
 
 Mathematically, for permutation $\pi$ of ordinary nodes:
@@ -146,7 +146,7 @@ S is .4 m from A and .5 m from B, so greedy first visits A.
 <figure class="m52-figure"><img src="../_static/images/module-5.2/greedy-routes.svg" alt="Two feasible orders; one global minimum" loading="lazy"></figure>
 ```
 ```{raw} html
-<figure class="m52-figure"><img src="../_static/images/module-5.2/greedy-totals.svg" alt="Greedy loses 3.6745 seconds" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Greedy loses 3.6745 seconds</div><div class="m12-barlabel"><span>S, A, B, G</span><b>78.039 s</b></div><div class="m12-track"><div style="background:#dc2626;width:97.55%"></div></div><div class="m12-barlabel"><span>S, B, A, G</span><b>74.365 s</b></div><div class="m12-track"><div style="background:#16a34a;width:92.96%"></div></div><p class="hb-caption">Both include three 3 s settles; difference is 0.8 m travel.</p></div>
 ```
 
 Greedy loses 3.674518 s and travels 4.8 m instead of 4.0 m. Notice the more expensive first movement can yield a cheaper full route. The exact second total rounds to **74.36 s** (the supplied notes used 74.37 from rounding intermediate numbers).
@@ -173,7 +173,7 @@ Difference 11.508967 s, with five 3 s settles in each route. This is a reproduci
 For nonnegative lengths x,y, $\sqrt{x+y}\le\sqrt x+\sqrt y$. E.g. 2 m straight at .010 (triangle) takes 28.284 s flight; two 1 m rest-to-rest segments take 40 s flight, plus an extra settle if each stops. More generally the ideal profile time is increasing, concave and zero at zero distance, so it is subadditive. But mandatory checkpoint stops cannot simply be omitted in this fixed-set problem. Feasibility and geometry determine which edges are valid.
 
 ```{raw} html
-<figure class="m52-figure"><img src="../_static/images/module-5.2/stop-penalty.svg" alt="Extra rest-to-rest stops cost flight time" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Extra rest-to-rest stops cost flight time</div><div class="m12-barlabel"><span>One 2 m leg</span><b>28.284 s</b></div><div class="m12-track"><div style="background:#16a34a;width:70.71%"></div></div><div class="m12-barlabel"><span>Two 1 m legs</span><b>40.000 s</b></div><div class="m12-track"><div style="background:#d97706;width:100.00%"></div></div><p class="hb-caption">Flight alone at a = .010, v = .20 cap.</p></div>
 ```
 
 ## 9. Why brute force gets expensive
@@ -187,7 +187,7 @@ There are n choices first, n−1 second, until one remains: n! complete orders. 
 For n=3: 3!=6 orders, 4 edges per route, 24 lookups. Easy. For n=11: 11!=39,916,800 orders, 12 edges each, 479,001,600 lookups, before loop and summation overhead. Also the partial prefixes proliferate: $\sum_{k=1}^n n!/(n-k)!$ (108,505,111 for 11). The DP collapses these histories into just 11,264 valid states, not literally 99.4% of a single comparable operation measure.
 
 ```{raw} html
-<figure class="m52-figure"><img src="../_static/images/module-5.2/state-collapse.svg" alt="Many histories collapse into fewer states" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Many histories collapse into fewer states</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge orange">Brute-force prefixes</span><p>n = 11: 108,505,111<br>All partial permutations</p></div><div class="hb-panel"><span class="hb-badge green">DP valid states</span><p>11,264 states<br>Visited set + last</p></div></div><p class="hb-caption">Distinct objects; neither count alone is a runtime benchmark.</p></div>
 ```
 
 We do not need to evaluate every order to prove optimality. We must keep the best prefix for every distinct relevant state.
@@ -210,7 +210,7 @@ mask | bit           # 5 | 2 == 7: add stop
 ~~~
 
 ```{raw} html
-<figure class="m52-figure"><img src="../_static/images/module-5.2/bit-operations.svg" alt="Test, add and clear one bit" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Test, add and clear one bit</div><div class="wy-table-responsive"><table style="width:100%;border-collapse:collapse;font-size:.9rem"><thead><tr><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Operation</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Binary</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Decimal</th></tr></thead><tbody><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">Mask</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">101</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">5</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">Test stop 2: AND</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">101 &amp; 010 = 000</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">0</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">Add stop 2: OR</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">101 | 010 = 111</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">7</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">Clear set bit: XOR</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">111 ^ 010 = 101</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">5</td></tr></tbody></table></div><p class="hb-caption">XOR toggles; clear only if the selected bit is set.</p></div>
 ```
 ```{raw} html
 <iframe class="m52-frame" title="Translate the checklist into bits" src="../_static/interactive/module-5.2/bitmask-calculator.html" height="1300" loading="lazy" style="width:100%;border:0;display:block"></iframe>
@@ -223,7 +223,7 @@ There are $2^n$ possible subsets including empty. The full mask is $(1\ll n)-1$.
 Define $D(M,\ell)$ as the minimum prefix cost from the dock, visiting exactly set M and ending at ordinary stop ℓ in M.
 
 ```{raw} html
-<figure class="m52-figure"><img src="../_static/images/module-5.2/dp-cell.svg" alt="A valid state has its last inside the visited set" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">A valid state has its last inside the visited set</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge green">Valid: (101, C)</span><p>Visited A and C<br>Last C is present<br>Can relax to B</p></div><div class="hb-panel"><span class="hb-badge red">Invalid: (101, B)</span><p>Last B is absent<br>Keep value ∞<br>Not reachable</p></div></div><p class="hb-caption">Mask alone loses location; last alone loses visited set.</p></div>
 ```
 
 **Base:** $D(\{k\},k)=c[0][k]$. Only one possible first leg for that state.
@@ -240,7 +240,7 @@ $$
 <figure class="m52-figure"><img src="../_static/images/module-5.2/recurrence-pull.svg" alt="Pull the minimum from all predecessor states" loading="lazy"></figure>
 ```
 ```{raw} html
-<figure class="m52-figure"><img src="../_static/images/module-5.2/goal-min.svg" alt="The final goal edge can change the winner" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">The final goal edge can change the winner</div><div class="wy-table-responsive"><table style="width:100%;border-collapse:collapse;font-size:.9rem"><thead><tr><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Full state</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Prefix</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Goal edge</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Total</th></tr></thead><tbody><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">ABC, A</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">43</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">25</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">68</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">ABC, B</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">39</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">14</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">53</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">ABC, C</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">33</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">16</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">49</td></tr></tbody></table></div><p class="hb-caption">Minimum 49, last C. Goal appended outside DP.</p></div>
 ```
 
 **Proof by substitution:** if a minimum-cost full route contains a prefix that is not the best prefix for its state, replace it with the cheaper one. The visited set and last node are unchanged, so the suffix is still feasible and costs the same under the model. The full route improves, contradicting optimality. By induction singletons are correct, and each larger set is assigned the minimum over all its possible final predecessors. The final minimum checks all possible last stops.
@@ -267,7 +267,7 @@ for mask in range(1, 1 << n):
 ~~~
 
 ```{raw} html
-<figure class="m52-figure"><img src="../_static/images/module-5.2/push-pull.svg" alt="Two implementations of the same recurrence" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Two implementations of the same recurrence</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Pull</span><p>For target (M, last)<br>Scan predecessors<br>Write minimum</p></div><div class="hb-panel"><span class="hb-badge green">Push</span><p>For finite state<br>Try unvisited node<br>Relax destination</p></div></div><p class="hb-caption">Both exact for static additive costs in topological order.</p></div>
 ```
 
 If the bit b is unset, setting it adds exactly $2^b$ to the integer. Hence $M\,|\,(1\ll b)>M$. All predecessor masks are numerically smaller, so increasing numeric masks is a topological order. It need not be sorted by popcount. In particular, 3=011 contains two stops, but 4=100 contains one: numeric order still works.
@@ -301,13 +301,13 @@ Let S=0, A=1, B=2, C=3, G=4. The supplied illustrative costs are symmetric, in s
 <figure class="m52-figure"><img src="../_static/images/module-5.2/example-network.svg" alt="Illustrative five-node routing graph" loading="lazy"></figure>
 ```
 ```{raw} html
-<figure class="m52-figure"><img src="../_static/images/module-5.2/example-matrix.svg" alt="Five-node example costs (seconds)" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Five-node example costs (seconds)</div><div class="wy-table-responsive"><table style="width:100%;border-collapse:collapse;font-size:.9rem"><thead><tr><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">From \ To</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">S</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">A</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">B</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">C</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">G</th></tr></thead><tbody><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">S</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">0</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">10</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">15</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">20</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">30</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">A</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">10</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">0</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">12</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">18</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">25</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">B</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">15</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">12</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">0</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">11</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">14</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">C</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">20</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">18</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">11</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">0</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">16</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">G</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">30</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">25</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">14</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">16</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">0</td></tr></tbody></table></div><p class="hb-caption">S↔G = 30 added as unused teaching-matrix entry.</p></div>
 ```
 
 There are three singleton states: A=10, B=15, C=20. All other cells initially infinity.
 
 ```{raw} html
-<figure class="m52-figure"><img src="../_static/images/module-5.2/dp-singletons.svg" alt="Base case: singleton masks" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Base case: singleton masks</div><div class="wy-table-responsive"><table style="width:100%;border-collapse:collapse;font-size:.9rem"><thead><tr><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Mask</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">A</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">B</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">C</th></tr></thead><tbody><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">001</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">10</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">∞</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">∞</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">010</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">∞</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">15</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">∞</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">100</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">∞</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">∞</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">20</td></tr></tbody></table></div><p class="hb-caption">Direct from S; invalid cells remain ∞.</p></div>
 ```
 
 ## 14. Fill the size-2 rows
@@ -322,7 +322,7 @@ There are three singleton states: A=10, B=15, C=20. All other cells initially in
 | B,C | C | S,B,C | 15+11=26 |
 
 ```{raw} html
-<figure class="m52-figure"><img src="../_static/images/module-5.2/dp-pairs.svg" alt="Size-2 prefixes: different last nodes are different states" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Size-2 prefixes: different last nodes are distinct states</div><div class="wy-table-responsive"><table style="width:100%;border-collapse:collapse;font-size:.9rem"><thead><tr><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Mask</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">A</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">B</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">C</th></tr></thead><tbody><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">011</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">27</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">22</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">∞</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">101</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">38</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">∞</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">28</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">110</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">∞</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">31</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">26</td></tr></tbody></table></div><p class="hb-caption">Fixed two-node set + last has only one order.</p></div>
 ```
 
 There is exactly one path to each size-2 state (for its fixed last); 22 and 27 are different states, so neither may be discarded against the other. The original notes mistakenly said those two had the same future. They end at B and A respectively. Real competition between prefixes starts at size 3.
@@ -338,7 +338,7 @@ Ending at B: $\min(38+12,28+11)=39$.
 Ending at C: $\min(27+18,22+11)=33$.
 
 ```{raw} html
-<figure class="m52-figure"><img src="../_static/images/module-5.2/dp-full.svg" alt="Full mask 111: compare predecessor candidates" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Full mask 111: compare predecessor candidates</div><div class="wy-table-responsive"><table style="width:100%;border-collapse:collapse;font-size:.9rem"><thead><tr><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Last</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Option 1</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Option 2</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Min</th></tr></thead><tbody><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">A</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">31 + 12 = 43</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">26 + 18 = 44</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">43</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">B</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">38 + 12 = 50</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">28 + 11 = 39</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">39</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">C</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">27 + 18 = 45</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">22 + 11 = 33</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">33</td></tr></tbody></table></div><p class="hb-caption">Goal edge not yet counted.</p></div>
 ```
 
 Now the final edge to G:
@@ -350,7 +350,7 @@ Now the final edge to G:
 | C | 33 | 16 | **49** |
 
 ```{raw} html
-<figure class="m52-figure"><img src="../_static/images/module-5.2/terminal-costs.svg" alt="Complete route cost depends on the final edge" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Complete route cost depends on the final edge</div><div class="m12-barlabel"><span>End at A</span><b>68 s</b></div><div class="m12-track"><div style="background:#d97706;width:100.00%"></div></div><div class="m12-barlabel"><span>End at B</span><b>53 s</b></div><div class="m12-track"><div style="background:#2563eb;width:77.94%"></div></div><div class="m12-barlabel"><span>End at C</span><b>49 s</b></div><div class="m12-track"><div style="background:#16a34a;width:72.06%"></div></div><p class="hb-caption">Minimum includes the goal leg; winner C.</p></div>
 ```
 
 At state (ABC,C), the paths S,B,A,C=45 and S,A,B,C=33 **are** comparable; same set and same last. Keep 33, and remember predecessor B. Notice the best prefix to C could lose overall if C→G were very expensive; the final edge must always be included.
@@ -367,7 +367,7 @@ At state (ABC,C), the paths S,B,A,C=45 and S,A,B,C=33 **are** comparable; same s
 Start from full mask 111₂ and winning last C. Follow stored predecessor B, clear C bit to reach 011₂. Follow predecessor A, clear B bit to reach 001₂. At A predecessor is sentinel −1 (“came from start”); clear A to reach zero. Collected order [C,B,A]; reverse to [A,B,C] and append goal. Internal indices are zero-based; caller IDs need not be consecutive.
 
 ```{raw} html
-<figure class="m52-figure"><img src="../_static/images/module-5.2/parent-walk.svg" alt="Walk backward through parent pointers" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Walk backward through parent pointers</div><div class="m12-steps"><div class="m12-step"><b class="blue">111, C</b><br><span class="hb-caption">Prev B</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">011, B</b><br><span class="hb-caption">Prev A</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">001, A</b><br><span class="hb-caption">Prev −1</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">000</b><br><span class="hb-caption">Reverse</span></div></div><p class="hb-caption">Clear known bit with XOR; C, B, A reverses to A, B, C.</p></div>
 ```
 ```{raw} html
 <figure class="m52-figure"><img src="../_static/images/module-5.2/optimal-route.svg" alt="Reconstructed optimum: 49 seconds" loading="lazy"></figure>
@@ -385,7 +385,7 @@ Brute force gives all six totals:
 | C,B,A | 68 |
 
 ```{raw} html
-<figure class="m52-figure"><img src="../_static/images/module-5.2/brute-orders.svg" alt="Brute-force oracle: all six ordinary permutations" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Brute-force oracle: all six permutations</div><div class="m12-barlabel"><span>ABC</span><b>49 s</b></div><div class="m12-track"><div style="background:#16a34a;width:70.00%"></div></div><div class="m12-barlabel"><span>ACB</span><b>53 s</b></div><div class="m12-track"><div style="background:#2563eb;width:75.71%"></div></div><div class="m12-barlabel"><span>BAC</span><b>61 s</b></div><div class="m12-track"><div style="background:#2563eb;width:87.14%"></div></div><div class="m12-barlabel"><span>BCA</span><b>69 s</b></div><div class="m12-track"><div style="background:#2563eb;width:98.57%"></div></div><div class="m12-barlabel"><span>CAB</span><b>64 s</b></div><div class="m12-track"><div style="background:#2563eb;width:91.43%"></div></div><div class="m12-barlabel"><span>CBA</span><b>68 s</b></div><div class="m12-track"><div style="background:#2563eb;width:97.14%"></div></div><p class="hb-caption">Confirms minimum of the teaching matrix.</p></div>
 ```
 ```{raw} html
 <iframe class="m52-frame" title="Editable exact route solver — symmetric or directed" src="../_static/interactive/module-5.2/matrix-solver.html" height="1800" loading="lazy" style="width:100%;border:0;display:block"></iframe>
@@ -398,13 +398,13 @@ If a directed matrix has no feasible full route (some edges unavailable), return
 For any last stop, the remaining n−1 bits can be chosen freely, so valid state count is $n2^{n-1}$. Equivalently sum $\binom nk k$ over k.
 
 ```{raw} html
-<figure class="m52-figure"><img src="../_static/images/module-5.2/count-states.svg" alt="Count states by fixing one last node" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Count states by fixing one last node</div><div class="m12-steps"><div class="m12-step"><b class="blue">Last</b><br><span class="hb-caption">n choices</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Require</b><br><span class="hb-caption">Bit = 1</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Others</b><br><span class="hb-caption">2^(n−1)</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">Total</b><br><span class="hb-caption">n·2^(n−1)</span></div></div><p class="hb-caption">For n = 11: 11 × 1,024 = 11,264 valid states.</p></div>
 ```
 
 For a directed pair (last,next), choose the last among n and next among n−1; enforce last present, next absent; each of the n−2 other bits is free. Hence $n(n-1)2^{n-2}$ valid attempted relaxations in a complete finite graph (n≥2; zero for n≤1). Successful updates can be fewer.
 
 ```{raw} html
-<figure class="m52-figure"><img src="../_static/images/module-5.2/count-transitions.svg" alt="Count transitions by fixing two different nodes" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Count transitions by fixing two different nodes</div><div class="m12-steps"><div class="m12-step"><b class="blue">Last</b><br><span class="hb-caption">n</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Next</b><br><span class="hb-caption">n−1</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Others</b><br><span class="hb-caption">2^(n−2)</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">Total</b><br><span class="hb-caption">n(n−1)2^(n−2)</span></div></div><p class="hb-caption">For n = 11: 11 × 10 × 512 = 56,320 relaxations.</p></div>
 ```
 
 For n=11:
@@ -422,7 +422,7 @@ For n=11:
 | Final candidate evaluations | 11 |
 
 ```{raw} html
-<figure class="m52-figure"><img src="../_static/images/module-5.2/count-ledger.svg" alt="The n=11 operation-count ledger" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">The n = 11 operation-count ledger</div><div class="wy-table-responsive"><table style="width:100%;border-collapse:collapse;font-size:.9rem"><thead><tr><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Quantity</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Count</th></tr></thead><tbody><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">Orders</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">39,916,800</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">Brute edge lookups</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">479,001,600</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">Valid states</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">11,264</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">Attempted relaxations</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">56,320</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">Dense cells (one table)</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">22,528</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">Simplified DP proxy</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">78,848</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">Inner membership checks</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">123,904</td></tr></tbody></table></div><p class="hb-caption">479,001,600 / 78,848 = 6,075× proxy ratio.</p></div>
 ```
 
 The source's simplified proxy compares 479,001,600 edge lookups to 78,848 (dense cells + valid transitions): ratio **6,075 exactly**. It excludes failed membership checks, initialization, goal min, arithmetic, memory, and matrix construction, and compares different units of work. It is not measured execution speed. The previous 161 figure compared factorial count with $2^nn^2$, a complexity-scale expression, not consistent counters.
@@ -465,7 +465,7 @@ Using the source's rough **32 bytes per cell per table** for two tables (not mea
 | 25 | 53,687.091 MB | 74,473× |
 
 ```{raw} html
-<figure class="m52-figure"><img src="../_static/images/module-5.2/memory-growth.svg" alt="Memory grows beyond the practical Python range" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Memory grows beyond the practical Python range (GB)</div><div class="m12-barlabel"><span>n = 11</span><b>0.001 GB</b></div><div class="m12-track"><div style="background:#16a34a;width:1.00%"></div></div><div class="m12-barlabel"><span>n = 15</span><b>0.031 GB</b></div><div class="m12-track"><div style="background:#16a34a;width:1.00%"></div></div><div class="m12-barlabel"><span>n = 18</span><b>0.302 GB</b></div><div class="m12-track"><div style="background:#16a34a;width:1.00%"></div></div><div class="m12-barlabel"><span>n = 20</span><b>1.342 GB</b></div><div class="m12-track"><div style="background:#16a34a;width:2.49%"></div></div><div class="m12-barlabel"><span>n = 24</span><b>25.770 GB</b></div><div class="m12-track"><div style="background:#d97706;width:47.72%"></div></div><div class="m12-barlabel"><span>n = 25</span><b>53.687 GB</b></div><div class="m12-track"><div style="background:#dc2626;width:99.42%"></div></div><p class="hb-caption">32 bytes/cell/table × 2 tables; exceeds 32 GB at n = 25.</p></div>
 ```
 
 With this arithmetic alone, n=25 is the first exceeding 32 decimal GB; real available RAM, lists/objects, allocator, OS and other processes can change the limit. A 32 GiB machine also cannot hold the estimated 53.687 GB at n=25. Time often becomes impractical before memory. Earlier source estimate of ~10,000× work for n=20 is inconsistent with this proxy; it is ~1,529×.
@@ -479,7 +479,7 @@ With this arithmetic alone, n=25 is the first exceeding 32 decimal GB; real avai
 For a constant baseline MotionModel using Euclidean distance, symmetric quaternion angle, equal acceleration/rate limits, identical settle and overhead in both directions, $c[i][j]=c[j][i]$. It can be anisotropic in a more detailed model, and asymmetry is allowed by Held–Karp.
 
 ```{raw} html
-<figure class="m52-figure"><img src="../_static/images/module-5.2/matrix-symmetry.svg" alt="Mirror a matrix only after verifying symmetry" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Mirror a matrix only after verifying symmetry</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Full 13 × 13</span><p>169 entries<br>Required if directed</p></div><div class="hb-panel"><span class="hb-badge green">Symmetric upper triangle</span><p>91 incl. diagonal<br>78 off-diagonal</p></div></div><p class="hb-caption">DP works without mirroring.</p></div>
 ```
 
 13×13 full evaluations=169. If symmetry has been verified, upper triangle including diagonal contains $13(14)/2=91$ independent entries, or 78 distinct non-self pairs excluding diagonal. Some are not needed for fixed endpoints. That is a possible optimization, not necessary for correctness. Avoid using mirrored values in an unverified directional model.
@@ -512,7 +512,7 @@ $$a_i(y)=\sum_k \big(WP_{ik}\max(y_k,0)+WM_{ik}\max(-y_k,0)\big).$$
 Switching every sign swaps WP/WM. Sum the two raw results: $a_i(y)+a_i(-y)=\sum_k w_k|y_k|=C$, independent of i. Thus $a_i(-y)=C-a_i(y)$.
 
 ```{raw} html
-<figure class="m52-figure"><img src="../_static/images/module-5.2/complement-proof.svg" alt="Global wrench inversion reflects all raw allocations" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Global wrench inversion reflects raw allocations</div><div class="m12-steps"><div class="m12-step"><b class="blue">Raw aᵢ</b><br><span class="hb-caption">Pos/neg</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Swap</b><br><span class="hb-caption">WP ↔ WM</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Sum</b><br><span class="hb-caption">wₖ const</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">Result</b><br><span class="hb-caption">C − aᵢ(y)</span></div></div><p class="hb-caption">C = Σ wₖ |yₖ|. Holds for supplied complement fixture.</p></div>
 ```
 
 After common-mode subtraction ($a_i-\min a$), the maximum is $\max a-\min a$. The reversed raw allocation is a reflection: its maximum C−min a and minimum C−max a, so the same range.
@@ -544,7 +544,7 @@ The notes give a plausible conditional reversal argument. Reverse a straight leg
 <figure class="m52-figure"><img src="../_static/images/module-5.2/reverse-leg.svg" alt="Reversing a leg reverses matched directions" loading="lazy"></figure>
 ```
 ```{raw} html
-<figure class="m52-figure"><img src="../_static/images/module-5.2/sign-set.svg" alt="Four worst-case sign combinations are invariant" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Four worst-case sign combinations are invariant</div><div class="wy-table-responsive"><table style="width:100%;border-collapse:collapse;font-size:.9rem"><thead><tr><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Original</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Global inverse</th></tr></thead><tbody><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">(+F, +T)</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">(−F, −T)</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">(+F, −T)</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">(−F, +T)</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">(−F, +T)</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">(+F, −T)</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">(−F, −T)</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">(+F, +T)</td></tr></tbody></table></div><p class="hb-caption">Set equality does not guarantee real schedule reverses.</p></div>
 ```
 
 If the planner tests the same matched directions and the same four sign combinations, has symmetric authority/inertia/dynamics and limits, uses a reversal-invariant balance/optimization, and adds the same settle, then the calculated duration is symmetric. The complete actual implementation is not present, so this is a conditional proof, not a verified production theorem. Verify degenerate quaternion paths, axis conversion, sign conventions, exact limits, directional conditions and sampling.
@@ -552,7 +552,7 @@ If the planner tests the same matched directions and the same four sign combinat
 **Important correction:** the notes claim S9's exact-sign load check necessarily breaks symmetry. But the proved complement identity already says exact simultaneous global wrench inversion has the same load. Dropping a worst-case sign maximization **may** break reversal symmetry if the reversed schedule no longer corresponds to a global sign inversion at matched attitudes, if phase/relative sign choices, coupling, or directional/temporal constraints differ. It does not automatically break symmetry. A counterexample to the claim is a single force command with a complementary table and global sign reversal: equal load even without checking all four sign combinations.
 
 ```{raw} html
-<figure class="m52-figure"><img src="../_static/images/module-5.2/exact-sign-caveat.svg" alt="Exact-sign planning is not automatically asymmetric" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Exact-sign planning is not automatically asymmetric</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge green">Global inversion</span><p>load(y) = load(−y)<br>Complement identity</p></div><div class="hb-panel"><span class="hb-badge orange">May become asymmetric</span><p>Relative phase/sign changes<br>Direction-dependent limits</p></div></div><p class="hb-caption">Test actual reversed Leg duration before mirroring.</p></div>
 ```
 
 Use the algorithm on directed matrices and treat symmetry only as a separately tested optimization.
@@ -562,19 +562,19 @@ Use the algorithm on directed matrices and treat symmetry only as a separately t
 The source builds nodes [start] + ordinary stops + [goal], handles n=0 explicitly, creates dense best/parent arrays, initializes singleton costs and relaxes all unvisited next stops. Adding 1 maps DP index to ordinary node index in c. After the full-mask min, backtrack parent pointers, reverse, and map zero-based ordinary indices to original keys. Strict less-than keeps the first minimum encountered; the final tuple min ties by index. Determinism is conditional on stable input order, loop order and numeric arithmetic; it is not a guarantee of lexicographically smallest optimal route.
 
 ```{raw} html
-<figure class="m52-figure"><img src="../_static/images/module-5.2/solver-pipeline.svg" alt="Pipeline diagram of the end-to-end Held-Karp dynamic programming route solver" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">End-to-end Held–Karp implementation</div><div class="m12-steps"><div class="m12-step"><b class="blue">Matrix</b><br><span class="hb-caption">Static</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">Init</b><br><span class="hb-caption">Singletons</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Relax</b><br><span class="hb-caption">Masks ↑</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Goal</b><br><span class="hb-caption">Add edge</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">Walk</b><br><span class="hb-caption">Backtrack</span></div></div><p class="hb-caption">Check n = 0, ∞, missing route, ties, key mapping.</p></div>
 ```
 
 A route_time function independently sums the selected edges; check both reconstructed total and equality to brute force on small cases.
 
 ```{raw} html
-<figure class="m52-figure"><img src="../_static/images/module-5.2/oracle-tests.svg" alt="Two independent assertions catch different mistakes" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Two independent assertions catch different mistakes</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Re-sum returned path</span><p>Check all ordinary stops<br>Start &amp; goal fixed<br>Matches stored total</p></div><div class="hb-panel"><span class="hb-badge green">Brute force</span><p>Enumerate small cases<br>Compare global optimum<br>Include directed cases</p></div></div><p class="hb-caption">Model physics tested separately.</p></div>
 ```
 
 Matrix building and search are different workloads. A source-reported 9 sampled attitudes ×4 signs gives 36 load checks per sweep. An illustrative assumed 41 sweeps yields 1,476 calls/leg and 249,444 for 169 evaluations. This is not a verified upper bound: actual control flow, repeated routines, early exits, bisection and sample construction matter. Benchmark actual FanModel separately; the source speed test uses cheap MotionModel. Pre-start work consumes wall time and may affect official limits; use verified timing and permitted sequence.
 
 ```{raw} html
-<figure class="m52-figure"><img src="../_static/images/module-5.2/matrix-work.svg" alt="Separate matrix construction from subset search" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Separate matrix construction from subset search</div><div class="m12-steps"><div class="m12-step"><b class="blue">Attitudes</b><br><span class="hb-caption">9 samp.</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Signs</b><br><span class="hb-caption">4/sweep</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Sweeps</b><br><span class="hb-caption">41 toy</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">169 edges</b><br><span class="hb-caption">249,444</span></div></div><p class="hb-caption">36 × 41 × 169 calls under assumed loop count.</p></div>
 ```
 ```{raw} html
 <iframe class="m52-frame" title="Estimate matrix-construction calls" src="../_static/interactive/module-5.2/workload-calculator.html" height="1300" loading="lazy" style="width:100%;border:0;display:block"></iframe>
@@ -585,13 +585,13 @@ Matrix building and search are different workloads. A source-reported 9 sampled 
 The supplied E1 notes report 2/8 checkpoints, no goal, 216.5 s, arbitrary list order and 30 s move timeouts. E2 reports 8/8 Lv3 plus goal in 262.9 s after routing/model changes; E3 reports 8/10. These are not controlled comparisons: timeouts, calibration, control, course differences and scoring can affect results. The photos/diagrams here are conceptual.
 
 ```{raw} html
-<figure class="m52-figure"><img src="../_static/images/module-5.2/case-compare.svg" alt="Source-reported early mission results" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Source-reported early mission results</div><div class="wy-table-responsive"><table style="width:100%;border-collapse:collapse;font-size:.9rem"><thead><tr><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Run</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Checkpoint report</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Time / goal</th></tr></thead><tbody><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">E1</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">2/8</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">216.5 s; no goal</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">E2</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">8/8 Lv3</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">262.9 s; goal</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">E3</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">8/10</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">Different Hard course</td></tr></tbody></table></div><p class="hb-caption">Observations, not an isolated routing experiment.</p></div>
 ```
 
 The supplied W1 notes describe another team's Normal route [1,2,3,5,10,8,9,12], with modeled 264 s versus reported 262.3 s. Difference 1.7 s / 262.3 ≈0.648%. This one agreement is useful external corroboration but does not prove global objective accuracy, independent method, actual course comparability or robust prediction. The algorithm's proof pertains to the specified static matrix, not a live run.
 
 ```{raw} html
-<figure class="m52-figure"><img src="../_static/images/module-5.2/validation-layers.svg" alt="Separate four kinds of validation evidence" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Separate four kinds of validation evidence</div><div class="m12-steps"><div class="m12-step"><b class="green">Proof</b><br><span class="hb-caption">Static</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">Oracle</b><br><span class="hb-caption">Small n</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Calib.</b><br><span class="hb-caption">Measured</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Live</b><br><span class="hb-caption">Rules</span></div></div><p class="hb-caption">One route match does not prove global physical optimality.</p></div>
 ```
 
 Source-reported 40 oracle cases with orientations are stronger for testing the implementation's **specification**, and reported route/time agreement is evidence about model calibration. Neither proves all implementation behavior or physical performance. Random orientations exercise angle-dependent costs, but testing an oracle that uses the same move_time could miss a shared missing-angle bug; include an independent known-angle expected cost and independent model tests.
@@ -666,7 +666,7 @@ Source-reported 40 oracle cases with orientations are stronger for testing the i
 | Column complement | WP+WM constant in each wrench component over fans |
 | Oracle | Independent exhaustive reference for small-instance checks |
 
-**Next — Module 5.3: Budgets, orienteering and the go-home rule.** The notes report all-stop route median 317 s (Hard), 368 s (Very hard), versus a 300 s budget. Those medians need the actual data for verification. Held–Karp computes best prefix costs for each subset already, so the subset decision can reuse those states rather than solving 2,048 independent full problems.
+**Next — Module 4.3: Budgets, orienteering and the go-home rule.** The notes report all-stop route median 317 s (Hard), 368 s (Very hard), versus a 300 s budget. Those medians need the actual data for verification. Held–Karp computes best prefix costs for each subset already, so the subset decision can reuse those states rather than solving 2,048 independent full problems.
 
 ```{raw} html
 <figure class="m52-figure"><img src="../_static/images/module-5.2/next-subset.svg" alt="Next lesson: choose a feasible subset" loading="lazy"></figure>

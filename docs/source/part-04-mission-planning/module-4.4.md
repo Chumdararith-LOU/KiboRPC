@@ -1,13 +1,13 @@
 # Module 4.4 — Score-Optimal Planning (plan_route_score)
 
-**Lesson 23 · Master track · 90–120 minutes · Part 5: Planning and motion**
+**Lesson 23 · Master track · 90–120 minutes · Part 4: Mission Planning**
 
 Int-Ball2 may know the quickest way to visit many checkpoints. Does that automatically mean it will earn the highest score? No. The route planner must compare the actual reward of each admissible candidate, not just the number of checkpoints.
 
-Module 5.2 computed optimal fixed-subset routes using Held–Karp. Module 5.3 added a time budget and the go-home rule. Module 5.4 changes final selection: **first find modeled feasible plans, then maximize expected score**.
+Module 4.2 computed optimal fixed-subset routes using Held–Karp. Module 4.3 added a time budget and the go-home rule. Module 4.4 changes final selection: **first find modeled feasible plans, then maximize expected score**.
 
 ```{raw} html
-<figure class="m54-figure"><img src="../_static/images/module-5.4/module-pipeline.svg" alt="From leg cost to expected score" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">From leg cost to expected score</div><div class="m12-steps"><div class="m12-step"><b class="blue">4.1 motion</b><br><span class="hb-caption">Leg est.</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">4.2 routing</b><br><span class="hb-caption">Held–Karp</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">4.3 budget</b><br><span class="hb-caption">Prune</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">4.4 score</b><br><span class="hb-caption">Maximize</span></div></div><p class="hb-caption">Feasibility and objective are distinct.</p></div>
 ```
 
 Prerequisites: motion/leg timing (5.1), Held–Karp (5.2), orienteering and gates (5.3), score/goal and clock (1.2, 4.1–4.3). Files discussed: planner.py (mission_score, plan_route_score), user_template.py (timing constants), reported W4/W5 experiment notes.
@@ -17,7 +17,7 @@ Prerequisites: motion/leg timing (5.1), Held–Karp (5.2), orienteering and gate
 ## 1. Optimizing a proxy versus optimizing actual reward
 
 ```{raw} html
-<figure class="m54-figure"><img src="../_static/images/module-5.4/proxy-vs-objective.svg" alt="Count is a proxy; score is the objective" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Count is a proxy; score is the objective</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Count first</span><p>Most ordinary stops<br>Earliest finish on tie<br>Higher count always wins</p></div><div class="hb-panel"><span class="hb-badge green">Score first</span><p>Base + bonus points<br>× time multiplier<br>Earlier finish on tie</p></div></div><p class="hb-caption">Policies may select different eligible routes.</p></div>
 ```
 
 Count-first planning ranks routes by (ordinary count, negative finish time). This is **lexicographic**: more stops beats fewer, regardless of finish, provided both options meet the applicable gates. Only when counts match does the earlier finish win.
@@ -31,7 +31,7 @@ Count-first planning ranks routes by (ordinary count, negative finish time). Thi
 The choice is C. Count-first cannot deliberately skip a feasible all-stop route merely to save time; the higher count always wins. The source wording about skipping to save time confuses count-first with count-per-hour or speed-first. An all-stop route may instead be rejected by a feasibility gate, as in W4's arithmetic.
 
 ```{raw} html
-<figure class="m54-figure"><img src="../_static/images/module-5.4/lex-order.svg" alt="Lexicographic comparison: count then finish" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Lexicographic comparison: count then finish</div><div class="wy-table-responsive"><table style="width:100%;border-collapse:collapse;font-size:.9rem"><thead><tr><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Route</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Ordinary count</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Finish</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Rank</th></tr></thead><tbody><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">A</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">5</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">100 s</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">3</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">B</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">6</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">260 s</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">2</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">C</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">6</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">240 s</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">1</td></tr></tbody></table></div><p class="hb-caption">C beats B on finish and A on count.</p></div>
 ```
 
 A score planner may favor a longer route if the extra modeled reward outweighs time cost. It may also deliberately choose fewer passes if the much faster route has a better score. Both are consequences of the objective.
@@ -48,7 +48,7 @@ Imagine a photographer contracted for eight specific shots. Each good photo earn
 The eighth photo is not merely another $10. It unlocks $30, so at equal time it adds $40 in base value. Despite a smaller multiplier, the full portfolio pays $37 more. Speed-first or efficiency-first may miss that. Count-maximization also chooses all eight **if feasible**; score-first compares both rewards explicitly.
 
 ```{raw} html
-<figure class="m54-figure"><img src="../_static/images/module-5.4/photo-money.svg" alt="The complete portfolio pays more" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">The complete portfolio pays more (analogy in USD)</div><div class="m12-barlabel"><span>7 photos × 1.20</span><b>USD 84</b></div><div class="m12-track"><div style="background:#d97706;width:69.42%"></div></div><div class="m12-barlabel"><span>8 photos + bonus × 1.10</span><b>USD 121</b></div><div class="m12-track"><div style="background:#16a34a;width:100.00%"></div></div><p class="hb-caption">Full portfolio pays USD 37 more despite finishing later.</p></div>
 ```
 
 ```{raw} html
@@ -58,7 +58,7 @@ The eighth photo is not merely another $10. It unlocks $30, so at equal time it 
 Reverse the trade-off: photograph seven rapidly at multiplier 1.80, total $126; complete eight much later at multiplier 1.066667, total about $117.33. Count-first takes all eight; score-first takes seven.
 
 ```{raw} html
-<figure class="m54-figure"><img src="../_static/images/module-5.4/reverse-money.svg" alt="Sometimes the smaller portfolio wins" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Sometimes the smaller portfolio wins (analogy in USD)</div><div class="m12-barlabel"><span>7 photos × 1.80</span><b>USD 126</b></div><div class="m12-track"><div style="background:#16a34a;width:100.00%"></div></div><div class="m12-barlabel"><span>8 photos + bonus × 1.0667</span><b>USD 117.33</b></div><div class="m12-track"><div style="background:#d97706;width:93.12%"></div></div><p class="hb-caption">Count-first picks 8; score-first picks 7.</p></div>
 ```
 
 ## 3. Counting convention — ordinary stops versus total passed
@@ -75,7 +75,7 @@ Reverse the trade-off: photograph seven rapidly at multiplier 1.80, total $126; 
 Source mixes “8 ordinary CPs + Goal” with arithmetic implying eight checkpoints **including** goal. W4 score 87.3 at 225.8 s with seven passed, and full base 110, are consistent with eight total ($n=7$ ordinary), not nine. Use that convention for main examples. We also show the literal nine-total alternative.
 
 ```{raw} html
-<figure class="m54-figure"><img src="../_static/images/module-5.4/count-conventions.svg" alt="Do not mix the two counting conventions" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Do not mix the two counting conventions</div><div class="wy-table-responsive"><table style="width:100%;border-collapse:collapse;font-size:.9rem"><thead><tr><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Interpretation</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Ordinary n</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Total N</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Complete base</th></tr></thead><tbody><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">W4 arithmetic</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">7</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">8</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">110 pt</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">Literal source Lab A</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">8</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">9</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">120 pt</td></tr></tbody></table></div><p class="hb-caption">10 pt per qualified checkpoint + 30 pt completion bonus.</p></div>
 ```
 
 The goal must really qualify. Adding 1 in a planned mission-score call assumes the goal passes; it is not an award for merely commanding a visit. If an ordinary checkpoint fails its required report, actual passed count differs from the planned mask.
@@ -83,7 +83,7 @@ The goal must really qualify. Adding 1 in a planned mission-score call assumes t
 ## 4. Derive the scoreboard
 
 ```{raw} html
-<figure class="m54-figure"><img src="../_static/images/module-5.4/score-anatomy.svg" alt="Score = base points × time multiplier" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Score = base points × time multiplier</div><div class="m12-steps"><div class="m12-step"><b class="blue">Count</b><br><span class="hb-caption">10(k+1)</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Bonus</b><br><span class="hb-caption">+30 all</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Factor</b><br><span class="hb-caption">2−T/300</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Score</b><br><span class="hb-caption">B × M</span></div></div><p class="hb-caption">Goal must qualify; valid finish T ≤ 300 s.</p></div>
 ```
 
 Assume Lv3 passing value $q=10$, completion bonus $b=30$, limit $L=300$ s. Given k ordinary and qualifying goal:
@@ -122,7 +122,7 @@ At T=150, M=1.5. At T=300, M=1.0, **not zero**. Mathematical extrapolation reach
 ## 5. Completion bonus: a cliff in count, not time
 
 ```{raw} html
-<figure class="m54-figure"><img src="../_static/images/module-5.4/base-cliff.svg" alt="Base points jump at completion, N = 8" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Base points jump at completion (N = 8)</div><div class="m12-barlabel"><span>5 total</span><b>50</b></div><div class="m12-track"><div style="background:#2563eb;width:45.45%"></div></div><div class="m12-barlabel"><span>6 total</span><b>60</b></div><div class="m12-track"><div style="background:#2563eb;width:54.55%"></div></div><div class="m12-barlabel"><span>7 total</span><b>70</b></div><div class="m12-track"><div style="background:#2563eb;width:63.64%"></div></div><div class="m12-barlabel"><span>8 total</span><b>110</b></div><div class="m12-track"><div style="background:#16a34a;width:100.00%"></div></div><p class="hb-caption">Last stop adds 40 base points; others add 10.</p></div>
 ```
 
 For N=8 including goal, m=7 passed earns base70. Complete eight earns $80+30=110$. The final missing ordinary checkpoint adds 40 base **only if it completes the gate**. Earlier ordinary stops add 10 base at fixed finish.
@@ -130,7 +130,7 @@ For N=8 including goal, m=7 passed earns base70. Complete eight earns $80+30=110
 At T=240, M=1.2: m=6 gives 60×1.2=72; m=7 gives 84; m=8 gives 132.
 
 ```{raw} html
-<figure class="m54-figure"><img src="../_static/images/module-5.4/fixed-time-cliff.svg" alt="Same 240 s finish, different qualified count" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Same 240 s finish, different qualified count (M = 1.2)</div><div class="m12-barlabel"><span>6 total</span><b>72 pt</b></div><div class="m12-track"><div style="background:#2563eb;width:54.55%"></div></div><div class="m12-barlabel"><span>7 total</span><b>84 pt</b></div><div class="m12-track"><div style="background:#2563eb;width:63.64%"></div></div><div class="m12-barlabel"><span>8 total</span><b>132 pt</b></div><div class="m12-track"><div style="background:#16a34a;width:100.00%"></div></div><p class="hb-caption">Last required stop adds 48 modeled points at M = 1.2.</p></div>
 ```
 
 Final jump 84→132 =48 modeled points at identical time. Bonus changes discretely with passed count; score as a function of time for a fixed qualified set is linear and continuous.
@@ -154,7 +154,7 @@ $$
 Incomplete base70 loses 0.233333 points per extra second. Complete base110 loses 0.366667 per second. Save 10 seconds on the same route: gain 2.3333 or 3.6667 respectively, if both finishes are valid.
 
 ```{raw} html
-<figure class="m54-figure"><img src="../_static/images/module-5.4/seconds-worth.svg" alt="Saving ten seconds on the same route" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Saving ten seconds on the same route</div><div class="m12-barlabel"><span>Base 70</span><b>+2.333 pt</b></div><div class="m12-track"><div style="background:#2563eb;width:63.64%"></div></div><div class="m12-barlabel"><span>Base 110</span><b>+3.667 pt</b></div><div class="m12-track"><div style="background:#16a34a;width:100.00%"></div></div><p class="hb-caption">Same checkpoints; both finish times valid.</p></div>
 ```
 
 Improving flight time remains valuable after route optimization. Accelerating a complete route may earn more points per second saved than improving an incomplete one.
@@ -168,13 +168,13 @@ Improving flight time remains valuable after route optimization. Accelerating a 
 Use eight **total** required, including goal. A passes seven total at 200 s; B all eight at 240 s.
 
 ```{raw} html
-<figure class="m54-figure"><img src="../_static/images/module-5.4/lab-a-routes.svg" alt="Main example: eight total required" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Main example: eight total required</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">A: partial</span><p>7 total passed<br>Finish 200 s<br>Base 70</p></div><div class="hb-panel"><span class="hb-badge green">B: full</span><p>8 total passed<br>Finish 240 s<br>Base 110</p></div></div><p class="hb-caption">Both include a qualifying goal.</p></div>
 ```
 
 A: base 7×10=70, remaining time 100 s, multiplier 1+100/300=4/3. Score $70(4/3)=93.333333$. B: complete base 8×10+30=110, remaining60, multiplier1.2; score132.
 
 ```{raw} html
-<figure class="m54-figure"><img src="../_static/images/module-5.4/lab-a-score.svg" alt="Main example: B wins by 38.6667 points" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Main example: B wins by 38.6667 points</div><div class="m12-barlabel"><span>A: 70 × 1.3333</span><b>93.33</b></div><div class="m12-track"><div style="background:#2563eb;width:70.71%"></div></div><div class="m12-barlabel"><span>B: 110 × 1.2</span><b>132.00</b></div><div class="m12-track"><div style="background:#16a34a;width:100.00%"></div></div><p class="hb-caption">Eight total including goal.</p></div>
 ```
 
 B wins by 38.666667 points (about 41.43% above A). Compare scores, not merely count.
@@ -182,7 +182,7 @@ B wins by 38.666667 points (about 41.43% above A). Compare scores, not merely co
 If taking supplied Lab A literally (“7 ordinary + goal” versus “8 ordinary + goal”), n=8 and N=9. A passes eight total, base80, score106.666667. B nine total, base120, score144. B wins by37.333333. Both conventions are correct under their own counts; do not mix them.
 
 ```{raw} html
-<figure class="m54-figure"><img src="../_static/images/module-5.4/literal-lab-a.svg" alt="Diagram of the literal nine-total checkpoint scoring interpretation in Lab A" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Literal nine-total interpretation</div><div class="m12-barlabel"><span>A: 8 passed, 200 s</span><b>106.67</b></div><div class="m12-track"><div style="background:#2563eb;width:74.07%"></div></div><div class="m12-barlabel"><span>B: 9 passed, 240 s</span><b>144.00</b></div><div class="m12-track"><div style="background:#16a34a;width:100.00%"></div></div><p class="hb-caption">B wins by 37.3333; tie at 333.333 s (invalid).</p></div>
 ```
 
 ```{raw} html
@@ -209,7 +209,7 @@ $$T_B^*=300(2-93\frac{1}{3}/110)=345.454545\text{ s}.$$
 This is outside valid 0–300 s range. Even slowest valid B at 300 earns 110, more than A's 93.3333. A 345.45-second finish is **not legal**; threshold is only algebraic. Literal nine-total case: $300(2-106.666667/120)=333.333333$ s, also outside.
 
 ```{raw} html
-<figure class="m54-figure"><img src="../_static/images/module-5.4/tie-domains.svg" alt="Interpret a computed crossing time" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Interpret a computed crossing time</div><div class="hb-grid3"><div class="hb-panel"><span class="hb-badge red">Below 0</span><p>B never beats A<br>on valid domain</p></div><div class="hb-panel"><span class="hb-badge blue">0 to 300 s</span><p>B wins earlier<br>A wins later</p></div><div class="hb-panel"><span class="hb-badge green">Above 300 s</span><p>B wins everywhere<br>on valid domain</p></div></div><p class="hb-caption">Feasibility may narrow the interval further.</p></div>
 ```
 
 If T*<0, no valid B can beat A; if within [0,300], B wins strictly when earlier than tie; if greater than300, every valid B beats A. Actual margin gates further restrict eligible finishes.
@@ -226,7 +226,7 @@ Bonus does not automatically make every feasible full route optimal. Same eight-
 - B passes all eight at 280 s. Base110, multiplier1.066667, score117.333333.
 
 ```{raw} html
-<figure class="m54-figure"><img src="../_static/images/module-5.4/count-counterexample.svg" alt="Counterexample: fewer passed, higher score" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Counterexample: fewer passed, higher score</div><div class="m12-barlabel"><span>A: 7 total, 60 s</span><b>126.00</b></div><div class="m12-track"><div style="background:#16a34a;width:100.00%"></div></div><div class="m12-barlabel"><span>B: 8 total, 280 s</span><b>117.33</b></div><div class="m12-track"><div style="background:#d97706;width:93.12%"></div></div><p class="hb-caption">Both pass Stage 2 (p = 1.03, reserve 6 s). A wins by 8.67 pt.</p></div>
 ```
 
 Both fit 300. With p=1.03, reserve6, gf=1, t0=0, Stage 2 gates67.8 and294.4. Both pass. B ties A at 256.363636 s; B finishes later, so A wins by8.666667.
@@ -262,7 +262,7 @@ N=8 threshold 128.571429 s. N≤5 threshold nonpositive (equality at N=5, t=0), 
 ## 10. Decide whether a detour is worth its time
 
 ```{raw} html
-<figure class="m54-figure"><img src="../_static/images/module-5.4/detour-ledger.svg" alt="Extra reward versus extra time penalty" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Extra reward versus extra time penalty</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge green">Gain</span><p>ΔB × old multiplier<br>Completion may add 40<br>Evaluated at old finish</p></div><div class="hb-panel"><span class="hb-badge orange">Cost</span><p>New base × ΔT / limit<br>Paid on new base<br>Larger base → steeper slope</p></div></div><p class="hb-caption">Net score change = reward − extra time cost.</p></div>
 ```
 
 A has base $B_A$, finish $T_A$. B adds base $\Delta B$ and takes $\Delta T$ extra. Expand:
@@ -281,7 +281,7 @@ $$
 Base70 at200; completion adds40. Threshold145.454545 s; raw remaining time only100, so any valid completion beats A. Base70 at60; completion threshold196.363636; a 220-second detour loses score. Gate checks always come first.
 
 ```{raw} html
-<figure class="m54-figure"><img src="../_static/images/module-5.4/detour-budget.svg" alt="Maximum additional time for fixed reward gain" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Maximum additional time for fixed reward gain</div><div class="m12-barlabel"><span>Old 200 s, tie allowance</span><b>145.45 s</b></div><div class="m12-track"><div style="background:#16a34a;width:74.07%"></div></div><div class="m12-barlabel"><span>Old 200 s, raw left</span><b>100 s</b></div><div class="m12-track"><div style="background:#2563eb;width:50.93%"></div></div><div class="m12-barlabel"><span>Old 60 s, tie allowance</span><b>196.36 s</b></div><div class="m12-track"><div style="background:#d97706;width:100.00%"></div></div><p class="hb-caption">Base 70 → 110. Margin gates may tighten further.</p></div>
 ```
 
 ```{raw} html
@@ -291,7 +291,7 @@ Base70 at200; completion adds40. Threshold145.454545 s; raw remaining time only1
 ## 11. Two questions: admissibility and value
 
 ```{raw} html
-<figure class="m54-figure"><img src="../_static/images/module-5.4/two-lenses.svg" alt="First admit, then rank" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">First admit, then rank</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge orange">Feasibility</span><p>Padded remaining plan<br>Reserve &amp; goal factor<br>Reject over limit</p></div><div class="hb-panel"><span class="hb-badge green">Expected value</span><p>Unpadded expected finish<br>Base × time factor<br>Pick highest score</p></div></div><p class="hb-caption">Stage 1 and Stage 2 must both pass.</p></div>
 ```
 
 Question 1: Will the predicted route pass budget rule? Use pessimistic margins. Question 2: How valuable is it expected to be? Use expected finish and score formula.
@@ -310,13 +310,13 @@ $$
 p=padding, gf=goal factor, r=reserve, t0=elapsed at planning origin. Model prefix is part of remaining plan. Candidate **score time is F**, not G2. Stage1 must also pass along its path. Model checks not guarantee of physical success.
 
 ```{raw} html
-<figure class="m54-figure"><img src="../_static/images/module-5.4/gate-vs-score.svg" alt="One expected finish, two downstream uses" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">One expected finish, two downstream uses</div><div class="m12-steps"><div class="m12-step"><b class="">Raw t</b><br><span class="hb-caption">Elapsed</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">+ gf·goal</b><br><span class="hb-caption">Leg</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Exp. F</b><br><span class="hb-caption">Score</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Gate</b><br><span class="hb-caption">Pad+res</span></div></div><p class="hb-caption">Stage 2 pads F − t₀, not already elapsed t₀.</p></div>
 ```
 
 ## 12. Goal factor versus pad — worked calculation
 
 ```{raw} html
-<figure class="m54-figure"><img src="../_static/images/module-5.4/goal-factor.svg" alt="Goal-specific inflation belongs in F" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Goal-specific inflation belongs in F</div><div class="m12-barlabel"><span>Raw goal leg</span><b>40 s</b></div><div class="m12-track"><div style="background:#2563eb;width:86.96%"></div></div><div class="m12-barlabel"><span>Adjusted 1.15 × 40</span><b>46 s</b></div><div class="m12-track"><div style="background:#d97706;width:100.00%"></div></div><p class="hb-caption">Adds 6 s to expected finish; pad/reserve filter separately.</p></div>
 ```
 
 t0=12 s, predicted remaining ordinary travel210, raw final goal40. Raw total262. Goal factor1.15 adds6, expected F=268. p1.03, r6: Stage2 $12+1.03(268-12)+6=281.68$ (18.32 s slack). All eight qualifying: expected score $110(2-268/300)=121.733333$.
@@ -334,7 +334,7 @@ Wrongly scoring with281.68 yields116.717333, 5.016 lower than expected-score mod
 Ranking can also change with incorrect objective. A base70 F110, B base110 F285, p1.03/r6/start0: gates119.3,299.55 both pass. Expected scores114.3333,115.5 (B wins); gate-as-time gives112.1633,110.165 (A wins). Accidentally scoring padding changes your objective.
 
 ```{raw} html
-<figure class="m54-figure"><img src="../_static/images/module-5.4/padding-flip.svg" alt="Wrongly scoring gate time can reverse rank" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Wrongly scoring gate time can reverse rank</div><div class="wy-table-responsive"><table style="width:100%;border-collapse:collapse;font-size:.9rem"><thead><tr><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Route</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">F</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Gate</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Expected score</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Gate-as-time</th></tr></thead><tbody><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">A partial</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">110</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">119.30</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">114.333</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">112.163</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">B complete</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">285</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">299.55</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">115.500</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">110.165</td></tr></tbody></table></div><p class="hb-caption">Correct expected objective picks B; padded score picks A.</p></div>
 ```
 
 ```{raw} html
@@ -344,7 +344,7 @@ Ranking can also change with incorrect objective. A base70 F110, B base110 F285,
 ## 13. Same Held–Karp notebook, changed terminal selection
 
 ```{raw} html
-<figure class="m54-figure"><img src="../_static/images/module-5.4/notebook-selection.svg" alt="Same subset notebook, new final decision" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Same subset notebook, new final decision</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">DP population</span><p>Stage 1 checks each leg<br>Keep min raw prefix<br>Store parent pointer</p></div><div class="hb-panel"><span class="hb-badge green">Terminal choice</span><p>Add adjusted home<br>Stage 2 checks full plan<br>Compare expected score</p></div></div><p class="hb-caption">No repeated searches required.</p></div>
 ```
 
 For static additive costs, minimum raw prefix in each admissible state (mask,last) suffices if feasibility monotone in time and reward depends on mask, qualifying goal and finish instead of path history.
@@ -352,7 +352,7 @@ For static additive costs, minimum raw prefix in each admissible state (mask,las
 Same state implies identical count and last→goal cost. Earlier prefix admits every continuation of later feasible prefix, gives no later Stage2 total and no lower expected score at same base. This is dominance from 5.3.
 
 ```{raw} html
-<figure class="m54-figure"><img src="../_static/images/module-5.4/dominance-score.svg" alt="Earlier time dominates within the same state" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Earlier time dominates within the same state</div><div class="m12-barlabel"><span>Same base 70, F = 160</span><b>102.67</b></div><div class="m12-track"><div style="background:#16a34a;width:100.00%"></div></div><div class="m12-barlabel"><span>Same base 70, F = 195</span><b>94.50</b></div><div class="m12-track"><div style="background:#d97706;width:92.05%"></div></div><p class="hb-caption">Same mask &amp; last, identical future → earlier raw wins.</p></div>
 ```
 
 No need to rebuild DP per objective candidate. Fill reachable minimum-time notebook once, test each candidate's Stage2, score and remember best; reconstruct with parent pointers. If report levels, residual velocity, battery, time windows or history change costs/reward, a richer state/constraint may be needed.
@@ -360,7 +360,7 @@ No need to rebuild DP per objective candidate. Fill reachable minimum-time noteb
 ## 14. Code reading — selection loop
 
 ```{raw} html
-<figure class="m54-figure"><img src="../_static/images/module-5.4/code-flow.svg" alt="Selection over every reachable terminal state" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Selection over every reachable terminal state</div><div class="m12-steps"><div class="m12-step"><b class="blue">State</b><br><span class="hb-caption">M, last, t</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">+ home</b><br><span class="hb-caption">Exp. F</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Stage 2</b><br><span class="hb-caption">≤ L?</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Compare</b><br><span class="hb-caption">Best</span></div></div><p class="hb-caption">Parent reconstruction follows the winning state.</p></div>
 ```
 
 Source-described snippet (ordinary indexing is zero-based; matrix includes start and goal):
@@ -383,7 +383,7 @@ for (mask, last), (t, _) in best.items():
 Tuple: score, expected finish, mask, last. Comparator uses first two explicitly, not lexicographic comparison of entire tuple. cnt+1 assumes qualifying goal, cnt==n models strict completion gate. Empty mask zero, last sentinel -1.
 
 ```{raw} html
-<figure class="m54-figure"><img src="../_static/images/module-5.4/choice-tuple.svg" alt="Store four values in the winning tuple" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Store four values in the winning tuple</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">score</span><p>Primary objective</p></div><div class="hb-panel"><span class="hb-badge blue">finish</span><p>Tie-breaker</p></div><div class="hb-panel"><span class="hb-badge">mask</span><p>Visited set (backtrack)</p></div><div class="hb-panel"><span class="hb-badge">last</span><p>Final stop (backtrack)</p></div></div><p class="hb-caption">mask and last reconstruct the route.</p></div>
 ```
 
 The snippet initializes direct-goal baseline without Stage2 check. It is fallback intent, not guaranteed feasible. Teaching solver checks baseline gate for valid comparison and flags an infeasible fallback if no candidate fits. This is an educational defensive distinction, not a project-code change.
@@ -393,13 +393,13 @@ The snippet initializes direct-goal baseline without Stage2 check. It is fallbac
 Recall 5.3 boundary fixture: n=3 ordinary; p1.05/gf1/r6/start0. Three pair states and three singletons survive. Goal-only F100 score16.666667.
 
 ```{raw} html
-<figure class="m54-figure"><img src="../_static/images/module-5.4/candidate-table.svg" alt="Boundary fixture: selection across masks" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Boundary fixture: selection across masks</div><div class="wy-table-responsive"><table style="width:100%;border-collapse:collapse;font-size:.9rem"><thead><tr><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Ordinary set</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">F (s)</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Stage 2</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Score</th></tr></thead><tbody><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">Empty</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">100</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">111</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">16.667</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">1</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">160</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">174</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">29.333</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">2</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">200</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">216</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">26.667</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">3</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">210</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">226.5</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">26.000</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">1, 2</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">240</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">258</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">36.000</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">1, 3</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">260</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">279</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">34.000</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">3, 2</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">250</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">268.5</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">35.000</td></tr></tbody></table></div><p class="hb-caption">Goal factor 1, p = 1.05, reserve 6, t₀ = 0.</p></div>
 ```
 
 Candidate 1,2 F240 gate258 score36. Candidate1,3 F260 score34. Candidate3,2 F250 score35. All pass Stage2, choose1,2. Full mask unreachable under Stage1. Singleton1 F160 score29.3333, so it cannot replace36. Maximum spans all evaluated masks.
 
 ```{raw} html
-<figure class="m54-figure"><img src="../_static/images/module-5.4/selection-best.svg" alt="Highest eligible score wins" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Highest eligible score wins</div><div class="m12-barlabel"><span>Direct G</span><b>16.67</b></div><div class="m12-track"><div style="background:#9ca3af;width:46.30%"></div></div><div class="m12-barlabel"><span>1 + G</span><b>29.33</b></div><div class="m12-track"><div style="background:#2563eb;width:81.48%"></div></div><div class="m12-barlabel"><span>2 + G</span><b>26.67</b></div><div class="m12-track"><div style="background:#2563eb;width:74.07%"></div></div><div class="m12-barlabel"><span>3 + G</span><b>26.00</b></div><div class="m12-track"><div style="background:#2563eb;width:72.22%"></div></div><div class="m12-barlabel"><span>1, 2 + G</span><b>36.00</b></div><div class="m12-track"><div style="background:#16a34a;width:100.00%"></div></div><div class="m12-barlabel"><span>1, 3 + G</span><b>34.00</b></div><div class="m12-track"><div style="background:#d97706;width:94.44%"></div></div><div class="m12-barlabel"><span>3, 2 + G</span><b>35.00</b></div><div class="m12-track"><div style="background:#d97706;width:97.22%"></div></div><p class="hb-caption">Select 1, 2 at 240 s.</p></div>
 ```
 
 Same score? Prefer faster finish, a secondary objective. Count-first could choose differently on the chain fixture in Section9.
@@ -413,7 +413,7 @@ Editable JSON matrix presets: boundary, no margin, genuine count-vs-score, block
 ## 16. Floating-point numbers — exact equality can be brittle
 
 ```{raw} html
-<figure class="m54-figure"><img src="../_static/images/module-5.4/float-zoom.svg" alt="Two near-equal times yield distinct floats" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Two near-equal times yield distinct floats</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge green">Route A</span><p>150.0000000000 s<br>165.0 points<br>Earlier finish</p></div><div class="hb-panel"><span class="hb-badge blue">Route B</span><p>150.0000000001 s<br>164.99999999996334<br>Later finish</p></div></div><p class="hb-caption">Analytic gap ≈ 3.667 × 10⁻¹¹, not zero.</p></div>
 ```
 
 Eight total qualify, base110. A finishes150.0000000000; B150.0000000001 s. Analytic score difference:
@@ -454,7 +454,7 @@ Absolute tolerance $\varepsilon=10^{-9}$ points. Candidate score greater than in
 Comparator-only examples, not necessarily same-base routes. Actual Lab B same-base pair: A earlier and microscopically higher; A wins regardless of examination order. Tolerance changes policy, not arithmetic.
 
 ```{raw} html
-<figure class="m54-figure"><img src="../_static/images/module-5.4/tie-decision.svg" alt="Pairwise comparison as written in the source" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Pairwise comparison as written in the source</div><div class="m12-steps"><div class="m12-step"><b class="green">Δs &gt; ε?</b><br><span class="hb-caption">Update</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">|Δs| ≤ ε?</b><br><span class="hb-caption">No: keep</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">T &lt; Tbest?</b><br><span class="hb-caption">Update</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="">Else</b><br><span class="hb-caption">Retain</span></div></div><p class="hb-caption">Do not treat epsilon as exact float equality.</p></div>
 ```
 
 ```{raw} html
@@ -484,13 +484,13 @@ This is an abstract comparator example, not claimed to be generated by given bas
 With n>0, direct goal with zero ordinary has assumed one passed, no bonus: modeled score $10(2-F/300)$ if F valid. At F100 score16.666667. If n=0, goal-only is complete: base40, F100 score66.666667.
 
 ```{raw} html
-<figure class="m54-figure"><img src="../_static/images/module-5.4/empty-subset.svg" alt="Zero ordinary stops: two different bases" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Zero ordinary stops: two different bases</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">n &gt; 0</span><p>One assumed goal pass<br>No completion bonus<br>Base 10, F100 → 16.67</p></div><div class="hb-panel"><span class="hb-badge green">n = 0</span><p>All required qualified<br>Completion bonus applies<br>Base 40, F100 → 66.67</p></div></div><p class="hb-caption">Goal must actually qualify.</p></div>
 ```
 
 Suppose elapsed290, raw goal20. Without margins finish310. gf1.15 gives F313; pad1.03/r6 gate $290+1.03(23)+6=319.69$. Direct route exists as intent but fails budget. Cannot guarantee report, valid score or stop-clock. Unavailable goal, unsafe motion, stale navigation, abort, report or hard-stop may also defeat it.
 
 ```{raw} html
-<figure class="m54-figure"><img src="../_static/images/module-5.4/home-risk.svg" alt="Direct home can still exceed the model deadline" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Direct home can still exceed the deadline (limit 300 s)</div><div class="m12-barlabel"><span>Expected finish w/ gf</span><b>313 s</b></div><div class="m12-track"><div style="background:#dc2626;width:97.91%"></div></div><div class="m12-barlabel"><span>Whole gate w/ pad + res</span><b>319.69 s</b></div><div class="m12-track"><div style="background:#dc2626;width:100.00%"></div></div><p class="hb-caption">Elapsed 290, raw goal 20, gf 1.15, pad 1.03, reserve 6.</p></div>
 ```
 
 ```{raw} html
@@ -516,13 +516,13 @@ $$12+1.05(274)+15=314.7>300.$$
 Same raw future with planning offset0 from Mission Start gives $1.05(274)+15=302.7$ seconds, **2.7 s over**. The source says 299.7; this is an arithmetic error. Correcting clock alone does not make this whole-plan check pass. Even a whole-plan pass would not prove all Stage1 checks pass. Count-first cannot select full if eligibility rejects it; immediate arithmetic cause clock offset plus margins, not intentional preference for seven. Objective improvement is separate.
 
 ```{raw} html
-<figure class="m54-figure"><img src="../_static/images/module-5.4/w4-clock-only.svg" alt="Changing only clock origin buys 12 s" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Changing only clock origin buys 12 s (limit 300 s)</div><div class="m12-barlabel"><span>Old offset 12</span><b>314.7 s</b></div><div class="m12-track"><div style="background:#dc2626;width:100.00%"></div></div><div class="m12-barlabel"><span>Offset 0</span><b>302.7 s</b></div><div class="m12-track"><div style="background:#dc2626;width:96.19%"></div></div><p class="hb-caption">Clock-only still fails: 302.7 &gt; 300 s.</p></div>
 ```
 
 Reported score $70(2-225.8/300)=87.313333$ →87.3. Reported spare62 differs from 300−225.8=74.2; subtracting separate startup12 yields62.2. Plausible reconciliation, not verified clock alignment. Confirm events /ib2_user/start, Mission Start, reporting and actual judge clock.
 
 ```{raw} html
-<figure class="m54-figure"><img src="../_static/images/module-5.4/w4-spare.svg" alt="Spare time depends on clock origin" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Spare time depends on clock origin</div><div class="m12-barlabel"><span>300 − 225.8</span><b>74.2 s</b></div><div class="m12-track"><div style="background:#2563eb;width:100.00%"></div></div><div class="m12-barlabel"><span>Minus startup 12</span><b>62.2 s</b></div><div class="m12-track"><div style="background:#d97706;width:83.83%"></div></div><div class="m12-barlabel"><span>Source reported</span><b>≈62 s</b></div><div class="m12-track"><div style="background:#9ca3af;width:83.56%"></div></div><p class="hb-caption">Reconciliation only; verify actual timestamps.</p></div>
 ```
 
 ## 21. v1.8 — isolate each effect
@@ -541,13 +541,13 @@ Source changes: use Mission Start, score objective, pad1.03/reserve6/goal factor
 | New p/r, expected adjusted F280 | 294.40 | 5.60 |
 
 ```{raw} html
-<figure class="m54-figure"><img src="../_static/images/module-5.4/w4-steps.svg" alt="Separate clock and margin changes" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Separate clock and margin changes (limit 300 s)</div><div class="m12-barlabel"><span>Old offset + margins</span><b>314.7 s</b></div><div class="m12-track"><div style="background:#dc2626;width:100.00%"></div></div><div class="m12-barlabel"><span>Clock-only</span><b>302.7 s</b></div><div class="m12-track"><div style="background:#dc2626;width:96.19%"></div></div><div class="m12-barlabel"><span>New pad/res, raw goal</span><b>288.22 s</b></div><div class="m12-track"><div style="background:#16a34a;width:91.59%"></div></div><div class="m12-barlabel"><span>New + adj. goal</span><b>294.4 s</b></div><div class="m12-track"><div style="background:#16a34a;width:93.55%"></div></div><p class="hb-caption">Individual arithmetic scenarios from rounded source inputs.</p></div>
 ```
 
 Reported actual87.3 versus modeled117.3333 difference30.03; using recomputed87.313333 gives30.02. **Not 30 confirmed recovered points from a measured rerun.** Source describes a course expectation/replay; no W5 result supplied here. Multiple variables changed including margins. Need paired evidence to attribute changes, confirm controller unchanged and verify actual result.
 
 ```{raw} html
-<figure class="m54-figure"><img src="../_static/images/module-5.4/w4-score.svg" alt="Reported actual versus modeled replay" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Reported actual versus modeled replay</div><div class="m12-barlabel"><span>Reported 7 total</span><b>87.30</b></div><div class="m12-track"><div style="background:#d97706;width:74.40%"></div></div><div class="m12-barlabel"><span>Modeled all 8 @ 280 s</span><b>117.33</b></div><div class="m12-track"><div style="background:#16a34a;width:100.00%"></div></div><p class="hb-caption">Difference ≈ 30.03 pt (expected, not re-measured).</p></div>
 ```
 
 ```{raw} html
@@ -559,7 +559,7 @@ Reported actual87.3 versus modeled117.3333 difference30.03; using recomputed87.3
 In a race, strategy chooses which path is valuable/legal; athlete controls actual motion. The result is actual qualifying finish, not the prediction.
 
 ```{raw} html
-<figure class="m54-figure"><img src="../_static/images/module-5.4/macro-micro.svg" alt="Planning and control form different layers" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Planning and control form different layers</div><div class="m12-steps"><div class="m12-step"><b class="green">Objective</b><br><span class="hb-caption">Subset</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">Route</b><br><span class="hb-caption">Matrix</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Control</b><br><span class="hb-caption">Motion</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Judge</b><br><span class="hb-caption">Reports</span></div></div><p class="hb-caption">Controller change can shift assumed costs and margins.</p></div>
 ```
 
 With new controller (source mentions fan, W13 MPC and S8 fly-through), leg cost and prediction error can change. If fly-through carries residual velocity to next leg, static matrix and minimum-time state may require enrichment. Score can remain objective, but clock, budget, reports and cost assumptions need validation.
@@ -627,10 +627,10 @@ With new controller (source mentions fan, W13 MPC and S8 fly-through), leg cost 
 | ULP | Spacing between nearby representable floats at given magnitude. |
 
 ```{raw} html
-<figure class="m54-figure"><img src="../_static/images/module-5.4/next-module.svg" alt="Next: target the checkpoint safely" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Next: target the checkpoint safely (Module 6.1)</div><div class="m12-steps"><div class="m12-step"><b class="blue">Plan</b><br><span class="hb-caption">Stops</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">Target</b><br><span class="hb-caption">Aim</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Margin</b><br><span class="hb-caption">Buffer</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Pass</b><br><span class="hb-caption">Lv3</span></div></div><p class="hb-caption">Module 6.1 covers edge targeting and tolerance; Part 5 covers Simulation.</p></div>
 ```
 
-**Module 5.5 — Edge targeting and tolerance study.** Source teaser: Lv3 modeled distance band0.10 m, target offset0.06 m. Margin0.04 m. If actual pos error norm at most0.024 m, worst-case distance by triangle inequality is0.084 m (0.016 m margin). Outward error0.02 →0.08 m (within band); outward error0.05 →0.11 m (outside). Direction matters; attitude, hold and judge conditions separate. Reported error bounds are not universal guarantees. Edge targeting needs validated uncertainty.
+**Module 6.1 — Edge targeting and tolerance study** (and next in sequence: **Part 5 — Simulation**). Source teaser: Lv3 modeled distance band0.10 m, target offset0.06 m. Margin0.04 m. If actual pos error norm at most0.024 m, worst-case distance by triangle inequality is0.084 m (0.016 m margin). Outward error0.02 →0.08 m (within band); outward error0.05 →0.11 m (outside). Direction matters; attitude, hold and judge conditions separate. Reported error bounds are not universal guarantees. Edge targeting needs validated uncertainty.
 
 ```{raw} html
 <figure class="m54-figure"><img src="../_static/images/module-5.4/edge-teaser.svg" alt="Target offset and outward position error" loading="lazy"></figure>

@@ -2,7 +2,7 @@
 
 **Lesson 14 · Master track · Approximately 2 hours**
 
-In Module 3.3, we learned that navigation tells the robot where it was, not necessarily where it is. Today we investigate a different problem: what if our commands and controller work perfectly in the local simulator, yet the robot fails on the web?
+In Module 2.9, we learned that navigation tells the robot where it was, not necessarily where it is. Today we investigate a different problem: what if our commands and controller work perfectly in the local simulator, yet the robot fails on the web?
 
 The answer is that the two environments do not expose the robot to identical conditions. The supplied investigation identifies three additional web behaviors: a changing gravity vector, a controller action that interrupts our first goal, and a modeled airflow field. The machines also run at different speeds.
 
@@ -23,7 +23,7 @@ All project-specific figures and case-study observations come from the supplied 
 
 ## 1. The mystery: why does the judge collect only 22–27 samples?
 
-Let's answer Module 3.3's teaser before starting. The supplied report describes an approximately 1.0 s judge hold, sampling at roughly 30 Hz. You might expect 30 samples. Yet the web logs show 22–27.
+Let's answer Module 2.9's teaser before starting. The supplied report describes an approximately 1.0 s judge hold, sampling at roughly 30 Hz. You might expect 30 samples. Yet the web logs show 22–27.
 
 There are two clocks:
 
@@ -45,7 +45,7 @@ $$
 That is about 11 sampling intervals, not 22–27. Something about the assumptions does not fit.
 
 ```{raw} html
-<figure class="m34-figure"><img src="../_static/images/module-3.4/hold-mismatch.svg" alt="Naive clock calculation does not match observations" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Naive clock calculation does not match observations</div><div class="m12-barlabel"><span>Expected at RTF 0.36</span><b>10.8</b></div><div class="m12-track"><div style="background:#2563eb;width:36.00%"></div></div><div class="m12-barlabel"><span>Reported low</span><b>22</b></div><div class="m12-track"><div style="background:#d97706;width:73.33%"></div></div><div class="m12-barlabel"><span>Reported high</span><b>27</b></div><div class="m12-track"><div style="background:#d97706;width:90.00%"></div></div><div class="m12-barlabel"><span>1 sim-s at 30 Hz</span><b>30</b></div><div class="m12-track"><div style="background:#16a34a;width:100.00%"></div></div><p class="hb-caption">Expected intervals vs reported sample counts.</p></div>
 ```
 
 ### 1.1 Work backward from the observed samples
@@ -60,7 +60,7 @@ $$
 The corresponding mean RTF during this hypothetical hold is 0.733–0.900. This is **not** the mission-average 0.36. The source also reports verdict arrival roughly 0.8 simulator-seconds after reporting. If the hold were wall-clock and the local mean RTF during that interval were 0.8, the predicted count is 24; 0.8 sim-seconds also agrees with the reported latency.
 
 ```{raw} html
-<figure class="m34-figure"><img src="../_static/images/module-3.4/hold-inference.svg" alt="A possible explanation, not a proven clock" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">A possible explanation, not a proven clock</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Observation A</span><p>22–27 samples at ~30 sim-Hz</p></div><div class="hb-panel"><span class="hb-badge orange">Observation B</span><p>Verdict after ~0.8 sim-s</p></div></div><p class="hb-caption">Consistent with 1 wall-s at hold RTF ≈ 0.8.</p></div>
 ```
 
 | Hypothetical hold | RTF during window | Sim-time span | Nominal sample intervals |
@@ -91,7 +91,7 @@ Imagine training for an exam in an empty practice hall, then sitting the exam in
 The real Kibo cabin has physical boundaries, equipment and microgravity. The local and web simulators model a version of that room. In the supplied project investigation, the local Gazebo package was valuable for real judge integration, collision mesh and fan pipeline; it lacked web-specific disturbance behavior.
 
 ```{raw} html
-<figure class="m34-figure"><img src="../_static/images/module-3.4/local-vs-web.svg" alt="Same modeled robot, different disturbance coverage" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Same modeled robot, different disturbance coverage</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Local Gazebo</span><p>Judge + mesh + fan pipeline<br>No reported web gravity/KPR<br>Wind files missing</p></div><div class="hb-panel"><span class="hb-badge orange">Web</span><p>Gravity changes<br>KPR + airflow behavior<br>Different RTF</p></div></div><p class="hb-caption">Do not treat local success as web robustness.</p></div>
 ```
 
 | Factor | Local package (source account) | Web (source account) | Why it matters |
@@ -104,7 +104,7 @@ The real Kibo cabin has physical boundaries, equipment and microgravity. The loc
 The key engineering mistake is treating “passed locally” as “proven robust on the web.” Each environment tests a different part of the problem. We can make cheap offline models of missing disturbances, then confirm them against actual evidence.
 
 ```{raw} html
-<figure class="m34-figure"><img src="../_static/images/module-3.4/three-antagonists.svg" alt="Three different types of disturbance" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Three different types of disturbance</div><div class="hb-grid3"><div class="hb-panel"><span class="hb-badge red">Gravity</span><p>External force<br>Can overpower fans<br>Limit then recover</p></div><div class="hb-panel"><span class="hb-badge orange">KPR</span><p>Action preemption<br>Changes owner<br>Bounded retry</p></div><div class="hb-panel"><span class="hb-badge blue">Airflow</span><p>Fluid drag<br>Often smaller scale<br>Quantify first</p></div></div><p class="hb-caption">Timing (RTF) is an additional environment difference.</p></div>
 ```
 
 ### 2.1 Three simple analogies
@@ -135,7 +135,7 @@ $$
 Always distinguish coordinate transformations from physical motion. A positive Gazebo X acceleration maps to negative ISS Y in this convention. A positive Gazebo Z maps to negative ISS Z (toward the deck under the source convention). The fan limits from Module 2.7 are **body-frame** limits; rotate the external direction into body axes before comparing with those limits.
 
 ```{raw} html
-<figure class="m34-figure"><img src="../_static/images/module-3.4/gravity-frames.svg" alt="Map Gazebo acceleration into ISS coordinates" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Map Gazebo acceleration into ISS coordinates</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Gazebo input (m/s²)</span><p>gx, gy, gz<br>Example gx = −0.039497</p></div><div class="hb-panel"><span class="hb-badge green">ISS acceleration</span><p>(−gy, −gx, −gz) × mass<br>→ +ISS Y force</p></div></div><p class="hb-caption">Rotate ISS force into body frame before comparing with fan capacity.</p></div>
 ```
 
 For example, take g=(−0.039497, 0.0021, 0.0021) m/s². The mapped acceleration is (−0.0021, +0.039497, −0.0021). Multiply each by mass:
@@ -168,7 +168,7 @@ $$
 $$
 
 ```{raw} html
-<figure class="m34-figure"><img src="../_static/images/module-3.4/baseline-force.svg" alt="Baseline: component magnitudes vs vector norm" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Baseline: component magnitudes vs vector norm (mN)</div><div class="m12-barlabel"><span>ISS |Fx|</span><b>6.75 mN</b></div><div class="m12-track"><div style="background:#2563eb;width:56.28%"></div></div><div class="m12-barlabel"><span>ISS |Fy|</span><b>7.08 mN</b></div><div class="m12-track"><div style="background:#2563eb;width:58.96%"></div></div><div class="m12-barlabel"><span>ISS |Fz|</span><b>6.75 mN</b></div><div class="m12-track"><div style="background:#2563eb;width:56.28%"></div></div><div class="m12-barlabel"><span>Vector length</span><b>11.89 mN</b></div><div class="m12-track"><div style="background:#d97706;width:99.05%"></div></div><p class="hb-caption">Bars compare component magnitudes and resultant norm.</p></div>
 ```
 
 Why does the source mention both 7 mN and 11.9 mN? The first is approximately the largest single-axis component, the second is the total vector length. Never compare per-axis and vector norms without saying which you mean.
@@ -180,7 +180,7 @@ The integral acceleration cap I_MAX = 0.02 m/s² corresponds to a mass-scaled va
 The supplied report describes 15 probed recordings, 101 pulses total: 39 on Gazebo X, 27 on Y, 35 on Z. The sum is 101. Each run had 4–11 pulses, durations 1–16 s, with peak components around 0.043–0.0441 m/s².
 
 ```{raw} html
-<figure class="m34-figure"><img src="../_static/images/module-3.4/pulse-catalogue.svg" alt="101 reported pulses across 15 recordings" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">101 reported pulses across 15 recordings</div><div class="m12-barlabel"><span>Gazebo X</span><b>39</b></div><div class="m12-track"><div style="background:#2563eb;width:97.50%"></div></div><div class="m12-barlabel"><span>Gazebo Y</span><b>27</b></div><div class="m12-track"><div style="background:#d97706;width:67.50%"></div></div><div class="m12-barlabel"><span>Gazebo Z</span><b>35</b></div><div class="m12-track"><div style="background:#16a34a;width:87.50%"></div></div><p class="hb-caption">4–11 pulses per run; durations 1–16 s.</p></div>
 ```
 
 At the reported maximum component of 0.0441:
@@ -202,7 +202,7 @@ A rough exposure estimate for a 4-second mean duration and a 200-second mission 
 A fan-driven robot can push harder in some directions than in others. The source gives the pure-translation envelope in body axes:
 
 ```{raw} html
-<figure class="m34-figure"><img src="../_static/images/module-3.4/fan-capacity.svg" alt="Pure translation capacity versus peak gravity force" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Pure translation capacity vs peak gravity force (mN)</div><div class="m12-barlabel"><span>Nose ±X</span><b>181</b></div><div class="m12-track"><div style="background:#16a34a;width:95.26%"></div></div><div class="m12-barlabel"><span>Peak component</span><b>141.83</b></div><div class="m12-track"><div style="background:#dc2626;width:74.65%"></div></div><div class="m12-barlabel"><span>Body ±Z</span><b>122</b></div><div class="m12-track"><div style="background:#2563eb;width:64.21%"></div></div><div class="m12-barlabel"><span>Body ±Y</span><b>99.6</b></div><div class="m12-track"><div style="background:#d97706;width:52.42%"></div></div><div class="m12-barlabel"><span>Weak diagonal</span><b>71</b></div><div class="m12-track"><div style="background:#9ca3af;width:37.37%"></div></div><p class="hb-caption">Full capacity; torque demand reduces available force.</p></div>
 ```
 
 | Direction in body frame | Capacity (N) | Peak component / capacity |
@@ -265,7 +265,7 @@ $$
 | Weakest | 67.45 | 72.55 | 0.022559 | 2.8876 |
 
 ```{raw} html
-<figure class="m34-figure"><img src="../_static/images/module-3.4/excursion-bars.svg" alt="16 s pulse: ideal pulse-end excursion" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">16 s pulse: ideal pulse-end excursion</div><div class="m12-barlabel"><span>Nose X</span><b>0.000 m</b></div><div class="m12-track"><div style="background:#16a34a;width:1.00%"></div></div><div class="m12-barlabel"><span>Body Z</span><b>0.959 m</b></div><div class="m12-track"><div style="background:#2563eb;width:17.13%"></div></div><div class="m12-barlabel"><span>Body Y</span><b>1.806 m</b></div><div class="m12-track"><div style="background:#d97706;width:32.25%"></div></div><div class="m12-barlabel"><span>Weak diag</span><b>2.888 m</b></div><div class="m12-track"><div style="background:#dc2626;width:51.56%"></div></div><div class="m12-barlabel"><span>Unopposed</span><b>5.572 m</b></div><div class="m12-track"><div style="background:#9ca3af;width:99.50%"></div></div><p class="hb-caption">From rest, constant 0.14 N force, excludes braking slide.</p></div>
 ```
 
 ```{raw} html
@@ -328,7 +328,7 @@ Peak displacement from initial point in this ideal continued fight then brake ex
 The recovery sequence is conceptual: recognize a large tracking error, stop increasing departure, bring motion under control, then return or replan if the environment and state permit. Respect bounded retries, contact clearance, remaining time, healthy navigation and the actual abort/handoff contract.
 
 ```{raw} html
-<figure class="m34-figure"><img src="../_static/images/module-3.4/recovery-loop.svg" alt="Bounded recovery is different from ignoring error" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Bounded recovery is different from ignoring error</div><div class="m12-steps"><div class="m12-step"><b class="red">Detect</b><br><span class="hb-caption">Big error</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Brake</b><br><span class="hb-caption">Fresh nav</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">Assess</b><br><span class="hb-caption">Space/t</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Return</b><br><span class="hb-caption">Bounded</span></div></div><p class="hb-caption">Does not imply guaranteed recovery in all states.</p></div>
 ```
 
 ## 5. Antagonist 2 — keep_pose_release (KPR)
@@ -337,7 +337,7 @@ Gravity changes actual physical motion. KPR is different: a software action chan
 
 ### 5.1 Understand preemption before discussing the remedy
 
-Recall from Module 3.2 that a newer action goal can preempt the running goal. Suppose you tell a driver to go to checkpoint 2, then a second dispatcher sends “hold position” eight milliseconds later. The initial request no longer owns the controller.
+Recall from Module 2.8 that a newer action goal can preempt the running goal. Suppose you tell a driver to go to checkpoint 2, then a second dispatcher sends “hold position” eight milliseconds later. The initial request no longer owns the controller.
 
 ```{raw} html
 <figure class="m34-figure"><img src="../_static/images/module-3.4/kpr-timeline.svg" alt="First move is interrupted by a newer action goal" loading="lazy"></figure>
@@ -355,7 +355,7 @@ This is not random fan insufficiency; adding more force would not fix lost goal 
 | Custom fan mode (v2.x) | STAND_BY | ctl_only could leave standby and return to KEEP_POSE | Status watchdog re-sends standby, bounded at eight requests |
 
 ```{raw} html
-<figure class="m34-figure"><img src="../_static/images/module-3.4/kpr-paths.svg" alt="One preemption, two control paths" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">One preemption, two control paths</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Stock JAXA</span><p>Move goal aborted<br>Check action result<br>Bounded retry</p></div><div class="hb-panel"><span class="hb-badge orange">Custom fan path</span><p>Possible stock wake-up<br>Monitor status<br>Bounded standby retry</p></div></div><p class="hb-caption">Fan re-engagement was offline insurance in the source account.</p></div>
 ```
 
 Why use standby in the fan path? The custom controller needs ownership of direct wrench commands; if the stock controller is active, control can conflict. Re-engagement is conditional, not permission for an endless command fight. Verify actual goal ownership, status freshness and safe handoff.
@@ -365,7 +365,7 @@ Why use standby in the fan path? The custom controller needs ownership of direct
 The supplied project evidence: W1 first moves aborted in 6/6 web runs; v1.4.1 lost the first checkpoint each time (Normal CP2, Hard CP7, Very hard CP1). W2: first move aborted 3/3, but each scheduled retry succeeded. That is useful evidence for the move-goal path, not a universal success probability.
 
 ```{raw} html
-<figure class="m34-figure"><img src="../_static/images/module-3.4/kpr-evidence.svg" alt="Reported KPR trials: evidence versus insurance" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Reported KPR trials: evidence versus insurance</div><div class="wy-table-responsive"><table style="width:100%;border-collapse:collapse;font-size:.9rem"><thead><tr><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Run</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">First move</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Outcome</th></tr></thead><tbody><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">W1</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">6/6 aborted</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">6 lost first CP</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">W2</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">3/3 aborted</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">3 retries succeeded</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">W6/W7 fan</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">No wake-up warnings</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">Trigger unobserved</td></tr></tbody></table></div><p class="hb-caption">Small samples do not establish universal probabilities.</p></div>
 ```
 
 W6/W7 in fan mode reportedly gave no wake-up warning. It could mean KPR lands before engagement, targets move goals specifically, or that another condition explains it; the trigger is not established. Therefore the custom fan path re-engagement branch is **insurance exercised offline**, not a live-observed recovery event.
@@ -414,7 +414,7 @@ Compare with gravity:
 | Planned-force example | 110 mN | ≈78.9 |
 
 ```{raw} html
-<figure class="m34-figure"><img src="../_static/images/module-3.4/drag-comparison.svg" alt="Cruise drag is small compared with pulse force" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Cruise drag is small compared with pulse force (mN)</div><div class="m12-barlabel"><span>Cruise drag</span><b>1.395</b></div><div class="m12-track"><div style="background:#2563eb;width:1.00%"></div></div><div class="m12-barlabel"><span>Gravity baseline</span><b>11.89</b></div><div class="m12-track"><div style="background:#16a34a;width:7.92%"></div></div><div class="m12-barlabel"><span>Planned push ex.</span><b>110</b></div><div class="m12-track"><div style="background:#d97706;width:73.33%"></div></div><div class="m12-barlabel"><span>Peak pulse comp.</span><b>141.83</b></div><div class="m12-track"><div style="background:#dc2626;width:94.55%"></div></div><p class="hb-caption">Common force scale in mN.</p></div>
 ```
 
 At half the reference speed, drag is one-quarter. At twice the speed, it is four times larger under the same assumptions. If the air moves toward the robot, relative speed can exceed robot speed. The source estimates the effect is small compared to gravity pulses; this is a model-based prioritization, not a universal proof of negligible airflow.
@@ -448,7 +448,7 @@ Real-time factor is simulated seconds divided by elapsed wall seconds. A simulat
 If a controller commands 50 updates per simulator-second, its average update rate with respect to wall time is 50r. At 0.36, 18 updates per wall-second. The 20 ms sim-time update period is still 20 ms of modeled physics when simulation-time clocks and scheduling behave as intended.
 
 ```{raw} html
-<figure class="m34-figure"><img src="../_static/images/module-3.4/control-rate.svg" alt="50 Hz in simulated time: average wall update rate" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">50 Hz in simulated time: average wall update rate</div><div class="m12-barlabel"><span>RTF 1.00</span><b>50 Hz</b></div><div class="m12-track"><div style="background:#16a34a;width:100.00%"></div></div><div class="m12-barlabel"><span>RTF 0.50</span><b>25 Hz</b></div><div class="m12-track"><div style="background:#2563eb;width:50.00%"></div></div><div class="m12-barlabel"><span>RTF 0.36</span><b>18 Hz</b></div><div class="m12-track"><div style="background:#d97706;width:36.00%"></div></div><p class="hb-caption">Assumes loop and simulation clock remain aligned.</p></div>
 ```
 
 The source says its main timing uses rospy.get_time() and rospy.Rate(), with the simulation time configured. If these clocks indeed share ROS sim-time and no wall-clock deadline or data delivery introduces a dependency, behavior in simulated time can remain stable as RTF changes. Real scheduling, missed messages and asynchronous nodes can still create differences, so verify rather than assuming. The intended architectural property is **time-domain consistency**.
@@ -476,7 +476,7 @@ LEVELS=veryhard playTime=12m bash ./simulation.sh
 720 seconds allows 96 wall-seconds of slack in this example. 720 is 20% above the mission-only 600 s and 15.38% above total 624 s. At RTF 0.36: mission alone 833.33 s (13.89 min), including 12 sim-s startup 866.67 s (14.44 min). A 12-minute watchdog is not adequate at that lower average speed.
 
 ```{raw} html
-<figure class="m34-figure"><img src="../_static/images/module-3.4/watchdog-budget.svg" alt="A 300 sim-s mission plus 12 sim-s startup" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">A 300 sim-s mission plus 12 sim-s startup (wall s)</div><div class="m12-barlabel"><span>Default watchdog</span><b>600 s</b></div><div class="m12-track"><div style="background:#dc2626;width:68.18%"></div></div><div class="m12-barlabel"><span>Local r = 0.5 total</span><b>624 s</b></div><div class="m12-track"><div style="background:#2563eb;width:70.91%"></div></div><div class="m12-barlabel"><span>12-min watchdog</span><b>720 s</b></div><div class="m12-track"><div style="background:#16a34a;width:81.82%"></div></div><div class="m12-barlabel"><span>Web r = 0.36 total</span><b>867 s</b></div><div class="m12-track"><div style="background:#d97706;width:98.48%"></div></div><p class="hb-caption">12 m watchdog gives 96 s slack locally; insufficient at r = 0.36.</p></div>
 ```
 
 For variable RTF, use measured wall/sim durations or a conservative scenario rather than a single average that excludes startup or pauses. Never modify competition-defined time limits; this command is for the source's **local** simulation harness only.
@@ -504,7 +504,7 @@ At RTF 0.36, ratio ≈2.7778, not 0.36. Example: ROS advances 18 s in 50 wall-s.
 The report identifies run 1 as Hard/KongVong_v2.0.tar.gz_1_20261123153756, a run that handed back on leg 2. A row in web_gravity.json has the format [time, gx, gy, gz] and nominal 1 s spacing. The full JSON is not attached, so we use the nine reported pulse plateaus rather than inventing a full recorded time series.
 
 ```{raw} html
-<figure class="m34-figure"><img src="../_static/images/module-3.4/trace-format.svg" alt="Each recording row carries time and three axes" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Each recording row carries time and three axes</div><div class="wy-table-responsive"><table style="width:100%;border-collapse:collapse;font-size:.9rem"><thead><tr><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Gravity time</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">gx (m/s²)</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">gy (m/s²)</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">gz (m/s²)</th></tr></thead><tbody><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">32.137</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">−0.039497</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">≈0.0021</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">≈0.0021</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">33.137</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">−0.039497</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">≈0.0021</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">≈0.0021</td></tr></tbody></table></div><p class="hb-caption">Illustrative rows from the supplied plateau.</p></div>
 ```
 
 | Gravity clock range (s, rounded) | Gazebo axis / value (m/s²) | Samples / nominal duration | Dominant ISS direction | Magnitude (mN) |
@@ -629,7 +629,7 @@ def gravity_push(self, t):
 First, if replay disabled, return zero added force. If a real_g series exists, retrieve its one-second sample at the chosen phase, transform Gazebo axes to ISS and scale. Otherwise synthesize an older one-axis model. Multiplying every component by gravity_scale affects baseline too, not only peaks.
 
 ```{raw} html
-<figure class="m34-figure"><img src="../_static/images/module-3.4/replay-modes.svg" alt="Old synthetic pattern vs recorded replay" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Old synthetic pattern vs recorded replay</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge orange">Historic 1-D</span><p>gx varies; ISS Y force<br>Easy &amp; interpretable<br>Cannot model Z pulses</p></div><div class="hb-panel"><span class="hb-badge blue">3-D replay</span><p>Read gx, gy, gz<br>Map axes + scale<br>Preserve run identity</p></div></div><p class="hb-caption">Recording sequence is not a single continuous real mission.</p></div>
 ```
 
 Historic example from the snapshot:
@@ -698,7 +698,7 @@ The teaching point: one simulation-driving loop advances virtual time; backgroun
 HOLD_S (--hold), JLAG (--jlag=a,b,c), and WEBLAG (--weblag) let the source vary judge timing assumptions. A sweep can test sensitivity without claiming that any one assumed value is the official implementation.
 
 ```{raw} html
-<figure class="m34-figure"><img src="../_static/images/module-3.4/dryrun-pipeline.svg" alt="Dry-run architecture: isolated, adjustable behaviors" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Dry-run architecture: isolated, adjustable behaviors</div><div class="m12-steps"><div class="m12-step"><b class="blue">Command</b><br><span class="hb-caption">Main rate</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Physics</b><br><span class="hb-caption">Gravity</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">KPR</b><br><span class="hb-caption">Scheduled</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="red">Judge</b><br><span class="hb-caption">Hold/lag</span></div></div><p class="hb-caption">Background waits must not advance virtual time.</p></div>
 ```
 
 ## 11. Case study — How the team discovered the real problem
@@ -712,7 +712,7 @@ W6 had a handback per run and an unexplained 174 mN body +X signature on Very ha
 P1's probe exported publishers.txt. According to the source, only /krpc_user and /ctl_only appeared and /ctl_only was silent in that examined interval. That disfavored an extra wrench publisher hypothesis within the observed data. It did not prove that no conflict could occur in any future run. Module 2.7 interprets the 174 mN as a saturation signature.
 
 ```{raw} html
-<figure class="m34-figure"><img src="../_static/images/module-3.4/publisher-evidence.svg" alt="P1: inspect publishers before blaming interference" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">P1: inspect publishers before blaming interference</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge red">Hypothesis</span><p>Extra node overriding<br>/ctl/wrench at 50 Hz</p></div><div class="hb-panel"><span class="hb-badge green">Observed in P1</span><p>/krpc_user &amp; /ctl_only<br>ctl_only silent in window<br>Extra node disfavored</p></div></div><p class="hb-caption">Bounded by the interval and logs inspected.</p></div>
 ```
 
 ### 11.2 Gravity in /rosout
@@ -720,7 +720,7 @@ P1's probe exported publishers.txt. According to the source, only /krpc_user and
 Searching log messages for gravity revealed the web module updating gravity once per second. The original analysis used gx and encoded the first synthetic pattern. This helped develop headroom, path following and brake-before-handback in the source's v2.1, with Very hard offline outcomes reported to improve from 3/10 to 10/10. These are reported sample outcomes, not a guaranteed general success rate.
 
 ```{raw} html
-<figure class="m34-figure"><img src="../_static/images/module-3.4/discovery-sequence.svg" alt="From symptom to a disturbance model" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">From symptom to a disturbance model</div><div class="m12-steps"><div class="m12-step"><b class="red">W6</b><br><span class="hb-caption">174 mN</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">P1 probe</b><br><span class="hb-caption">Publishers</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">/rosout</b><br><span class="hb-caption">Gravity</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Model</b><br><span class="hb-caption">1-D pat.</span></div></div><p class="hb-caption">Source-reported investigation sequence.</p></div>
 ```
 
 ### 11.3 W10 reveals the missing dimension
@@ -741,7 +741,7 @@ The source says all 15 recordings were extracted and station.py added mesh/conta
 | Attitude change | 60° | 61° |
 
 ```{raw} html
-<figure class="m34-figure"><img src="../_static/images/module-3.4/replay-validation.svg" alt="S6: reported W10 failure replay" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">S6: reported W10 failure replay</div><div class="wy-table-responsive"><table style="width:100%;border-collapse:collapse;font-size:.9rem"><thead><tr><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Measure</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Web</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Offline replay</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Difference</th></tr></thead><tbody><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">Excursion</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">0.13 m</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">0.13 m</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">Same at rounding</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">Attitude change</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">60°</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">61°</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">1°</td></tr></tbody></table></div><p class="hb-caption">Matching failure signature, not comprehensive validation.</p></div>
 ```
 
 Matching the excursion at the given rounding and attitude change within 1° is important evidence that the model reproduced the characteristic failure. It does not certify every contact, trajectory or disturbance. Check measurement definitions and time alignment, and test unseen conditions. The source's later 200-run A/B batches are a useful way to compare model behavior before spending scarce web tickets; correlated or reused traces are not independent proof of web reliability.
@@ -749,7 +749,7 @@ Matching the excursion at the given rounding and attitude change within 1° is i
 ### 11.5 General method
 
 ```{raw} html
-<figure class="m34-figure"><img src="../_static/images/module-3.4/evidence-workflow.svg" alt="Workflow diagram showing reproduce-before-fixing evidence verification steps" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Reproduce before fixing</div><div class="m12-steps"><div class="m12-step"><b class="blue">Observe</b><br><span class="hb-caption">Evidence</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Hypothesize</b><br><span class="hb-caption">Cheap test</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="red">Model</b><br><span class="hb-caption">Replay</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Compare</b><br><span class="hb-caption">Paired</span></div></div><p class="hb-caption">Hold out unseen conditions for generalization checks.</p></div>
 ```
 
 Observe → propose a falsifiable hypothesis → inspect logs → build a simple model → identify the model's blind spot → replay a measured failure → compare proposed repairs in paired scenarios → verify on the actual authorized environment. The principle is **reproduce before fixing**.
@@ -759,7 +759,7 @@ Observe → propose a falsifiable hypothesis → inspect logs → build a simple
 A fidelity ledger is a record of what the test environment contains and what conclusions its evidence can support. Think of different tools on a workbench. Use the cheapest tool that answers the actual question; not every question requires a full web mission.
 
 ```{raw} html
-<figure class="m34-figure"><img src="../_static/images/module-3.4/fidelity-ledger.svg" alt="Choose the test with the required fidelity" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Choose the test with the required fidelity</div><div class="wy-table-responsive"><table style="width:100%;border-collapse:collapse;font-size:.9rem"><thead><tr><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Layer</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Gravity</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">KPR</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Airflow</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Contact</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Judge</th></tr></thead><tbody><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">Offline rules</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">—</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">—</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">—</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">—</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">Rules</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">Kinematic</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">—</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">Opt</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">—</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">—</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">Fake</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">ib2sim</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">Replay</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">Opt</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">—</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">Model</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">Fake</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">Local Gazebo</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">—</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">—</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">—</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">Mesh</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">Real</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">Web</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">Yes</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">Yes</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">Yes</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">Yes</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">Real</td></tr></tbody></table></div><p class="hb-caption">Source environment account.</p></div>
 ```
 
 | Layer (source account) | Gravity | KPR | Airflow | Contact | Judge | Time model / RTF |
@@ -773,7 +773,7 @@ A fidelity ledger is a record of what the test environment contains and what con
 No test proves “everything.” Each result is bounded by the scenario and fidelity of the tested system. Local Gazebo has the actual packaged judge/contact geometry where lightweight replay emulates them. Offline replay can cheaply expose recorded gravity pulses missing in local Gazebo. They are complementary.
 
 ```{raw} html
-<figure class="m34-figure"><img src="../_static/images/module-3.4/test-workflow.svg" alt="Validation layers are complementary" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Validation layers are complementary</div><div class="m12-steps"><div class="m12-step"><b class="blue">Offline</b><br><span class="hb-caption">Rules</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Dry run</b><br><span class="hb-caption">Logic</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Local</b><br><span class="hb-caption">Mesh+judge</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="red">Web</b><br><span class="hb-caption">Confirm</span></div></div><p class="hb-caption">No single run proves universal future success.</p></div>
 ```
 
 | Claim | Cheapest appropriate test | Scope |
@@ -878,19 +878,19 @@ For each of the five claims in Section 12, choose the cheapest useful test layer
 ## 15. What to remember
 
 ```{raw} html
-<figure class="m34-figure"><img src="../_static/images/module-3.4/takeaways.svg" alt="Three remedies, plus disciplined timing" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Three remedies, plus disciplined timing</div><div class="hb-grid3"><div class="hb-panel"><span class="hb-badge red">Gravity</span><p>Authority limits<br>Brake / recover</p></div><div class="hb-panel"><span class="hb-badge orange">KPR</span><p>Ownership check<br>Bounded retry</p></div><div class="hb-panel"><span class="hb-badge blue">Airflow</span><p>Model rel. speed<br>Quantify impact</p></div></div><p class="hb-caption">Verify each result in the appropriate layer.</p></div>
 ```
 
 The gravity disturbance is potentially larger than the fan envelope. Counter it within safe capacity, plan clearance, brake and recover within authorized limits. KPR is a goal ownership problem, not a force problem. Airflow deserves a numerical estimate. RTF is a machine timing ratio, not a license to change hold requirements. Finally, local and offline tests complement each other; the actual web evidence decides whether the modeled approach transfers.
 
-## 16. Next — Module 3.5: ib2sim.py, our physics twin
+## 16. Next — Module 5.2: ib2sim.py, our physics twin
 
 We will study the 500 Hz physics integration, held commands, truth-versus-navigation split, three-axis replay and contact model line by line.
 
 The supplied teaser compares two validation examples: local Gazebo leg-time agreement −0.2 to +0.1 s, and the source's W10 collision replay of 0.13 m / 61° vs web 0.13 m / 60°.
 
 ```{raw} html
-<figure class="m34-figure"><img src="../_static/images/module-3.4/next-validation.svg" alt="Two validation questions for Module 3.5" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Two validation questions for Module 5.2</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Nominal motion</span><p>Leg time agreement<br>−0.2 to +0.1 s<br>Supports nominal fidelity</p></div><div class="hb-panel"><span class="hb-badge green">Failure dynamics</span><p>0.13 m vs 0.13 m<br>60° vs 61°<br>Supports failure replay</p></div></div><p class="hb-caption">Neither alone certifies the full simulator.</p></div>
 ```
 
 Which validation is more valuable? It depends on the claim: timing agreement supports nominal motion fidelity; targeted failure replay supports the modeled failure mechanism. Neither substitutes for validation across other trajectories and conditions. Bring that distinction to Module 3.5.

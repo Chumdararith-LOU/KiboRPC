@@ -1,8 +1,8 @@
 # Module 4.3 — Budgets, Orienteering & the Go-Home Rule
 
-**Lesson 22 · Master track · 2–2.5 hours · Part 5: Planning and motion**
+**Lesson 22 · Master track · 2–2.5 hours · Part 4: Mission Planning**
 
-In Module 5.2, we found the cheapest route that visits every checkpoint. But suppose Int-Ball2 has only five minutes and that route takes six. A robot that knows the shortest full route still needs to answer a more important question: **which checkpoints should I attempt, and when must I return to the goal?**
+In Module 4.2, we found the cheapest route that visits every checkpoint. But suppose Int-Ball2 has only five minutes and that route takes six. A robot that knows the shortest full route still needs to answer a more important question: **which checkpoints should I attempt, and when must I return to the goal?**
 
 This lesson makes the planner's promise and the live controller's enforcement consistent. We will use a five-node course small enough to solve by hand, then see exactly how the same Held–Karp notebook can evaluate all subsets.
 
@@ -15,7 +15,7 @@ This lesson makes the planner's promise and the live controller's enforcement co
 ## 1. From route ordering to choosing what fits
 
 ```{raw} html
-<figure class="m53-figure"><img src="../_static/images/module-5.3/boundary-overview.svg" alt="All checkpoints versus a feasible subset" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">All checkpoints versus a feasible subset</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge orange">Full route</span><p>Optimise order of all stops<br>300 s may not suffice<br>Goal stays last</p></div><div class="hb-panel"><span class="hb-badge green">Budgeted route</span><p>Choose subset and order<br>Check remaining budget<br>Goal stays last</p></div></div><p class="hb-caption">Orienteering chooses both subset and sequence.</p></div>
 ```
 
 Last time: given eleven ordinary checkpoints, find the cheapest order. This time: choose both **which** checkpoints and **their order** within a deadline. This is called **orienteering**, a prize-collecting route problem.
@@ -23,7 +23,7 @@ Last time: given eleven ordinary checkpoints, find the cheapest order. This time
 The supplied study reports median fastest full routes of 317 s (Hard) and 368 s (Very hard) against a 300 s limit. These are model-study values, not demonstrated durations on every course. Even the best full order can be infeasible.
 
 ```{raw} html
-<figure class="m53-figure"><img src="../_static/images/module-5.3/reported-full.svg" alt="Reported median fastest full-route time" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Reported median fastest full-route time (limit 300 s)</div><div class="m12-barlabel"><span>Hard</span><b>317 s</b></div><div class="m12-track"><div style="background:#d97706;width:86.14%"></div></div><div class="m12-barlabel"><span>Very hard</span><b>368 s</b></div><div class="m12-track"><div style="background:#dc2626;width:100.00%"></div></div><p class="hb-caption">Source-reported feasibility study; not re-run here.</p></div>
 ```
 
 The planner can choose a smaller subset and still reach the goal. The goal is special: it is not an ordinary optional stop. It is always the final destination and, under the modeled rule, counts as a scoring checkpoint. Start/dock is not scored in this example.
@@ -57,13 +57,13 @@ A taxi driver has a limited supply of fuel. They need enough for the passenger's
 ```
 
 ```{raw} html
-<figure class="m53-figure"><img src="../_static/images/module-5.3/fuel-budget.svg" alt="Fuel reserve analogy illustrating the mission time-budget safety margin" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Fuel reserve analogy</div><div class="m12-steps"><div class="m12-step"><b class="">Used</b><br><span class="hb-caption">Past</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">Trip</b><br><span class="hb-caption">Est.</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Return</b><br><span class="hb-caption">Est.</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Reserve</b><br><span class="hb-caption">Buffer</span></div></div><p class="hb-caption">Same budget structure, with fuel instead of seconds.</p></div>
 ```
 
 If a booking agent accepts a 20-minute connection while the airport's applicable policy needs 45 minutes, the second flight may be impossible. If the agent unnecessarily requires 120 minutes for a connection that would work in 60, opportunities are lost. The lesson uses this analogy, not an actual airport rule.
 
 ```{raw} html
-<figure class="m53-figure"><img src="../_static/images/module-5.3/promise-enforcement.svg" alt="The promise must match enforcement" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">The promise must match enforcement</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge red">Planner too optimistic</span><p>Books impossible branch<br>Live gate rejects later<br>Wasted detour possible</p></div><div class="hb-panel"><span class="hb-badge orange">Planner too pessimistic</span><p>Rejects feasible branch<br>Leaves score unused</p></div></div><p class="hb-caption">Shared gate shape aligns planner and live checks.</p></div>
 ```
 
 The same conceptual feasibility rule should be implemented at planning and execution, while execution uses newly measured conditions. Deliberately different conservative policies must be documented, not mistaken for identical behavior.
@@ -79,7 +79,7 @@ $$
 We use this formula only for valid modeled finishes in $[0,300]$ s in the score demonstrations. A candidate that cannot reach the goal in time is not a valid scored completion. The model intentionally excludes intermediate lower levels, other penalties and actual judge outcomes.
 
 ```{raw} html
-<figure class="m53-figure"><img src="../_static/images/module-5.3/score-cliff.svg" alt="Completion cliff at identical 240 s finish" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Completion cliff at identical 240 s finish</div><div class="m12-barlabel"><span>1 ordinary + G</span><b>24 pt</b></div><div class="m12-track"><div style="background:#2563eb;width:28.57%"></div></div><div class="m12-barlabel"><span>2 ordinary + G</span><b>36 pt</b></div><div class="m12-track"><div style="background:#2563eb;width:42.86%"></div></div><div class="m12-barlabel"><span>All 3 ordinary + G</span><b>84 pt</b></div><div class="m12-track"><div style="background:#16a34a;width:100.00%"></div></div><p class="hb-caption">30-pt bonus only at completion (+48 pt jump at M = 1.2).</p></div>
 ```
 
 Example: $n=3$, finish at 240 s. Visit two ordinary stops plus goal: base 30, multiplier 1.2, score 36. Visit all three plus goal at that same finish: base 70, score 84. The last missing ordinary checkpoint is worth 10+30=40 base points **if it turns an otherwise incomplete mission into a complete one**. Skipping an additional checkpoint once the gate is already lost costs only 10 base points at fixed finish; actual score differences also depend on time.
@@ -101,18 +101,18 @@ The notebook from 5.2 already stores a state for each nonempty visited subset an
 For a full route, choose from the full mask only. For budget planning, select from **all** eligible masks and last nodes. You don't run Held–Karp once per mask.
 
 ```{raw} html
-<figure class="m53-figure"><img src="../_static/images/module-5.3/selection-change.svg" alt="Same DP states, different terminal selection" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Same DP states, different terminal selection</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Full-set TSP</span><p>Inspect mask 111 only<br>Add last → G cost<br>Choose min finish</p></div><div class="hb-panel"><span class="hb-badge green">Orienteering</span><p>Inspect every reachable mask<br>Check feasibility<br>Choose count or score</p></div></div><p class="hb-caption">No repeated Held–Karp per subset.</p></div>
 ```
 
 The exact full finite graph count of valid nonempty states is $n2^{n-1}$; valid forward transition attempts are $n(n-1)2^{n-2}$ for $n\ge2$. With $n=11$, these are 11,264 and 56,320. Dense cells per table are $n2^n=22,528$.
 
 ```{raw} html
-<figure class="m53-figure"><img src="../_static/images/module-5.3/subset-counts.svg" alt="Counting the full eleven-stop table" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Counting the full eleven-stop table</div><div class="wy-table-responsive"><table style="width:100%;border-collapse:collapse;font-size:.9rem"><thead><tr><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Quantity</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Formula</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">n = 11</th></tr></thead><tbody><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">Subsets incl. empty</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">2ⁿ</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">2,048</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">Valid states</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">n × 2ⁿ⁻¹</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">11,264</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">Valid transitions</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">n(n−1) × 2ⁿ⁻²</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">56,320</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">Dense cells / table</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">n × 2ⁿ</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">22,528</td></tr></tbody></table></div><p class="hb-caption">Before feasibility pruning.</p></div>
 ```
 
 ## 6. How much work does reuse save?
 
-Remember that Module 5.2 distinguished counts from measured runtime. Use the **same** proxy for both methods: dense cells per table + valid transitions,
+Remember that Module 4.2 distinguished counts from measured runtime. Use the **same** proxy for both methods: dense cells per table + valid transitions,
 
 $$
 P(k)=k2^k+k(k-1)2^{k-2}\quad(k\ge2),\qquad P(0)=0,\ P(1)=2.
@@ -128,7 +128,7 @@ $$
 For eleven stops, the one-pass proxy is 78,848, and the repeated-subset proxy is 3,464,208, so the ratio is **43.9353×**. The source's 9,959,598 is the sum of the looser scale $k^2 2^k$; comparing it to 78,848 mixes counting definitions. Using that scale consistently gives 9,959,598 / 247,808 ≈40.19×.
 
 ```{raw} html
-<figure class="m53-figure"><img src="../_static/images/module-5.3/count-comparison.svg" alt="Consistent proxy: reused versus repeated" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Consistent proxy: reused versus repeated</div><div class="m12-barlabel"><span>One pass</span><b>78,848</b></div><div class="m12-track"><div style="background:#2563eb;width:2.28%"></div></div><div class="m12-barlabel"><span>Per subset</span><b>3,464,208</b></div><div class="m12-track"><div style="background:#d97706;width:100.00%"></div></div><p class="hb-caption">Ratio = 43.94× (dense cells + valid transitions).</p></div>
 ```
 
 ```{raw} html
@@ -156,7 +156,7 @@ t+p\big(c(i,j)+g_fc(j,G)\big)+r\le L.
 $$
 
 ```{raw} html
-<figure class="m53-figure"><img src="../_static/images/module-5.3/gate-terms.svg" alt="Read the inequality from left to right" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Read the inequality from left to right</div><div class="m12-steps"><div class="m12-step"><b class="">t</b><br><span class="hb-caption">Prefix</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">pad·next</b><br><span class="hb-caption">Next leg</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">pad·home</b><br><span class="hb-caption">Adj. goal</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">reserve</b><br><span class="hb-caption">Slack</span></div></div><p class="hb-caption">Compare sum against deadline L.</p></div>
 ```
 
 | Symbol | Plain English | Units |
@@ -198,7 +198,7 @@ $$
 Wrong alternative: $(12+274)1.05+15=315.3$ s. The difference is 0.6 s, exactly $(1.05-1)12$. Both reject this case, but only the first matches the supplied arithmetic.
 
 ```{raw} html
-<figure class="m53-figure"><img src="../_static/images/module-5.3/w4-padding.svg" alt="W4 arithmetic: past must remain unpadded" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">W4 arithmetic: past must remain unpadded (limit 300 s)</div><div class="m12-barlabel"><span>Past + padded future</span><b>314.7 s</b></div><div class="m12-track"><div style="background:#dc2626;width:99.81%"></div></div><div class="m12-barlabel"><span>Pad everything</span><b>315.3 s</b></div><div class="m12-track"><div style="background:#d97706;width:100.00%"></div></div><p class="hb-caption">Difference 0.6 s = 5% × 12 s.</p></div>
 ```
 
 ```{raw} html
@@ -210,7 +210,7 @@ Wrong alternative: $(12+274)1.05+15=315.3$ s. The difference is 0.6 s, exactly $
 A conventional orienteering solver may check only the total route length. Here each departure is also checked against direct escape to goal. A future route via other checkpoints can be cheaper than a direct modeled edge if the time matrix is nonmetric (e.g. attitude/obstacle/model effects), and margins can make a direct return allowance more demanding. Even if a complete raw finish is within the limit, a prefix check can reject it.
 
 ```{raw} html
-<figure class="m53-figure"><img src="../_static/images/module-5.3/prefix-vs-total.svg" alt="Raw finish is not the departure gate" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Raw finish is not the departure gate</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge green">Raw estimate</span><p>100 + 40 + 150 = 290 s<br>Inside raw 300 s limit</p></div><div class="hb-panel"><span class="hb-badge red">With margin</span><p>100 + 1.05 × 190 + 6<br>305.5 s — reject!</p></div></div><p class="hb-caption">Every ordinary departure needs the escape check.</p></div>
 ```
 
 For example, prefix time 100 s, next leg 40, then direct goal 150, pad 1.05, reserve 6: gate = $100+1.05(190)+6=305.5$, although the raw direct finish is 290. A later two-leg continuation may be different, but the live rule checks the escape route available now. Model validity and feasibility of that actual escape must still be separately established.
@@ -226,7 +226,7 @@ Two paths reach the same state (visited set $M$, final node $\ell$). Prefix A to
 A: $120+1.05(90)+6=220.5$ seconds. B: $155+1.05(90)+6=255.5$ seconds. A is always 35 seconds better at this check. If B passes, A passes; if B fails, A might still pass. Future raw increments are the same, so A stays no later for every common continuation.
 
 ```{raw} html
-<figure class="m53-figure"><img src="../_static/images/module-5.3/dominance-slack.svg" alt="Earlier prefix keeps its 35-second advantage" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Earlier prefix keeps its 35-second advantage</div><div class="m12-barlabel"><span>A: raw prefix 120 s</span><b>220.5 s</b></div><div class="m12-track"><div style="background:#16a34a;width:73.50%"></div></div><div class="m12-barlabel"><span>B: raw prefix 155 s</span><b>255.5 s</b></div><div class="m12-track"><div style="background:#d97706;width:85.17%"></div></div><p class="hb-caption">Identical 90 s future, pad 1.05, reserve 6 s.</p></div>
 ```
 
 For the same mask and final node, the final home adjustment is identical. A has the same checkpoint base points and no later predicted finish, so its time-scaled score is at least as high. Count-then-finish also prefers A.
@@ -234,13 +234,13 @@ For the same mask and final node, the final home adjustment is identical. A has 
 **Proof conditions:** static finite or unavailable nonnegative edge times; fixed nonnegative factors/reserve; deadline comparison monotone in elapsed time; objective depends on subset and nonincreasing finish. History-dependent battery, actual residual velocity, report levels, forbidden orderings, time windows or a reward for longer elapsed time can invalidate state sufficiency. Add relevant state if those effects matter. Pruning one infeasible arrival does not mean nobody can reach that state via a better predecessor.
 
 ```{raw} html
-<figure class="m53-figure"><img src="../_static/images/module-5.3/state-boundary.svg" alt="Dominance needs a sufficient state" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Dominance needs a sufficient state</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge green">Works here</span><p>Fixed costs and margins<br>Same mask and last<br>Earlier finish no worse</p></div><div class="hb-panel"><span class="hb-badge orange">May fail</span><p>Battery / time windows<br>Residual motion / grade<br>History-dependent rewards</p></div></div><p class="hb-caption">Add missing state rather than assume optimality.</p></div>
 ```
 
 ## 11. Stage 1 — prune before inserting a state
 
 ```{raw} html
-<figure class="m53-figure"><img src="../_static/images/module-5.3/dp-insertion.svg" alt="Insert only feasible transitions" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Insert only feasible transitions</div><div class="m12-steps"><div class="m12-step"><b class="blue">Known</b><br><span class="hb-caption">M, last</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">Try j</b><br><span class="hb-caption">Unvisited</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Gate?</b><br><span class="hb-caption">≤ L</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Relax</b><br><span class="hb-caption">Raw t+c</span></div></div><p class="hb-caption">Stored elapsed is raw t + c(i, j), not padded total.</p></div>
 ```
 
 Store only reachable feasible entries in a dictionary. For each ordinary stop $j$ that passes the gate from start, insert $(1\ll j,j)$ with raw elapsed $t_0+c(S,j)$ (using zero-based ordinary indices). For increasing nonempty masks, examine each existing state, try each unvisited stop, and only insert if the new leg passes. When two feasible candidates lead to exactly the same key, choose smaller raw time and save its parent.
@@ -258,7 +258,7 @@ A pruned transition cannot participate in an admissible route under the stated r
 ## 12. Stage 2 — hedge the complete remaining plan
 
 ```{raw} html
-<figure class="m53-figure"><img src="../_static/images/module-5.3/stage-two.svg" alt="Two distinct feasibility horizons" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Two distinct feasibility horizons</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Stage 1 (per departure)</span><p>Past/prefix t unpadded<br>Pad next &amp; direct goal<br>Checked each insertion</p></div><div class="hb-panel"><span class="hb-badge orange">Stage 2 (selection)</span><p>Keep pre-plan t₀ raw<br>Pad all remaining plan<br>Checked on final score</p></div></div><p class="hb-caption">Stage 2 includes the goal factor.</p></div>
 ```
 
 The source describes two planners:
@@ -281,7 +281,7 @@ For $p\ge1$ and $t_{prev}\ge t_0$, Stage 2 is at least as conservative; it is st
 Example from the notes: $t_0=0$, $t_{prev}=200$, $S=85$, $p=1.05$, reserve 6. Stage 1 = 295.25 (pass); Stage 2 = 305.25 (fail). Raw finish 285. Difference = 10.
 
 ```{raw} html
-<figure class="m53-figure"><img src="../_static/images/module-5.3/stage-gap.svg" alt="A raw 285-second finish passes only Stage 1" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Raw 285 s finish passes only Stage 1 (limit 300 s)</div><div class="m12-barlabel"><span>Stage 1</span><b>295.25 s</b></div><div class="m12-track"><div style="background:#16a34a;width:96.72%"></div></div><div class="m12-barlabel"><span>Stage 2</span><b>305.25 s</b></div><div class="m12-track"><div style="background:#dc2626;width:100.00%"></div></div><p class="hb-caption">t₀ = 0, tprev = 200, S = 85, p = 1.05, reserve 6 s.</p></div>
 ```
 
 ```{raw} html
@@ -293,7 +293,7 @@ Now shift planning start to $t_0=40$. The same case's Stage 2 is $40+1.05(285-40
 ## 13. The selection objective — more stops is not always more score
 
 ```{raw} html
-<figure class="m53-figure"><img src="../_static/images/module-5.3/objectives.svg" alt="Decide what the planner maximizes" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Decide what the planner maximizes</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Count planner</span><p>1st: more ordinary stops<br>2nd: earlier raw finish<br>Stage 1, gf = 1</p></div><div class="hb-panel"><span class="hb-badge green">Score planner</span><p>1st: higher modeled score<br>2nd: earlier adj. finish<br>Stage 1 + Stage 2</p></div></div><p class="hb-caption">Clarify tie-breaking and empty fallback.</p></div>
 ```
 
 The source budget planner ranks candidates by $(k,-F)$: maximize ordinary stop count, and if equal choose earlier raw finish. The score planner ranks by modeled score using $k+1$ because goal counts, and $k=n$ to activate completion bonus. Its expected finish includes goal factor, not pad or reserve.
@@ -308,7 +308,7 @@ Counterexample to count-first: there are three ordinary stops in the modeled cou
 Count chooses B; score chooses A. Both pass a whole-plan margin of 1.05 and reserve 6 at start 0, with suitable static costs. A concrete directed teaching matrix is provided in the interactive solver: S→A=10, A→G=20, A→B=200, B→G=50, S→G=40; remaining useful edges unavailable, including ordinary C. Then B's final gate is $10+1.05(250)+6=278.5$; Stage 2 279 s.
 
 ```{raw} html
-<figure class="m53-figure"><img src="../_static/images/module-5.3/count-vs-score.svg" alt="Fewer stops can earn a higher score" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Fewer stops can earn a higher score</div><div class="m12-barlabel"><span>A: 1 stop + G, 30 s</span><b>38 pt</b></div><div class="m12-track"><div style="background:#16a34a;width:100.00%"></div></div><div class="m12-barlabel"><span>B: 2 stops + G, 260 s</span><b>34 pt</b></div><div class="m12-track"><div style="background:#d97706;width:89.47%"></div></div><p class="hb-caption">n = 3, no bonus either way; score picks A over B.</p></div>
 ```
 
 The last-required-stop bonus and time multiplier motivate score optimization, but count-first is not universally wrong just because a bonus exists (with equal finish or when completion wins anyway the choices may agree). Keep objectives explicit.
@@ -316,7 +316,7 @@ The last-required-stop bonus and time multiplier motivate score optimization, bu
 ## 14. Real algorithm — the whole notebook in one pass
 
 ```{raw} html
-<figure class="m53-figure"><img src="../_static/images/module-5.3/sparse-table.svg" alt="Only reachable DP keys need storage" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Only reachable DP keys need storage</div><div class="wy-table-responsive"><table style="width:100%;border-collapse:collapse;font-size:.9rem"><thead><tr><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Mask</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">1</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">2</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">3</th></tr></thead><tbody><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">001</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">80</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">—</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">—</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">010</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">—</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">140</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">—</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">011</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">—</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">180</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">—</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">100</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">—</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">—</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">120</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">101</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">—</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">—</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">170</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">110</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">—</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">190</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">—</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">111</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">—</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">—</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">—</td></tr></tbody></table></div><p class="hb-caption">Six feasible entries; dash means absent.</p></div>
 ```
 
 Teaching pseudocode (ordinary indices are 0-based; matrix nodes use S=0, ordinary k+1, G=n+1):
@@ -349,7 +349,7 @@ for mask in range(1, 1 << n):
 Each added bit increases the mask integer, so the predecessor is processed before its successor. After filling the table, scan every reachable cell. For score mode apply Stage 2, then compare score and earlier modeled finish (document the numerical tie-break). For budget mode compare count and earlier raw finish with gf=1 to reflect the source version. Walk parent pointers backward, reverse and append goal as in 5.2.
 
 ```{raw} html
-<figure class="m53-figure"><img src="../_static/images/module-5.3/solver-pipeline.svg" alt="All subsets, one search" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">All subsets, one search</div><div class="m12-steps"><div class="m12-step"><b class="blue">Matrix</b><br><span class="hb-caption">Seconds</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">Gate+DP</b><br><span class="hb-caption">All masks</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Select</b><br><span class="hb-caption">Score/cnt</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Walk</b><br><span class="hb-caption">+ Goal</span></div></div><p class="hb-caption">Handle empty ordinary subset &amp; infeasible fallback.</p></div>
 ```
 
 This is educational pseudocode, not a verbatim extraction or patch. Included Python and JavaScript implement a finite/infinite-edge variant, validate inputs, explicitly report the empty fallback and compare with enumeration.
@@ -359,7 +359,7 @@ This is educational pseudocode, not a verbatim extraction or patch. Included Pyt
 The supplied notes contain an excellent small counterexample. Here is the complete symmetric static matrix (seconds; settle already included).
 
 ```{raw} html
-<figure class="m53-figure"><img src="../_static/images/module-5.3/course-matrix.svg" alt="The five-node boundary course (seconds)" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">The five-node boundary course (seconds)</div><div class="wy-table-responsive"><table style="width:100%;border-collapse:collapse;font-size:.9rem"><thead><tr><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">From \ To</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">S</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">1</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">2</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">3</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">G</th></tr></thead><tbody><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">S</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">0</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">80</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">140</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">120</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">100</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">1</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">80</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">0</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">100</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">90</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">80</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">2</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">140</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">100</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">0</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">70</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">60</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">3</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">120</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">90</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">70</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">0</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">90</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">G</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">100</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">80</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">60</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">90</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">0</td></tr></tbody></table></div><p class="hb-caption">Static symmetric teaching matrix with settle included.</p></div>
 ```
 
 | From / to | S | 1 | 2 | 3 | G |
@@ -373,7 +373,7 @@ The supplied notes contain an excellent small counterexample. Here is the comple
 $L=300$, $p=1.05$, $g_f=1$, reserve 6, $t_0=0$. Six complete permutations are possible. Sum raw edge costs including final goal.
 
 ```{raw} html
-<figure class="m53-figure"><img src="../_static/images/module-5.3/full-orders.svg" alt="All six complete orders, including goal" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">All six complete orders, including goal</div><div class="m12-barlabel"><span>1–2–3</span><b>340 s</b></div><div class="m12-track"><div style="background:#d97706;width:80.95%"></div></div><div class="m12-barlabel"><span>1–3–2</span><b>300 s</b></div><div class="m12-track"><div style="background:#16a34a;width:71.43%"></div></div><div class="m12-barlabel"><span>2–1–3</span><b>420 s</b></div><div class="m12-track"><div style="background:#dc2626;width:100.00%"></div></div><div class="m12-barlabel"><span>2–3–1</span><b>380 s</b></div><div class="m12-track"><div style="background:#d97706;width:90.48%"></div></div><div class="m12-barlabel"><span>3–1–2</span><b>370 s</b></div><div class="m12-track"><div style="background:#d97706;width:88.10%"></div></div><div class="m12-barlabel"><span>3–2–1</span><b>370 s</b></div><div class="m12-track"><div style="background:#d97706;width:88.10%"></div></div><p class="hb-caption">Fastest raw order hits 300 s before pad or reserve.</p></div>
 ```
 
 | Order | Total (s) |
@@ -392,7 +392,7 @@ Even the optimal full order fits only at exactly 300 raw seconds, with zero slac
 **Singletons:** from S, gate check into 1 is 174, into 2 is 216, into 3 is 226.5 s. All pass. Store raw prefixes 80, 140, 120 (not padded totals).
 
 ```{raw} html
-<figure class="m53-figure"><img src="../_static/images/module-5.3/singleton-table.svg" alt="Initialize the three singleton states" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Initialize the three singleton states</div><div class="wy-table-responsive"><table style="width:100%;border-collapse:collapse;font-size:.9rem"><thead><tr><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Mask / last</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Stage 1</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Stored prefix</th></tr></thead><tbody><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">001 / 1</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">174 s</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">80 s</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">010 / 2</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">216 s</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">140 s</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">100 / 3</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">226.5 s</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">120 s</td></tr></tbody></table></div><p class="hb-caption">Store raw prefix, not gate value.</p></div>
 ```
 
 **Pairs:** try all six ordered transitions. The state $(\{1,2\},2)$ stores 180, from 1→2. Its reverse would store 240 at final 1, but is rejected because 335 >300. The other calculations:
@@ -407,19 +407,19 @@ Even the optimal full order fits only at exactly 300 raw seconds, with zero slac
 | 3→2 | 262.5 | 190 |
 
 ```{raw} html
-<figure class="m53-figure"><img src="../_static/images/module-5.3/pair-gates.svg" alt="Check all six two-stop prefixes" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Check all six two-stop prefixes (limit 300 s)</div><div class="m12-barlabel"><span>1 → 2</span><b>254 s</b></div><div class="m12-track"><div style="background:#16a34a;width:75.82%"></div></div><div class="m12-barlabel"><span>1 → 3</span><b>275 s</b></div><div class="m12-track"><div style="background:#16a34a;width:82.09%"></div></div><div class="m12-barlabel"><span>2 → 1</span><b>335 s</b></div><div class="m12-track"><div style="background:#dc2626;width:100.00%"></div></div><div class="m12-barlabel"><span>2 → 3</span><b>314 s</b></div><div class="m12-track"><div style="background:#dc2626;width:93.73%"></div></div><div class="m12-barlabel"><span>3 → 1</span><b>304.5 s</b></div><div class="m12-track"><div style="background:#dc2626;width:90.90%"></div></div><div class="m12-barlabel"><span>3 → 2</span><b>262.5 s</b></div><div class="m12-track"><div style="background:#16a34a;width:78.36%"></div></div><p class="hb-caption">Survivors: 011/2, 101/3, 110/2.</p></div>
 ```
 
 **Triples:** only three size-two states survived; each gives one attempt. 1,2→3: $180+1.05(70+90)+6=354$. 1,3→2: $170+1.05(70+60)+6=312.5$. 3,2→1: $190+1.05(100+80)+6=385$. All fail. The other three full orders already failed at the pair stage; no triple can survive.
 
 ```{raw} html
-<figure class="m53-figure"><img src="../_static/images/module-5.3/triple-pruned.svg" alt="Every reachable triple attempt fails" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Every reachable triple attempt fails (limit 300 s)</div><div class="m12-barlabel"><span>1, 2 → 3</span><b>354 s</b></div><div class="m12-track"><div style="background:#dc2626;width:91.95%"></div></div><div class="m12-barlabel"><span>1, 3 → 2</span><b>312.5 s</b></div><div class="m12-track"><div style="background:#dc2626;width:81.17%"></div></div><div class="m12-barlabel"><span>3, 2 → 1</span><b>385 s</b></div><div class="m12-track"><div style="background:#dc2626;width:100.00%"></div></div><p class="hb-caption">Remaining orders pruned already at pair stage.</p></div>
 ```
 
 The notebook contains six nonempty states out of twelve. Initial attempts: 3, forward transition attempts into unvisited stops: 6 from singletons + 3 from pairs = 9; six accepted states (3+3), six failed forward attempts, no triple. With no pruning, forward attempts =12. A failed prefix need not be continued.
 
 ```{raw} html
-<figure class="m53-figure"><img src="../_static/images/module-5.3/pruned-notebook.svg" alt="Six nonempty reachable states" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Six nonempty reachable states</div><div class="wy-table-responsive"><table style="width:100%;border-collapse:collapse;font-size:.9rem"><thead><tr><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Mask</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Last</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Raw t</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Parent</th></tr></thead><tbody><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">001</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">1</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">80</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">S</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">010</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">2</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">140</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">S</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">100</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">3</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">120</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">S</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">011</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">2</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">180</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">1</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">101</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">3</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">170</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">1</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">110</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">2</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">190</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">3</td></tr></tbody></table></div><p class="hb-caption">3 singletons + 3 pairs; no 111 state.</p></div>
 ```
 
 ```{raw} html
@@ -439,7 +439,7 @@ Select empty fallback and six reachable states, add homeward leg and apply Stage
 Singleton finishes 160, 200, 210 give scores 29.3333, 26.6667, 26.0. Empty returns in 100 s for 16.6667. No full mask. Winner in either mode with this matrix: **S→1→2→G**, finish 240, two ordinary stops and goal (three successful checkpoints), modeled score 36.
 
 ```{raw} html
-<figure class="m53-figure"><img src="../_static/images/module-5.3/candidate-scores.svg" alt="Compare feasible candidates by modeled score" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Compare feasible candidates by modeled score</div><div class="m12-barlabel"><span>Direct G</span><b>16.67</b></div><div class="m12-track"><div style="background:#9ca3af;width:46.30%"></div></div><div class="m12-barlabel"><span>1 + G</span><b>29.33</b></div><div class="m12-track"><div style="background:#2563eb;width:81.48%"></div></div><div class="m12-barlabel"><span>2 + G</span><b>26.67</b></div><div class="m12-track"><div style="background:#2563eb;width:74.07%"></div></div><div class="m12-barlabel"><span>3 + G</span><b>26.00</b></div><div class="m12-track"><div style="background:#2563eb;width:72.22%"></div></div><div class="m12-barlabel"><span>1, 2 + G</span><b>36.00</b></div><div class="m12-track"><div style="background:#16a34a;width:100.00%"></div></div><div class="m12-barlabel"><span>1, 3 + G</span><b>34.00</b></div><div class="m12-track"><div style="background:#d97706;width:94.44%"></div></div><div class="m12-barlabel"><span>3, 2 + G</span><b>35.00</b></div><div class="m12-track"><div style="background:#d97706;width:97.22%"></div></div><p class="hb-caption">Winner: 1, 2 at 240 s finish.</p></div>
 ```
 
 ```{raw} html
@@ -512,7 +512,7 @@ The source reports these configuration values and observations. Verify versions 
 Average five goal-leg ratios = 1.134, max 1.20; 1.15 does not cover the maximum alone. General pad 1.03 multiplies the goal factor, yielding $1.03\times1.15=1.1845$. For a raw 50 s goal, adjusted $59.225$ s versus observed-ratio example $60$ s: remaining shortfall 0.775 s. If considering goal factor alone, the shortfall is 2.5 s. Reserve 6 can cover this specific difference but might already be needed for other uncertainty. No statistical guarantee follows from five observations.
 
 ```{raw} html
-<figure class="m53-figure"><img src="../_static/images/module-5.3/goal-factor-bars.svg" alt="Budget a raw 50-second goal leg" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Budget a raw 50-second goal leg</div><div class="m12-barlabel"><span>Goal factor 1.15</span><b>57.5 s</b></div><div class="m12-track"><div style="background:#2563eb;width:95.83%"></div></div><div class="m12-barlabel"><span>× general pad 1.03</span><b>59.225 s</b></div><div class="m12-track"><div style="background:#16a34a;width:98.71%"></div></div><div class="m12-barlabel"><span>Worst reported ratio 1.20</span><b>60 s</b></div><div class="m12-track"><div style="background:#d97706;width:100.00%"></div></div><p class="hb-caption">Combined factor trails worst observed by 0.775 s.</p></div>
 ```
 
 ```{raw} html
@@ -526,7 +526,7 @@ L1 ratio = $40.2/40.1=1.0024938$, not exactly 1.0. A gf of 1 is a policy choice 
 The planner estimated from fixed checkpoint poses; the live mission uses current navigation pose and measured elapsed clock. For every **ordinary checkpoint before the goal**, source-described flow:
 
 ```{raw} html
-<figure class="m53-figure"><img src="../_static/images/module-5.3/live-flow.svg" alt="Recompute at each ordinary departure" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Recompute at each ordinary departure</div><div class="m12-steps"><div class="m12-step"><b class="blue">State</b><br><span class="hb-caption">Clock+nav</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">Model</b><br><span class="hb-caption">Mode</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Gate</b><br><span class="hb-caption">Next+G</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Act</b><br><span class="hb-caption">Go/home</span></div></div><p class="hb-caption">Goal handled separately under hard-stop policy.</p></div>
 ```
 
 1. Check abort/cancellation; get valid fresh navigation and actual elapsed.
@@ -535,13 +535,13 @@ The planner estimated from fixed checkpoint poses; the live mission uses current
 4. Goal is outside the ordinary-stop loop; source says goal gets tried under a distinct hard-stop policy (294 s) and goal retries bypass ordinary retry-fit screening. The actual command, cancellation, required hold and report logic remain binding. This is neither guaranteed return nor an invitation to ignore abort/safety conditions.
 
 ```{raw} html
-<figure class="m53-figure"><img src="../_static/images/module-5.3/nav-correction.svg" alt="Drift changes the live gate decision" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Drift changes the live gate decision (limit 300 s)</div><div class="m12-barlabel"><span>Planned pose + t</span><b>270.25 s</b></div><div class="m12-track"><div style="background:#16a34a;width:88.24%"></div></div><div class="m12-barlabel"><span>Measured pose + t</span><b>306.25 s</b></div><div class="m12-track"><div style="background:#dc2626;width:100.00%"></div></div><p class="hb-caption">Elapsed +15 s, next leg +20 s → flips decision.</p></div>
 ```
 
 Why actual pose matters: planning t=175, next=40, home=45, pad1.05, reserve6 yields 270.25. After a disturbance, measured t=190 and next=60, home still 45: $190+1.05(105)+6=306.25$ → reject. The same inequality makes a different decision because the inputs changed.
 
 ```{raw} html
-<figure class="m53-figure"><img src="../_static/images/module-5.3/model-switch.svg" alt="Hand-back means a new prediction model" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Hand-back means a new prediction model</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Fan mode (FAN_MODEL)</span><p>pad 1.05, gf 1.0<br>Use current nav</p></div><div class="hb-panel"><span class="hb-badge orange">JAXA mode (MODEL)</span><p>pad 1.03, gf 1.15<br>Recompute; do not reuse</p></div></div><p class="hb-caption">Source-reported values; verify remaining controller.</p></div>
 ```
 
 If the robot hands back from fan control to JAXA, recompute using the appropriate JAXA estimates and margins. The source estimates a large relative timing difference, but ratio is not universal; do not hard-code "2×". Align the budget planner's gf=1 caveat with whichever live policy actually applies.
@@ -569,19 +569,19 @@ Keep experiments offline. Evaluating 20 or 200 simulated paired runs with no add
 ## 23. Case studies — optimistic vs pessimistic mismatch
 
 ```{raw} html
-<figure class="m53-figure"><img src="../_static/images/module-5.3/case-e4.svg" alt="E4: planner promised all ordinary stops" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">E4: planner promised all ordinary stops</div><div class="m12-steps"><div class="m12-step"><b class="blue">Full order</b><br><span class="hb-caption">No budget</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Far end</b><br><span class="hb-caption">Time gone</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="red">Live</b><br><span class="hb-caption">Rejects</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Goal</b><br><span class="hb-caption">7 / 10</span></div></div><p class="hb-caption">Conceptual mechanism from source report.</p></div>
 ```
 
 E4 (v1.1, Hard, local Gazebo, source report): unconstrained full-order planner plus live gate ×1.15. Far stops early, subsequent middle stops rejected. Source reports 7 of 10 including goal, all Lv3, 244.3 s. Relative to 300, 55.7 s remain. E5 after adding budget-aware planning: 9 of 10, 254.9 s. This is consistent with better route selection, not a controlled causal proof from the reported summary alone.
 
 ```{raw} html
-<figure class="m53-figure"><img src="../_static/images/module-5.3/e4-e5.svg" alt="Reported checkpoint count: E4 versus E5" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Reported checkpoint count: E4 versus E5</div><div class="m12-barlabel"><span>E4 unbudgeted</span><b>7 / 10</b></div><div class="m12-track"><div style="background:#d97706;width:70.00%"></div></div><div class="m12-barlabel"><span>E5 budget-aware</span><b>9 / 10</b></div><div class="m12-track"><div style="background:#16a34a;width:90.00%"></div></div><p class="hb-caption">Finish 244.3 vs 254.9 s (source report).</p></div>
 ```
 
 W4 (v1.7, Normal, web, source report): 12 s startup offset, 1.05 margin, 15 s reserve and count objective. Remaining raw full estimate 274 s. Old check 314.7 rejected a checkpoint. The reported seven-checkpoint route finished at 225.8 s with 87.3 points. $70(2-225.8/300)=87.3133$ matches. $300-225.8=74.2$ s; source says 62 s spare, which is consistent approximately with subtracting a separate 12 s startup offset (62.2 s), but verify clock definitions before equating them.
 
 ```{raw} html
-<figure class="m53-figure"><img src="../_static/images/module-5.3/w4-ledger.svg" alt="W4 old versus revised replay budgets" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">W4 old versus revised replay budgets (limit 300 s)</div><div class="m12-barlabel"><span>Old: startup + margin</span><b>314.7 s</b></div><div class="m12-track"><div style="background:#dc2626;width:100.00%"></div></div><div class="m12-barlabel"><span>Revised: raw future</span><b>288.22 s</b></div><div class="m12-track"><div style="background:#16a34a;width:91.59%"></div></div><div class="m12-barlabel"><span>Revised: +6 s goal factor</span><b>294.4 s</b></div><div class="m12-track"><div style="background:#16a34a;width:93.55%"></div></div><p class="hb-caption">Assumes 40 s raw goal leg and gf = 1.15.</p></div>
 ```
 
 Revised illustrative calculation from Mission Start, pad 1.03, reserve 6: $1.03(274)+6=288.22$. This is **without** additional goal factor if 274 is raw. If the raw goal leg is 40 s, gf1.15 gives adjusted F=280, Stage 2 $1.03(280)+6=294.4$ (still passes), providing 5.6 s model slack. Actual prefix checks must also pass.
@@ -593,7 +593,7 @@ Revised illustrative calculation from Mission Start, pad 1.03, reserve 6: $1.03(
 Source replay score: raw F=274, eight checkpoint completions base 110 gives 119.5333. With adjusted F=280, gives 117.3333, near reported ≈118; exact source inputs were not supplied. Counterfactual all eight at 266 s gives 122.4667, not measured. Compare 87.3 actual to 122.47 modeled counterfactual: ≈35.17 points, not 59. The nominal final-stop cliff is 40 base points at equal finish, multiplied by time factor; it is not the actual cross-route difference.
 
 ```{raw} html
-<figure class="m53-figure"><img src="../_static/images/module-5.3/w4-scores.svg" alt="W4 score arithmetic, not a causal experiment" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">W4 score arithmetic (illustrative)</div><div class="m12-barlabel"><span>Reported actual 7 CP</span><b>87.3 pt</b></div><div class="m12-track"><div style="background:#d97706;width:71.28%"></div></div><div class="m12-barlabel"><span>Replay all 8, F = 280</span><b>117.33</b></div><div class="m12-track"><div style="background:#16a34a;width:95.81%"></div></div><div class="m12-barlabel"><span>Counterfactual F = 266</span><b>122.47</b></div><div class="m12-track"><div style="background:#2563eb;width:100.00%"></div></div><p class="hb-caption">Only first value is source-reported actual.</p></div>
 ```
 
 The source says all eight are planned in W4 replay and eight other web course counts did not drop. Unverified replay counts do not guarantee score or mission safety across all future courses. The design lesson is maintain a common clock contract, cost model, parameters and gate shape. Intentional extra Stage 2 checks and real-time information differ for a reason.
@@ -664,10 +664,10 @@ The editable JSON matrix accepts directed edges and null for unavailable legs; c
 | Fallback | Return-to-goal action if no feasible scoring route remains; no feasibility guarantee. |
 
 ```{raw} html
-<figure class="m53-figure"><img src="../_static/images/module-5.3/next-module.svg" alt="Next: select a route by official score" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Next: select a route by official score (Module 4.4)</div><div class="m12-steps"><div class="m12-step"><b class="blue">Subset</b><br><span class="hb-caption">Base pts</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">Finish</b><br><span class="hb-caption">Time ×</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">All?</b><br><span class="hb-caption">+30 bonus</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Select</b><br><span class="hb-caption">Max score</span></div></div><p class="hb-caption">Module 4.4 optimizes expected score directly.</p></div>
 ```
 
-**Module 5.4 — Score-optimal planning.** We already introduced why score is not identical to count. The next module explores the time multiplier and completion gate with more detailed optimization.
+**Module 4.4 — Score-optimal planning.** We already introduced why score is not identical to count. The next module explores the time multiplier and completion gate with more detailed optimization.
 
 Teaser: Normal-style example, A visits seven checkpoints including goal and finishes at 200 s: $70(2-200/300)=93.3333$. B visits all eight including goal and finishes at 240 s: $110(2-240/300)=132$. B wins by 38.6667. Solve the hypothetical equality: $110(2-T/300)=93.3333$, so $T=345.4545$ s. That is outside the modeled 300 s deadline: any valid all-eight completion beats this particular A, under the stated simplified score. Do not interpret that extrapolated time as a valid completion threshold.
 
