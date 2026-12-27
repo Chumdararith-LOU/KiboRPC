@@ -1,6 +1,6 @@
 # Module 1.6 — The Mirror-Judge Philosophy and the Hold
 
-**Lesson 18 · Master track · 2 hours · Part 4: Scoring and the judge**
+**Lesson 18 · Master track · 2 hours · Part 1: Foundations**
 
 A robot can be inside a checkpoint when it sends a report, yet receive Lv2. The judge evaluates the robot over a later interval, not simply when the report is sent. Our job is to understand the rubric, account for delay and leave enough margin for actual movement.
 
@@ -15,18 +15,18 @@ A robot can be inside a checkpoint when it sends a report, yet receive Lv2. The 
 Recall distance to target hover centre, camera centering toward the marker and camera roll. Under the example bands from 4.1, Lv3 requires distance ≤100 mm and each required angle ≤10°.
 
 ```{raw} html
-<figure class="m42-figure"><img src="../_static/images/module-4.2/instant-vs-hold.svg" alt="Passing now is not enough" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Passing now is not enough</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge green">At report</span><p>90 mm ≤ 100 mm<br>Instant grade: Lv3</p></div><div class="hb-panel"><span class="hb-badge red">At last sample</span><p>118 mm &gt; 100 mm<br>Hold grade: Lv2</p></div></div><p class="hb-caption">Illustrative otherwise-perfect pose; the real judge evaluates a later window.</p></div>
 ```
 
 Imagine you are 90 mm from the desired hover position. A distance-only snapshot passes but leaves just 10 mm. If the observation is old or the robot is still drifting, a later sample can exceed the threshold. This is about **checkpoint reporting**, not automatically the final goal/finish operation. The supplied local goal implementation also validates a hold, with a separate all-checkpoints gate.
 
 ```{raw} html
-<figure class="m42-figure"><img src="../_static/images/module-4.2/checkpoint-vs-goal.svg" alt="Checkpoint report vs final goal" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Checkpoint report vs final goal</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Checkpoint report</span><p>Pose hold + result<br>Accepted checkpoint ID</p></div><div class="hb-panel"><span class="hb-badge green">Final goal</span><p>Goal pose hold<br>All checkpoint IDs present</p></div></div><p class="hb-caption">Goal acceptance and all-perfect bonus are different concepts.</p></div>
 ```
 
 The mirror asks what grade a pose would receive. The mission controller must decide when it is safe to request evaluation. The actual judge alone decides the result. The source describes already-passed reports as locked, so treat accepted reports as committed: do not rely on retries to upgrade them.
 
-## 2. Solve Module 4.1's teaser: predict the last sample
+## 2. Solve Module 1.5's teaser: predict the last sample
 
 Navigation is 0.1 s old. The reported distance is 90 mm, and the robot moves directly outward at 20 mm/s. The normal local model samples from 0.3 to 1.3 seconds after sending the report.
 
@@ -57,7 +57,7 @@ Even if the hold ended 1.0 s after reporting, distance would be 112 mm. The sour
 **Two independent guards:** the supplied _safe distance limit is 50 mm and the slow threshold is strictly below 10 mm/s. Both fail here. At the envelope of 50 mm and 10 mm/s, the drift-only bound is 50 + 10(0.1+1.3) = 64 mm, leaving 36 mm. At 9 mm/s the exact value is 62.6 mm, not 64 mm.
 
 ```{raw} html
-<figure class="m42-figure"><img src="../_static/images/module-4.2/two-guards.svg" alt="Two independent reasons to wait" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Two independent reasons to wait</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge red">Geometry guard</span><p>90 mm &gt; 50 mm<br>Distance not safe</p></div><div class="hb-panel"><span class="hb-badge red">Speed guard</span><p>20 mm/s &gt; 10 mm/s<br>Not settled</p></div></div><p class="hb-caption">Even one failed predicate blocks the illustrated settled-report policy.</p></div>
 ```
 ```{raw} html
 <iframe class="m42-frame" title="Predict the last-sample distance" src="../_static/interactive/module-4.2/drift-calculator.html" height="1100" loading="lazy" style="width:100%;border:0;display:block"></iframe>
@@ -72,7 +72,7 @@ Even if the hold ended 1.0 s after reporting, distance would be 112 mm. The sour
 | Where will the robot be then? | Mission controller and prediction | Margins, tracking and disturbances. |
 
 ```{raw} html
-<figure class="m42-figure"><img src="../_static/images/module-4.2/three-questions.svg" alt="Before requesting a grade" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Before requesting a grade</div><div class="hb-grid3"><div class="hb-panel"><span class="hb-badge blue">What?</span><p>scorer.evaluate<br>Grade the pose</p></div><div class="hb-panel"><span class="hb-badge orange">When?</span><p>Lag + hold<br>Find sample times</p></div><div class="hb-panel"><span class="hb-badge green">Where?</span><p>Prediction + margins<br>Actual future pose</p></div></div><p class="hb-caption">Each question is distinct; a local grade is only one input.</p></div>
 ```
 
 **The lawyer.** Rehearse an argument using the same publicly available evidence and rules as the court. Rehearsal does not control the court's decision. The scorer is the rehearsal; offline comparison checks whether the local evaluator and permitted judge implementation agree.
@@ -101,7 +101,7 @@ Even if the hold ended 1.0 s after reporting, distance would be 112 mm. The sour
 ## 4. Mirror only the pose grade, not the whole mission
 
 ```{raw} html
-<figure class="m42-figure"><img src="../_static/images/module-4.2/mirror-contract.svg" alt="Separate the pose grade from the mission" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Separate the pose grade from the mission</div><div class="m12-steps"><div class="m12-step"><b class="blue">Nav + course</b><br><span class="hb-caption">Authorized</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Metrics</b><br><span class="hb-caption">d, cent., roll</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Classify</b><br><span class="hb-caption">Grade each</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Minimum</b><br><span class="hb-caption">Instant level</span></div></div><p class="hb-caption">Hold, locking, clock, goal gate, and points are separate.</p></div>
 ```
 
 Let $p$ be reported robot centre, $c$ desired hover centre, $m$ marker, $q$ reported attitude, $q^*$ target attitude, and $\hat v=(m-p)/\lVert m-p\rVert$.
@@ -118,13 +118,13 @@ $$
 Classify a value using the first ordered threshold containing it, otherwise 0. Combine all required grades by minimum. E.g. 80 mm, 12° centering, 4° roll gives (3,2,3), thus Lv2 under example bands.
 
 ```{raw} html
-<figure class="m42-figure"><img src="../_static/images/module-4.2/metric-minimum.svg" alt="One weak metric determines the final level" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">One weak metric determines the final level</div><div class="wy-table-responsive"><table style="width:100%;border-collapse:collapse;font-size:.9rem"><thead><tr><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Metric</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Measurement</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Level</th></tr></thead><tbody><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">Distance</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">80 mm</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);color:var(--hb-green);font-weight:700;">Lv3</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">Centering</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">12°</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);color:var(--hb-red);font-weight:700;">Lv2</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">Roll</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">4°</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);color:var(--hb-green);font-weight:700;">Lv3</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">Combined</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">Minimum</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);color:var(--hb-red);font-weight:700;">Lv2</td></tr></tbody></table></div><p class="hb-caption">Illustrative thresholds 100 mm and 10° for Lv3.</p></div>
 ```
 ```{raw} html
 <iframe class="m42-frame" title="Compare pose grade with a stricter report guard" src="../_static/interactive/module-4.2/grade-calculator.html" height="1100" loading="lazy" style="width:100%;border:0;display:block"></iframe>
 ```
 
-Module 4.1 covers band parsing, normalized quaternions and degenerate sightlines. A production mirror must match real schema, frame/axis conventions and required metric participation. Missing required data is not a perfect angle.
+Module 1.5 covers band parsing, normalized quaternions and degenerate sightlines. A production mirror must match real schema, frame/axis conventions and required metric participation. Missing required data is not a perfect angle.
 
 Hold, asynchronous lock, mission state, goal validation and score clock are **not** part of scorer.evaluate. The source describes scorer.py as 85 lines; that is an implementation observation, not a requirement.
 
@@ -139,7 +139,7 @@ When you have permitted access to actual judge source for offline testing, compa
 ROS-dependent files may import modules/messages even when their math is independent of ROS. The source's load_referee_class uses four tricks:
 
 ```{raw} html
-<figure class="m42-figure"><img src="../_static/images/module-4.2/four-stubs.svg" alt="Load definitions without bringing up ROS" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Load definitions without bringing up ROS</div><div class="m12-steps"><div class="m12-step"><b class="blue">Names</b><br><span class="hb-caption">sys.modules</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Types</b><br><span class="hb-caption">Pose, Nav</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Clock</b><br><span class="hb-caption">Fixed to_sec()</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">runpy</b><br><span class="hb-caption">Non-main</span></div></div><p class="hb-caption">Top-level code still executes: isolate and trust the fixture.</p></div>
 ```
 
 1. Module stubs satisfy imports of rospy, tf, and the needed message/service packages. Parent/submodule attributes may also need to exist.
@@ -188,7 +188,7 @@ ok, reason, detail = r.evaluate_checkpoint_navigation(cp_id)
 The field name cheat_data is part of the reported offline fixture excerpt, not authorization to read hidden state in a mission. Only use permitted offline test fixtures. Skipping initialization means every attribute the selected method needs must be established explicitly.
 
 ```{raw} html
-<figure class="m42-figure"><img src="../_static/images/module-4.2/constructor-bypass.svg" alt="Allocate the test object without starting ROS" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Allocate the test object without starting ROS</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge red">Ordinary construction</span><p>Referee(...)<br>Calls __init__<br>May start node</p></div><div class="hb-panel"><span class="hb-badge green">Offline fixture</span><p>object.__new__(Referee)<br>Inject required fields<br>Call selected method</p></div></div><p class="hb-caption">The bypass skips initialization, not all other code.</p></div>
 ```
 
 The included tools/hold_labs.py creates a tiny synthetic ROS-dependent file in a fresh subprocess. Its constructor and guarded main block deliberately raise. It uses synthetic message types and clock, and demonstrates these techniques without downloading, executing or contacting the official referee.
@@ -218,7 +218,7 @@ Passing finite randomized tests provides evidence for the tested cases, not a pr
 The source draws independent position offsets uniformly from −0.35 to +0.35 m on each Cartesian axis. The cube side is 0.7 m; maximum norm is $\sqrt 3(0.35)=0.606218$ m. About 20% of attitudes are random normalized Gaussian quaternions; 80% are small rotations (reported 45° scale) left-multiplied onto target q. Under the convention of earlier modules, left multiplication applies a world-frame perturbation; verify the actual helper.
 
 ```{raw} html
-<figure class="m42-figure"><img src="../_static/images/module-4.2/pose-populations.svg" alt="Exercise both nearby and wild attitudes" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Exercise both nearby and wild attitudes</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">80% near</span><p>Perturb target q<br>World-frame left multiply<br>Realistic local errors</p></div><div class="hb-panel"><span class="hb-badge orange">20% wild</span><p>Normalized Gaussian q<br>Broad attitudes<br>Stress sign &amp; angle wrap</p></div></div><p class="hb-caption">Position offsets sampled independently from the stated cube.</p></div>
 ```
 
 For sphere radius $r\le 0.35$ inside the cube:
@@ -233,7 +233,7 @@ At 0.10 m: 1.2212%. At 0.30 m: 32.9730%. Thus 67.027% lie outside the outer dist
 <figure class="m42-figure"><img src="../_static/images/module-4.2/cube-spheres.svg" alt="Uniform offsets in a 0.7 m cube" loading="lazy"></figure>
 ```
 ```{raw} html
-<figure class="m42-figure"><img src="../_static/images/module-4.2/coverage-bars.svg" alt="Distance-only coverage of the random offset test" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Distance-only coverage of the random offset test</div><div class="m12-barlabel"><span>Inside 0.10 m</span><b>1.22%</b></div><div class="m12-track"><div style="background:#16a34a;width:1.22%"></div></div><div class="m12-barlabel"><span>Inside 0.30 m</span><b>32.97%</b></div><div class="m12-track"><div style="background:#2563eb;width:32.97%"></div></div><div class="m12-barlabel"><span>Outside 0.30 m</span><b>67.03%</b></div><div class="m12-track"><div style="background:#dc2626;width:67.03%"></div></div><p class="hb-caption">Overlapping categories: the small sphere is inside the large sphere.</p></div>
 ```
 ```{raw} html
 <iframe class="m42-frame" title="Compute random-test volume and pose count" src="../_static/interactive/module-4.2/population-calculator.html" height="1100" loading="lazy" style="width:100%;border:0;display:block"></iframe>
@@ -244,7 +244,7 @@ The reported suite has 12 courses: three sets of 6, 8, 10, 12 checkpoints, givin
 test_aim_fix is complementary: it selects distance-valid poses and asserts re-aiming achieves Lv3 with reported angular residual < $10^{-4}$ degrees. Aiming does not fix translation, visibility or tracking. Test both the whole verdict space and reporting regime.
 
 ```{raw} html
-<figure class="m42-figure"><img src="../_static/images/module-4.2/two-test-regimes.svg" alt="Broad equivalence and targeted aiming" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Broad equivalence and targeted aiming</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">6,480 random poses</span><p>All levels, including 0<br>Discrete AND continuous<br>Source-reported result</p></div><div class="hb-panel"><span class="hb-badge green">Distance-valid poses</span><p>Recompute aim<br>Check centering and roll<br>Different coverage goal</p></div></div><p class="hb-caption">Add exact edge cases; finite random tests cannot prove universal equivalence.</p></div>
 ```
 
 ## 9. Formal hold: when sampling happens and when verdict arrives
@@ -305,13 +305,13 @@ if self.t >= ev["end"]:
 ~~~
 
 ```{raw} html
-<figure class="m42-figure"><img src="../_static/images/module-4.2/sample-reducer.svg" alt="What happens on each judge tick" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">What happens on each judge tick</div><div class="m12-steps"><div class="m12-step"><b class="blue">Sample</b><br><span class="hb-caption">Last nav</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Grade</b><br><span class="hb-caption">Evaluate pose</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="red">Reduce</b><br><span class="hb-caption">min(level)</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Diagnose</b><br><span class="hb-caption">max d, ang</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Deliver</b><br><span class="hb-caption">At fire time</span></div></div><p class="hb-caption">Discrete samples, not guaranteed continuous observation.</p></div>
 ```
 
 Five sample levels: [3,3,2,3,3]. Running minimum: [3,3,2,2,2]. Worst distance and worst angle can occur at different samples. HOLDS maxima are diagnostics, not necessarily one worst pose or a guarantee about unsampled times.
 
 ```{raw} html
-<figure class="m42-figure"><img src="../_static/images/module-4.2/worst-sample.svg" alt="A later perfect sample cannot undo an earlier demotion" loading="lazy"></figure>
+<div class="hb-card hb-center"><div class="hb-title">A later perfect sample cannot undo an earlier demotion</div><span class="hb-badge red" style="font-size:1rem;padding:6px 14px">Samples: Lv3 → Lv3 → Lv2 → Lv3 → Lv3 ⇒ Final = Lv2</span><p class="hb-caption">The maximum distance and angle may be observed at different ticks.</p></div>
 ```
 
 At 30 Hz for 1 s there are about 30 intervals; a teaching sampler including both endpoints has 31 samples. The actual code uses self.t + 1/30, so jitter, endpoint ordering, stale nav and mixed clocks change the observed count. The source reports 22–27 web samples and attributes this to mixed clocks; confirm with actual timestamps.
@@ -376,7 +376,7 @@ $$
 Spare margin ≈2.396°. This simplified orientation ledger does not exactly bound centering as translation changes the sightline. Check both angular metrics.
 
 ```{raw} html
-<figure class="m42-figure"><img src="../_static/images/module-4.2/angular-ledger.svg" alt="Simple angular ledger: 7.60° &lt; 10°" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Simple angular ledger: 7.60° &lt; 10°</div><div class="m12-barlabel"><span>Initial angle bound</span><b>6.00°</b></div><div class="m12-track"><div style="background:#2563eb;width:60.00%"></div></div><div class="m12-barlabel"><span>Bound + drift</span><b>7.60°</b></div><div class="m12-track"><div style="background:#16a34a;width:76.04%"></div></div><div class="m12-barlabel"><span>Lv3 example limit</span><b>10.00°</b></div><div class="m12-track"><div style="background:#dc2626;width:100.00%"></div></div><p class="hb-caption">Orientation-only drift illustration; sightline changes also affect centering.</p></div>
 ```
 ```{raw} html
 <iframe class="m42-frame" title="Compute a simplified angular drift budget" src="../_static/interactive/module-4.2/angular-calculator.html" height="1100" loading="lazy" style="width:100%;border:0;display:block"></iframe>
@@ -397,7 +397,7 @@ Threshold/noise ratios are not probability guarantees. A momentary low speed cou
 In source-reported S6, recovery left angular velocity, roll changed 14° during the hold and goal received Lv2. Adding angular-speed check helps prevent that mechanism. Stationary translation does not imply stationary attitude.
 
 ```{raw} html
-<figure class="m42-figure"><img src="../_static/images/module-4.2/spin-risk.svg" alt="Translation may be still while attitude drifts" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Translation may be still while attitude drifts</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge green">Translation</span><p>Velocity near zero<br>Position test passes</p></div><div class="hb-panel"><span class="hb-badge red">Rotation</span><p>Angular rate remains<br>Roll may drift 14° (reported S6)</p></div></div><p class="hb-caption">Both linear and angular slow conditions are needed for settled reporting.</p></div>
 ```
 ```{raw} html
 <iframe class="m42-frame" title="Check settled-report predicates" src="../_static/interactive/module-4.2/stillness-calculator.html" height="1350" loading="lazy" style="width:100%;border:0;display:block"></iframe>
@@ -431,13 +431,13 @@ if tau >= self.leg.duration - 0.5 and tau_rot >= self.leg.duration - 0.5:
 ~~~
 
 ```{raw} html
-<figure class="m42-figure"><img src="../_static/images/module-4.2/report-gate.svg" alt="Source report gate is a conjunction" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Source report gate is a conjunction</div><div class="m12-steps"><div class="m12-step"><b class="blue">Progress</b><br><span class="hb-caption">Both axes</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Safe grade</b><br><span class="hb-caption">50 mm / 6°</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Slow</b><br><span class="hb-caption">Lin + ang</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">No pending</b><br><span class="hb-caption">1 request</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Dwell</b><br><span class="hb-caption">0.3 s</span></div></div><p class="hb-caption">Freshness, validity, and all required fields must be verified in production.</p></div>
 ```
 
 Translation/rotation progress, grade/margins, both slow checks, no pending request, and dwell must agree. The displayed reset is inside the outer progress block; verify handling of progress becoming false or stale samples too. A robust implementation requires consistent fresh navigation, usable required metrics and monotone elapsed time.
 
 ```{raw} html
-<figure class="m42-figure"><img src="../_static/images/module-4.2/pending-state.svg" alt="One request awaiting evaluation" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">One request awaiting evaluation</div><div class="m12-steps"><div class="m12-step"><b class="green">Ready</b><br><span class="hb-caption">Send report</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Pending</b><br><span class="hb-caption">No duplicate</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">Judge hold</b><br><span class="hb-caption">Track state</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Verdict</b><br><span class="hb-caption">Match ID</span></div></div><p class="hb-caption">Rejection and completion must follow the supported protocol.</p></div>
 ```
 
 A report is asynchronous; preserve pending state and correlate its verdict to the correct checkpoint.
@@ -459,7 +459,7 @@ return None, spec
 ~~~
 
 ```{raw} html
-<figure class="m42-figure"><img src="../_static/images/module-4.2/judge-guards.svg" alt="Flowchart of the judge pre-evaluation request validation checks" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Pre-evaluation request checks</div><div class="hb-grid3"><div class="hb-panel"><span class="hb-badge blue">Mission</span><p>Started?<br>Not finished?</p></div><div class="hb-panel"><span class="hb-badge orange">Checkpoint</span><p>Known ID?<br>Not already passed?</p></div><div class="hb-panel"><span class="hb-badge green">Accepted</span><p>Begin async hold<br>Not yet a grade</p></div></div><p class="hb-caption">Illustrative local dry_run guards from supplied source.</p></div>
 ```
 
 None, spec is described as accepted for asynchronous holding, not success. The source retry logic matches strings including 'already' and 'not started'. Do not blindly retry duplicate/finished requests; a not-started result may become resolvable after correct startup depending on protocol. Unknown IDs require verification.
@@ -478,7 +478,7 @@ else:
 ~~~
 
 ```{raw} html
-<figure class="m42-figure"><img src="../_static/images/module-4.2/goal-gate.svg" alt="Goal acceptance has two prerequisites" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Goal acceptance has two prerequisites</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Goal-level check</span><p>Positive level<br>Not outside outer band</p></div><div class="hb-panel"><span class="hb-badge green">Checkpoint check</span><p>Every ID in reports<br>Presence is not Lv3</p></div></div><p class="hb-caption">All-perfect bonus is a distinct condition; verify actual scoring rules.</p></div>
 ```
 
 Presence in reports is not the same as Lv3. Goal acceptance, all-perfect bonus, goal grade and score are distinct. A Lv2 checkpoint does not automatically prevent goal validation. Check actual bonus rules before costing a demotion.
@@ -502,7 +502,7 @@ Here cen and roll stand for values obtained from the evaluation in the abbreviat
 <figure class="m42-figure"><img src="../_static/images/module-4.2/reference-actual.svg" alt="The reference can be safe while the robot is not" loading="lazy"></figure>
 ```
 ```{raw} html
-<figure class="m42-figure"><img src="../_static/images/module-4.2/overlap-budget.svg" alt="Overlap uses the same initial reference envelope" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Overlap uses the same initial reference envelope</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge green">Settled report</span><p>50 mm / 6° guard<br>Typical target centre</p></div><div class="hb-panel"><span class="hb-badge orange">Pending reference</span><p>50 mm / 6° limit<br>Actual tracking may differ</p></div></div><p class="hb-caption">Both limits match in supplied settings; not a guarantee of actual pose.</p></div>
 ```
 
 Actual distance can be bounded by reference norm + tracking error norm if these are credible bounds in the same frame. Example: 50 mm + 57 mm directly outward =107 mm. Opposite directions differ. Never substitute a permitted reference for actual nav.
@@ -514,10 +514,10 @@ Actual distance can be bounded by reference norm + tracking error norm if these 
 First-report decision-to-end is longer. At 50 mm, 10 mm/s and no pulse: 50+10(.1+4)=91 mm. Just 9 mm spare, versus 36 mm normal. The source-reported choice OVERLAP_FIRST=False keeps the reference near the checkpoint until first evaluation is returned rather than advancing it.
 
 ```{raw} html
-<figure class="m42-figure"><img src="../_static/images/module-4.2/first-margin.svg" alt="Longer first-report exposure consumes margin" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Longer first-report exposure consumes margin</div><div class="m12-barlabel"><span>Normal drift bound</span><b>64 mm</b></div><div class="m12-track"><div style="background:#16a34a;width:64.00%"></div></div><div class="m12-barlabel"><span>First drift bound</span><b>91 mm</b></div><div class="m12-track"><div style="background:#d97706;width:91.00%"></div></div><div class="m12-barlabel"><span>Lv3 limit</span><b>100 mm</b></div><div class="m12-track"><div style="background:#dc2626;width:100.00%"></div></div><p class="hb-caption">Initial 50 mm, speed 10 mm/s, nav age 0.1 s, no pulse.</p></div>
 ```
 ```{raw} html
-<figure class="m42-figure"><img src="../_static/images/module-4.2/park-vs-overlap.svg" alt="Two policies while evaluation is pending" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Two policies while evaluation is pending</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge green">Hold at checkpoint</span><p>Reference stays near centre<br>More distance margin</p></div><div class="hb-panel"><span class="hb-badge orange">Advance reference</span><p>May save time<br>Tracking error eats margin</p></div></div><p class="hb-caption">The supplied policy disables first-report overlap.</p></div>
 ```
 
 ## 16. Moving through the zone (S8): derive the geometry
@@ -564,7 +564,7 @@ Lateral offset $b$ reduces sphere half-width along the path to $h=\sqrt{R^2-b^2}
 ## 17. Fairness: what belongs on the mission side?
 
 ```{raw} html
-<figure class="m42-figure"><img src="../_static/images/module-4.2/data-boundary.svg" alt="Mission inputs must be authorized" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Mission inputs must be authorized</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge green">Allowed per notes</span><p>Navigation &amp; course data<br>Connection bookkeeping<br>Verify current rules</p></div><div class="hb-panel"><span class="hb-badge red">Do not access</span><p>Hidden simulator truth<br>Private disturbance state<br>Unauthorized diagnostics</p></div></div><p class="hb-caption">An observed flag is not an authorization policy.</p></div>
 ```
 
 The notes distinguish allowed navigation, course JSON and connection bookkeeping from hidden simulator truth and private disturbances. The local scorer uses allowed inputs. C1 is a source-reported observation about a particular Illegal flag in a test configuration; **not proof of all possible enforcement or permission**. Absence of a flag never authorizes hidden-state access. Follow current official rules and approved APIs. Offline permitted judge tests use synthetic fixtures independently of the live mission. Do not query hidden state, private diagnostics, or report fictitious checkpoints.
@@ -574,13 +574,13 @@ The notes distinguish allowed navigation, course JSON and connection bookkeeping
 The supplied notes describe overlap in v2.3 and first-report overlap in v2.4. The first hold samples 3–4 s after report; the advancing reference can sit at the 50 mm bound, leaving less margin for disturbance. Source-reported hard-stop (without pulses) worst was 72 mm / 8.2°, smooth ramp 27 mm / 5.8°. These are specific maxima, not universal bounds. Adopted setting reportedly disabled overlap during first pending evaluation.
 
 ```{raw} html
-<figure class="m42-figure"><img src="../_static/images/module-4.2/stop-vs-ramp.svg" alt="Reported worst distance with no pulses" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Reported worst distance with no pulses</div><div class="m12-barlabel"><span>Hard stop</span><b>72 mm</b></div><div class="m12-track"><div style="background:#dc2626;width:72.00%"></div></div><div class="m12-barlabel"><span>Smooth ramp</span><b>27 mm</b></div><div class="m12-track"><div style="background:#16a34a;width:27.00%"></div></div><div class="m12-barlabel"><span>Illustrative Lv3 limit</span><b>100 mm</b></div><div class="m12-track"><div style="background:#2563eb;width:100.00%"></div></div><p class="hb-caption">Source-reported maxima; angles 8.2° and 5.8°, not universal bounds.</p></div>
 ```
 
 Later S9 reports +0.24 point mean for first-overlap, 198/200 perfect versus 199/200 with hold. Point estimates of imperfect-run risk: 1% vs 0.5%. One extra failure in a 200-run trial does not determine true probabilities exactly.
 
 ```{raw} html
-<figure class="m42-figure"><img src="../_static/images/module-4.2/perfect-run-rates.svg" alt="Reported S9 perfect-run counts (200 each)" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Reported S9 perfect-run counts (200 each)</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge green">Hold first</span><p>199 perfect / 200<br>1 imperfect (0.5%)<br>Baseline</p></div><div class="hb-panel"><span class="hb-badge orange">Overlap first</span><p>198 perfect / 200<br>2 imperfect (1.0%)<br>+0.24 pt reported mean</p></div></div><p class="hb-caption">One extra failure = +0.5 percentage points.</p></div>
 ```
 
 If a failure costs 10 checkpoint base points AND 30 base all-perfect bonus points, at multiplier ≈1.47 the conditional cost is 40×1.47=58.8≈59 points. Extra expected cost is (.010−.005)×59=.295 points/run. **If +.24 is gross benefit before incremental failure cost**, net benefit = .24−.295=−.055 points/run (the source's illustrative arithmetic).
@@ -588,7 +588,7 @@ If a failure costs 10 checkpoint base points AND 30 base all-perfect bonus point
 **Avoid double-counting.** If +.24 was the observed mean already including failures, as S9 wording suggests, subtracting the penalty again is invalid. The observed mean advantage remains +.24; rejection follows the reliability constraint, not established inferiority on expectation. Check whether the mean was conditional, actual bonus rules and paired seeds.
 
 ```{raw} html
-<figure class="m42-figure"><img src="../_static/images/module-4.2/risk-arithmetic.svg" alt="A cost example is not automatically a net mean" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">A cost example is not automatically a net mean</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge orange">If +0.24 is gross</span><p>Incremental risk × cost<br>0.005 × 59 = 0.295<br>Net = −0.055 pt</p></div><div class="hb-panel"><span class="hb-badge green">If +0.24 is observed</span><p>Already includes failures<br>Do not subtract again<br>Reliability can still reject</p></div></div><p class="hb-caption">Assumes a 59-point conditional failure cost; verify actual score rules.</p></div>
 ```
 ```{raw} html
 <iframe class="m42-frame" title="Distinguish gross benefit from observed mean" src="../_static/interactive/module-4.2/risk-calculator.html" height="1500" loading="lazy" style="width:100%;border:0;display:block"></iframe>
@@ -603,7 +603,7 @@ $$
 At .005: 4.889%; at .010: 9.562%. A single 59-point loss reduces the ten-run average by 5.9. Independence is illustrative; shared conditions may correlate outcomes.
 
 ```{raw} html
-<figure class="m42-figure"><img src="../_static/images/module-4.2/round-risk.svg" alt="Probability of ≥1 failure in 10 independent runs" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Probability of ≥1 failure in 10 independent runs</div><div class="m12-barlabel"><span>p = 0.5% per run</span><b>4.89%</b></div><div class="m12-track"><div style="background:#16a34a;width:40.74%"></div></div><div class="m12-barlabel"><span>p = 1.0% per run</span><b>9.56%</b></div><div class="m12-track"><div style="background:#d97706;width:79.68%"></div></div><p class="hb-caption">Illustrative independent constant-risk model, not a competition prediction.</p></div>
 ```
 
 The source's acceptance rule combines improvement in mean, no additional imperfect runs or hand-backs, and worst-pose margins. A mean-only rule misses the reliability constraint. Reported W13 v5.0 MPC result 203.51 pt is an isolated score, not proof of this policy.
@@ -611,7 +611,7 @@ The source's acceptance rule combines improvement in mean, no additional imperfe
 Residual first-hold risk is source-reported ~1/200. A separate pulse-aware hold reportedly cost 1.5 pt/run to prevent 0.1 pt/run of loss. The 0.005×59 example gives .295, so do not identify these two loss models without the original event distribution. Reliability and rule compliance remain primary.
 
 ```{raw} html
-<figure class="m42-figure"><img src="../_static/images/module-4.2/acceptance-rule.svg" alt="Accept mean improvement only with reliability" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Accept mean improvement only with reliability</div><div class="hb-grid3"><div class="hb-panel"><span class="hb-badge blue">Mean</span><p>Higher score</p></div><div class="hb-panel"><span class="hb-badge orange">Reliability</span><p>No extra imperfect runs<br>No extra hand-backs</p></div><div class="hb-panel"><span class="hb-badge green">Margins</span><p>Worst pose acceptable<br>Verified constraints</p></div></div><p class="hb-caption">All three are required in the source-reported selection policy.</p></div>
 ```
 
 ## 19. Six practical labs — attempt before revealing
@@ -685,10 +685,10 @@ Answer before revealing; calculations are examples, not official mission verific
 | Fly-through | Planned moving trajectory satisfying evaluation constraints. |
 | Acceptance rule | Joint score, reliability and margin requirements. |
 
-## 22. Bridge to Module 4.3 — judge link race and startup
+## 22. Bridge to Module 1.7 — judge link race and startup
 
 ```{raw} html
-<figure class="m42-figure"><img src="../_static/images/module-4.2/next-link.svg" alt="Registration alone is not application readiness" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Registration alone is not application readiness</div><div class="m12-steps"><div class="m12-step"><b class="blue">Registered</b><br><span class="hb-caption">ROS discovery</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Connected</b><br><span class="hb-caption">Transport up?</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Mission state</b><br><span class="hb-caption">Started?</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Report</b><br><span class="hb-caption">Delivered</span></div></div><p class="hb-caption">Module 1.7: distinguish discovery from readiness.</p></div>
 ```
 
 The W1 Very hard teaser: judge reportedly registered 2.4 s before start, but the gate confirmed connection 1.8 s after start. This is a 4.2 s interval. Registration does not necessarily prove a transport connection or application readiness. Next we distinguish discovery, transport and mission state: how can a registered node still fail to receive/process the first correctly timed request?

@@ -1,10 +1,10 @@
 # Module 1.5 — Checkpoint Anatomy and the Three Measurements
 
-**Lesson 17 · Master track · 90–120 minutes · Start of Part 4**
+**Lesson 17 · Master track · 90–120 minutes · Part 1: Foundations**
 
 The robot may fly exactly where we asked it to fly, yet receive a lower checkpoint grade. Why? Because arriving at a location, accurately aiming a camera, and keeping the camera's roll aligned are three different requirements. This module connects the physical measurements from Part 2 to the grading logic in scorer.py.
 
-**Prerequisites:** Modules 2.3–2.5 (vectors, quaternions, aiming) and 3.1 (ROS services). We will read the supplied excerpts of scorer.py, the geometry helpers and the course-loading contract. The actual repository, course payloads, judge implementation and run logs were not supplied; the original notes are kept in reference/original-module-4.1.txt. All specific project observations below are source-reported, not independent inspection of the official judge.
+**Prerequisites:** Module 1.4 (ROS services) and Part 2, Modules 2.3–2.5 (vectors, quaternions, aiming). We will read the supplied excerpts of scorer.py, the geometry helpers and the course-loading contract. The actual repository, course payloads, judge implementation and run logs were not supplied; the original notes are kept in reference/original-module-4.1.txt. All specific project observations below are source-reported, not independent inspection of the official judge.
 
 **By the end you should be able to:**
 
@@ -25,7 +25,7 @@ Imagine participating in a photography competition. The examiner puts a mark on 
 The judge asks three separate questions. Did you stand on the prescribed mark? Is the subject centered? Is the camera twisted sideways compared with the required orientation?
 
 ```{raw} html
-<figure class="m41-figure"><img src="../_static/images/module-4.1/three-exams.svg" alt="One checkpoint, three separate tests" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">One checkpoint, three separate tests</div><div class="hb-grid3"><div class="hb-panel"><span class="hb-badge blue">Distance</span><p>Hover centre error<br>Metres<br>Not marker distance</p></div><div class="hb-panel"><span class="hb-badge green">Centering</span><p>Camera points at target<br>Degrees<br>Forward vs sightline</p></div><div class="hb-panel"><span class="hb-badge orange">Roll</span><p>Twist about sightline<br>Degrees<br>Reference alignment</p></div></div><p class="hb-caption">The final grade depends on every required metric.</p></div>
 ```
 
 The robot performs a similar task in 3D microgravity. It must place its centre at the checkpoint's target position, aim its camera at the marker, and match the required twist alignment. These are geometric criteria. The analogue of a level horizon is the desired roll reference, not necessarily the station floor, because the robot is free to rotate in three dimensions.
@@ -99,7 +99,7 @@ A checkpoint is a data structure describing the desired geometry **and** its rub
 In this JSON example, the quaternion is shown in **xyzw** order (identity). The supplied lesson does not establish the actual serialized quaternion convention; inspect geometry.py and the API before ingesting real data. In the math and offline teaching calculators we explicitly use **wxyz** (identity = (1,0,0,0)) and a body-to-world active rotation. Convert at the boundary if needed, not halfway through a calculation.
 
 ```{raw} html
-<figure class="m41-figure"><img src="../_static/images/module-4.1/json-anatomy.svg" alt="Read checkpoint fields as physical quantities" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Read checkpoint fields as physical quantities</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">checkpoint_id</span><p>Identify checkpoint to report<br>position → desired centre c</p></div><div class="hb-panel"><span class="hb-badge green">marker_pose</span><p>position → visual target m<br>Not hover point</p></div><div class="hb-panel"><span class="hb-badge orange">score_bands</span><p>Distance threshold / level<br>Units: m</p></div><div class="hb-panel"><span class="hb-badge blue">attitude</span><p>quaternion → q*<br>centering_bands, roll_bands (deg)</p></div></div><p class="hb-caption">Illustrative schema matching the supplied excerpt; verify exact serialization.</p></div>
 ```
 
 The checkpoint ID connects geometry, grading and reporting. The position specifies the desired hover centre (not the marker). marker_pose gives the marker position; attitude includes the target quaternion and angular bands. The supplied scorer reads the distance list under score_bands. The exact structure and units must be validated against the version you actually use.
@@ -109,7 +109,7 @@ The checkpoint ID connects geometry, grading and reporting. The position specifi
 The course-loading workflow retrieves checkpoint definitions through the mission API (the notes refer to /mission/get_checkpoints and user_template.py::__load_course). The course includes metric-specific thresholds. We should not assume all checkpoints use identical numbers.
 
 ```{raw} html
-<figure class="m41-figure"><img src="../_static/images/module-4.1/rubric-envelope.svg" alt="Course service supplies geometry and grading rubric" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Course service supplies geometry and grading rubric</div><div class="m12-steps"><div class="m12-step"><b class="blue">Mission API</b><br><span class="hb-caption">Checkpoint list</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Course loader</b><br><span class="hb-caption">Resolve fields</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Spec</b><br><span class="hb-caption">c, m, q* + bands</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">Scorer</b><br><span class="hb-caption">Estimated pose</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Grade</b><br><span class="hb-caption">Minimum</span></div></div><p class="hb-caption">Do not hard-code official thresholds from the teaching defaults.</p></div>
 ```
 
 Throughout this lesson we use the default example:
@@ -122,13 +122,13 @@ Throughout this lesson we use the default example:
 | 0 | >0.30 m | >30° | >30° |
 
 ```{raw} html
-<figure class="m41-figure"><img src="../_static/images/module-4.1/distance-bands.svg" alt="Default illustrative distance thresholds" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Default illustrative distance thresholds</div><div style="display:flex;border-radius:6px;overflow:hidden;border:1px solid var(--hb-border)"><div style="flex:1;background:#16a34a;color:#fff;text-align:center;font-weight:700;padding:10px 4px;font-size:.95rem">Lv3</div><div style="flex:1;background:#2563eb;color:#fff;text-align:center;font-weight:700;padding:10px 4px;font-size:.95rem">Lv2</div><div style="flex:1;background:#d97706;color:#fff;text-align:center;font-weight:700;padding:10px 4px;font-size:.95rem">Lv1</div><div style="flex:1;background:#dc2626;color:#fff;text-align:center;font-weight:700;padding:10px 4px;font-size:.95rem">0</div></div><div style="display:flex;justify-content:space-between;font-size:.82rem;color:var(--hb-muted);margin-top:5px"><span>0</span><span>.10</span><span>.20</span><span>.30</span><span>metres</span></div><p class="hb-caption">Threshold endpoints belong to the band on their left; failure extends beyond 0.30 m.</p></div>
 ```
 
 The first band whose threshold is **greater than or equal to** the measurement is selected from thresholds sorted numerically ascending. For these distance bands, 0.1000 m is Lv3, 0.1001 m is Lv2, and 0.3001 m is 0. These are ideal arithmetic comparisons. Floating-point roundoff and estimation uncertainty require deliberate boundary handling and an operational margin, not arbitrary rounding up.
 
 ```{raw} html
-<figure class="m41-figure"><img src="../_static/images/module-4.1/angle-bands.svg" alt="Default illustrative angular thresholds" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Default illustrative angular thresholds</div><div style="display:flex;border-radius:6px;overflow:hidden;border:1px solid var(--hb-border)"><div style="flex:1;background:#16a34a;color:#fff;text-align:center;font-weight:700;padding:10px 4px;font-size:.95rem">Lv3</div><div style="flex:1;background:#2563eb;color:#fff;text-align:center;font-weight:700;padding:10px 4px;font-size:.95rem">Lv2</div><div style="flex:1;background:#d97706;color:#fff;text-align:center;font-weight:700;padding:10px 4px;font-size:.95rem">Lv1</div><div style="flex:1;background:#dc2626;color:#fff;text-align:center;font-weight:700;padding:10px 4px;font-size:.95rem">0</div></div><div style="display:flex;justify-content:space-between;font-size:.82rem;color:var(--hb-muted);margin-top:5px"><span>0</span><span>10</span><span>20</span><span>30</span><span>degrees</span></div><p class="hb-caption">Used separately for centering and roll in examples; actual course bands may differ.</p></div>
 ```
 
 ```{raw} html
@@ -165,7 +165,7 @@ If error along x, y, z is 0.06 m each, the total distance is $\sqrt3(0.06)=0.103
 <iframe class="m41-frame" title="Euclidean 3D distance to checkpoint centre" src="../_static/interactive/module-4.1/distance-calculator.html" height="950" loading="lazy" style="width:100%;border:0;display:block"></iframe>
 ```
 
-Distance is to the prescribed hovering point, not to the wall or the marker. It also is not skin-to-wall clearance (Module 3.6). A high distance grade does not imply a collision-free location or time-stable hold.
+Distance is to the prescribed hovering point, not to the wall or the marker. It also is not skin-to-wall clearance (Part 5, Module 5.3). A high distance grade does not imply a collision-free location or time-stable hold.
 
 ## 5. Metric 2 — Centering: is the camera looking at the marker?
 
@@ -273,7 +273,7 @@ $$
 If sightline is (1,0,0), twist(q)=25°, twist(q*)=5°. Difference 20°, so roll error = 20° (Lv2 at the default inclusive boundary, subject to numerical roundoff). Centering remains 0° in this pure roll example.
 
 ```{raw} html
-<figure class="m41-figure"><img src="../_static/images/module-4.1/quaternion-roll.svg" alt="Pure roll around +X: subtract target twist" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Pure roll around +X: subtract target twist</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Actual +25°</span><p>q = (0.976296, 0.216440, 0, 0)<br>twist = 25°</p></div><div class="hb-panel"><span class="hb-badge green">Target +5°</span><p>q* = (0.999048, 0.043619, 0, 0)<br>twist = 5°</p></div></div><p class="hb-caption">Roll error = |wrap(25° − 5°)| = 20° (wxyz convention).</p></div>
 ```
 
 ```{raw} html
@@ -312,7 +312,7 @@ $$
 For actual roll 359°, target 1°, raw difference = +358°; wrap = −2°, absolute = 2°. Reversing actual/target gives +2° wrapped and the same absolute error. q and −q represent the same rotation; projected atan2 twist may differ by 360°, so wrapping resolves the representation difference when projection is nonsingular.
 
 ```{raw} html
-<figure class="m41-figure"><img src="../_static/images/module-4.1/wrap-examples.svg" alt="A half-open interval of signed angles" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">A half-open interval of signed angles</div><div class="wy-table-responsive"><table style="width:100%;border-collapse:collapse;font-size:.9rem"><thead><tr><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Input (°)</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Wrapped (°)</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Interpretation</th></tr></thead><tbody><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">350</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">−10</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">10° backward</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">−190</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">170</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">170° forward</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">180</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">−180</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">Boundary convention</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">−358</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">2</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">Two degrees forward</td></tr></tbody></table></div><p class="hb-caption">Wrap to [−180°, 180°), then take magnitude for roll error.</p></div>
 ```
 
 ```{raw} html
@@ -328,7 +328,7 @@ The teaching example uses wxyz order and +X forward. c=(0,0,0), m=(0.50,0,0), p=
 - Both projected twists are 0°, roll=0° → Lv3.
 
 ```{raw} html
-<figure class="m41-figure"><img src="../_static/images/module-4.1/pose-flow.svg" alt="From a reported pose to three geometric measurements" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">From a reported pose to three geometric measurements</div><div class="m12-steps"><div class="m12-step"><b class="blue">p and c</b><br><span class="hb-caption">Euclidean norm</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">q and m−p</b><br><span class="hb-caption">Forward dot view</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">q and q*</b><br><span class="hb-caption">Twists + wrap</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">Bands</b><br><span class="hb-caption">Classify each</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Final</b><br><span class="hb-caption">Minimum</span></div></div><p class="hb-caption">All coordinates in a consistent frame; angular metrics assume valid inputs.</p></div>
 ```
 
 The final grade is Lv2 under default bands. Try the pose-based calculator below. It accepts c, m, p, q and q* explicitly via separate coordinate fields, normalizes each quaternion, computes forward and world view, then evaluates all three metrics with the illustrative bands. It is not the official geometry.py or judge.
@@ -348,13 +348,13 @@ $$
 If any participates at level 0, the minimum is already 0. If a criterion is legitimately disabled or absent per verified rules, the supplied code uses the minimum of participating grades instead. Missing or invalid data must not silently disable a required criterion in a hardened system.
 
 ```{raw} html
-<figure class="m41-figure"><img src="../_static/images/module-4.1/weakest-link.svg" alt="The lowest participating grade determines the result" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">The lowest participating grade determines the result</div><div class="hb-grid3"><div class="hb-panel"><span class="hb-badge green">Distance</span><p>Lv3</p></div><div class="hb-panel"><span class="hb-badge orange">Centering</span><p>Lv2 → sets Final</p></div><div class="hb-panel"><span class="hb-badge green">Roll</span><p>Lv3</p></div></div><p class="hb-caption">Final = Lv2. Not an average; raising an already higher grade may not change the result.</p></div>
 ```
 
 Think of a chain. Two strong links do not make the chain strong if one link is weak. Improving a grade that is already above the minimum may make no difference. Improve the bottleneck, then check the other criteria again.
 
 ```{raw} html
-<figure class="m41-figure"><img src="../_static/images/module-4.1/weakest-chain.svg" alt="A chain is limited by its weakest required link" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">A chain is limited by its weakest required link</div><div class="m12-steps"><div class="m12-step"><b class="green">Distance</b><br><span class="hb-caption">Lv3</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="red">Roll</b><br><span class="hb-caption">Lv0 — broken link</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Centering</b><br><span class="hb-caption">Lv3</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="red">Final</b><br><span class="hb-caption">Minimum = 0</span></div></div><p class="hb-caption">A failed required metric is not rescued by two perfect ones.</p></div>
 ```
 
 Consider five states with the defaults:
@@ -368,7 +368,7 @@ Consider five states with the defaults:
 | E — invalid roll grade | 0.08 m | 8° | 35° | 3,3,0 | 0 |
 
 ```{raw} html
-<figure class="m41-figure"><img src="../_static/images/module-4.1/scenario-table.svg" alt="Five pose scenarios under the illustrative rubric" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Five pose scenarios under the illustrative rubric</div><div class="wy-table-responsive"><table style="width:100%;border-collapse:collapse;font-size:.9rem"><thead><tr><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">State</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">D</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">C</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">R</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Final</th></tr></thead><tbody><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">A — perfect</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">3</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">3</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">3</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);color:var(--hb-green);font-weight:700;">Lv3</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">B — drift</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">2</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">3</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">3</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);color:var(--hb-red);font-weight:700;">Lv2</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">C — nominal aim</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">3</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">2</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">3</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);color:var(--hb-red);font-weight:700;">Lv2</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">D — bad roll</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">3</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">3</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">1</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">Lv1</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">E — failed roll</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">3</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">3</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">0</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">0</td></tr></tbody></table></div><p class="hb-caption">Grades only; point conversion requires a separate authorized rule table.</p></div>
 ```
 
 D is not rescued by good distance and centering. E scores level 0 even though two metrics are Lv3. If both D and C are level 2, improving only D to 3 leaves final level 2.
@@ -396,7 +396,7 @@ Use a pointing quaternion and choose the appropriate twist about this ray to mat
 In a teaching construction, first rotate body +X to the normalized sight vector (choose a deterministic perpendicular axis for the exact-opposite case). Compute the target's twist about that same view axis and the pointing quaternion's current twist. Apply their wrapped difference as a world-axis rotation around the sightline. This retains forward direction because rotation about the sightline leaves the sightline unchanged. When twists are nonsingular and conventions match, it matches the source formula. Validate actual aim_from_here implementation, mounting, target visibility, controller orientation limits and exact judge metric.
 
 ```{raw} html
-<figure class="m41-figure"><img src="../_static/images/module-4.1/aim-pipeline.svg" alt="Ideal geometric aim-from-here construction" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Ideal geometric aim-from-here construction</div><div class="m12-steps"><div class="m12-step"><b class="blue">Current est.</b><br><span class="hb-caption">p_est</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Sight axis</b><br><span class="hb-caption">normalize m−p</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">Point</b><br><span class="hb-caption">+X → sight</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Twist</b><br><span class="hb-caption">Match q* twist</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Command</b><br><span class="hb-caption">Desired q</span></div></div><p class="hb-caption">Requires nonsingular twists, consistent conventions, visibility, and tracking.</p></div>
 ```
 
 ```{raw} html
@@ -406,7 +406,7 @@ In a teaching construction, first rotate body +X to the normalized sight vector 
 This corrects C's **grade** ideally from (3,2,3) to (3,3,3), not its physical position to scenario A. It cannot repair 0.15 m distance drift; that still caps the grade at Lv2. It cannot guarantee actual centering or roll from delayed/biased/noisy estimated position, imperfect attitude tracking, actuator limits or a singular target twist. The source's statement that aim_from_here makes both attitude metrics zero is an ideal kinematic goal, not an operational guarantee.
 
 ```{raw} html
-<figure class="m41-figure"><img src="../_static/images/module-4.1/aim-caveat.svg" alt="Ideal geometry is not guaranteed actual performance" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Ideal geometry is not guaranteed actual performance</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge green">Ideal reference</span><p>Point exactly at marker<br>Match desired twist<br>Distance unchanged</p></div><div class="hb-panel"><span class="hb-badge orange">Actual robot</span><p>Delayed noisy nav<br>Finite tracking error<br>Limits and disturbances</p></div></div><p class="hb-caption">Local estimated grade is not necessarily the judge grade.</p></div>
 ```
 
 ## 11. The parser: why several keys appear to mean the same thing
@@ -414,7 +414,7 @@ This corrects C's **grade** ideally from (3,2,3) to (3,3,3), not its physical po
 A course can contain slightly different JSON vocabulary depending on producers, versions or compatibility layers. The supplied lesson attributes this to API evolution and several simulator nodes (generate_objects.py, krpc_api_node, judge.py). That is a plausible explanation, but the actual release history is not included or independently verified. Design a parser for documented aliases, not arbitrary typos.
 
 ```{raw} html
-<figure class="m41-figure"><img src="../_static/images/module-4.1/alias-map.svg" alt="Threshold aliases depend on the metric" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Threshold aliases depend on the metric</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Distance key: radius</span><p>radius → margin → distance<br>threshold is not a fallback<br>Example: 0.10 m</p></div><div class="hb-panel"><span class="hb-badge green">Angular key: angle</span><p>angle → margin → threshold<br>distance is not a fallback<br>Example: 10°</p></div></div><p class="hb-caption">Level aliases: level → score → point → points.</p></div>
 ```
 
 Read the actual _bands excerpt carefully. It has a **metric-dependent** threshold cascade:
@@ -430,7 +430,7 @@ The narrative mentions radius, margin, threshold and distance together. In the p
 A direct lookup b["radius"] can raise KeyError if absent. A cascade supplies another key when the preferred key is missing. Note that dict.get(key, fallback) uses the fallback only when key is **absent**. If radius exists with None, it returns None rather than the margin value. Conflicting aliases are not checked by the source cascade.
 
 ```{raw} html
-<figure class="m41-figure"><img src="../_static/images/module-4.1/alias-cascade.svg" alt="A key with None is different from an absent key" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">A key with None is different from an absent key</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge green">Absent radius</span><p>{&quot;margin&quot;: 0.2}<br>Fallback → 0.2<br>Conversion succeeds</p></div><div class="hb-panel"><span class="hb-badge red">Present radius = None</span><p>{&quot;radius&quot;: null, &quot;margin&quot;: 0.2}<br>get returns None<br>float(None) raises TypeError</p></div></div><p class="hb-caption">The source skips that row; strict parsing should diagnose invalid/conflicting aliases.</p></div>
 ```
 
 ~~~python
@@ -457,11 +457,11 @@ def _bands(objs, key):
 Read the steps in execution order: ensure list, skip non-dictionary rows, choose aliases, convert types, skip caught bad rows, then sort by threshold. Example: [{"margin":"0.20","score":"2"},{"radius":0.10,"level":3},{"distance":0.30,"points":1}] becomes [(0.10,3),(0.20,2),(0.30,1)]. The unsorted input is acceptable to this excerpt.
 
 ```{raw} html
-<figure class="m41-figure"><img src="../_static/images/module-4.1/parser-pipeline.svg" alt="The supplied _bands function" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">The supplied _bands function</div><div class="m12-steps"><div class="m12-step"><b class="blue">List?</b><br><span class="hb-caption">Nonlist → []</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Object?</b><br><span class="hb-caption">Skip other rows</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Aliases</b><br><span class="hb-caption">Choose fields</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">Convert</b><br><span class="hb-caption">float, int</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Sort</b><br><span class="hb-caption">Ascending t</span></div></div><p class="hb-caption">TypeError/ValueError caught; not complete schema validation.</p></div>
 ```
 
 ```{raw} html
-<figure class="m41-figure"><img src="../_static/images/module-4.1/sorted-bands.svg" alt="Sort numeric thresholds before classifying" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Sort numeric thresholds before classifying</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge orange">Unsorted input</span><p>(0.20, Lv2)<br>(0.10, Lv3)<br>(0.30, Lv1)</p></div><div class="hb-panel"><span class="hb-badge green">Ascending thresholds</span><p>(0.10, Lv3)<br>(0.20, Lv2)<br>(0.30, Lv1)</p></div></div><p class="hb-caption">For x = 0.15 m, first threshold ≥ x is 0.20 → Lv2.</p></div>
 ```
 
 ### What defensive parsing does not guarantee
@@ -469,7 +469,7 @@ Read the steps in execution order: ensure list, skip non-dictionary rows, choose
 The try/except catches TypeError and ValueError in conversion but not all invalid input. float("nan") and float("inf") are accepted by Python. int(float("inf")) raises OverflowError, not covered by the displayed exception tuple. int(2.9) truncates to 2; int(True) is 1. Negative thresholds, duplicate thresholds, reversed grade order and partial valid lists are not expressly rejected. Parsing a malformed record may leave a valid-looking but wrong rubric, which can be worse than an explicit error.
 
 ```{raw} html
-<figure class="m41-figure"><img src="../_static/images/module-4.1/parser-edge-cases.svg" alt="Conversion success does not guarantee a valid rubric" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Conversion success does not guarantee a valid rubric</div><div class="hb-grid3"><div class="hb-panel"><span class="hb-badge red">Nonfinite</span><p>float(&quot;nan&quot;) accepted<br>float(&quot;inf&quot;) accepted<br>int(inf) can raise</p></div><div class="hb-panel"><span class="hb-badge orange">Coercion</span><p>int(2.9) → 2<br>int(True) → 1<br>Negative values</p></div><div class="hb-panel"><span class="hb-badge blue">Structure</span><p>Duplicate thresholds<br>Conflicting aliases<br>Missing band</p></div></div><p class="hb-caption">Validate finiteness, integral level, and actual schema.</p></div>
 ```
 
 A hardened parser uses the official metric alias set and explicit policy:
@@ -480,7 +480,7 @@ A hardened parser uses the official metric alias set and explicit policy:
 4. Report invalid definitions clearly; do not crash the mission loop, skip required scoring, or guess a threshold. A controlled failure/retrieval/retry or separately authorized fallback is different from pretending a checkpoint passed.
 
 ```{raw} html
-<figure class="m41-figure"><img src="../_static/images/module-4.1/strict-parser.svg" alt="A safer teaching validation policy" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">A safer teaching validation policy</div><div class="m12-steps"><div class="m12-step"><b class="blue">Shape</b><br><span class="hb-caption">List of objects</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Aliases</b><br><span class="hb-caption">Check conflict</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Types</b><br><span class="hb-caption">Finite / legal</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">Order</b><br><span class="hb-caption">Unique / monotone</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="red">Outcome</b><br><span class="hb-caption">Valid or error</span></div></div><p class="hb-caption">Teaching contract requires Lv3/2/1; official schema may differ.</p></div>
 ```
 
 The independent offline strict parser in this package accepts the exact metric-specific aliases above and requires three distinct positive bands for levels 3,2,1 as an **explicit teaching contract**. The official API may allow other valid structures; do not deploy this teaching validator unchanged until checking the schema.
@@ -529,7 +529,7 @@ class CheckpointSpec(object):
 ~~~
 
 ```{raw} html
-<figure class="m41-figure"><img src="../_static/images/module-4.1/spec-fields.svg" alt="CheckpointSpec normalizes fields into a model" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">CheckpointSpec normalizes fields into a model</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Geometry</span><p>id via aliases<br>position → c<br>marker_position → m<br>target_q → reference</p></div><div class="hb-panel"><span class="hb-badge green">Scoring rubric</span><p>distance_bands<br>centering_bands<br>roll_bands<br>Keep metric ownership explicit</p></div></div><p class="hb-caption">Normalize quaternion and types only after validating dimensions and units.</p></div>
 ```
 
 - id: accepts checkpoint_id, checkpointid or id; invalid/missing conversion can still raise.
@@ -540,7 +540,7 @@ class CheckpointSpec(object):
 - centering_bands / roll_bands: the displayed excerpt does **not** apply DEFAULT_ANGLE_BANDS even though that constant exists in the lesson. Empty lists remain empty.
 
 ```{raw} html
-<figure class="m41-figure"><img src="../_static/images/module-4.1/fallback-behavior.svg" alt="The source uses different fallback behavior by metric" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">The source uses different fallback behavior by metric</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Distance</span><p>Empty parse list<br>→ DEFAULT_DISTANCE_BANDS<br>Default explicitly applied</p></div><div class="hb-panel"><span class="hb-badge orange">Centering / roll</span><p>Empty parse list stays empty<br>DEFAULT_ANGLE_BANDS declared<br>But not used here</p></div></div><p class="hb-caption">Missing required angular bands must not silently improve an official score.</p></div>
 ```
 
 Distinguish an absent optional field from an invalid field that is required. In production, a default is appropriate only when the official schema/rules authorize it. Verify unique IDs, units, frame, data provenance, required metrics and course version before flight. Do not rely on aliases to fix upstream data silently.
@@ -578,7 +578,7 @@ def evaluate(position, q, spec, attitude_scored=True):
 The excerpt always includes distance, conditionally computes angular metrics when attitude_scored and target_q are present, and adds each angular level only when its bands are nonempty. This is why missing target or bands can yield an optimistically high **local** grade even when a real judge requires attitude.
 
 ```{raw} html
-<figure class="m41-figure"><img src="../_static/images/module-4.1/participating-metrics.svg" alt="Missing data can falsely raise a local grade" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Missing data can falsely raise a local grade</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge green">All required bands</span><p>Distance Lv3<br>Centering Lv2<br>Roll Lv3 → Final Lv2</p></div><div class="hb-panel"><span class="hb-badge red">Centering omitted</span><p>Distance Lv3<br>No centering grade added<br>Roll Lv3 → Final Lv3</p></div></div><p class="hb-caption">Illustration of source conditional aggregation, not an authorized bypass.</p></div>
 ```
 
 The flag can support distance-only modes in a local model. The source states attitude scoring is enabled in the actual competition context, but verify the actual course/rules/version rather than assuming this universally. A local mirror-scorer is a decision aid: it does not replace the judge or enforce its hold, validity or score-clock behavior.
@@ -588,7 +588,7 @@ The flag can support distance-only modes in a local model. The source states att
 Source report: early v1.0/v1.1 used JAXA stock controller in ctl_only. The team sent MOVE_TO_ABSOLUTE_TARGET and initially reported when the action returned TERMINATE_SUCCESS. The source gives controller tolerances of 0.10 m and 0.5 rad (28.648°) over 3 s. These are source-reported action criteria, not independently validated here, and may refer to a total orientation error rather than the separate centering and roll measurements.
 
 ```{raw} html
-<figure class="m41-figure"><img src="../_static/images/module-4.1/two-contracts.svg" alt="Action result and judge grade answer different questions" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Action result and judge grade answer different questions</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Movement controller</span><p>Did the action settle?<br>Reported: 0.10 m / 0.5 rad<br>Reported hold 3 s</p></div><div class="hb-panel"><span class="hb-badge green">Checkpoint judge</span><p>Distance, centering, roll<br>Per-checkpoint grade bands<br>Required evaluation hold</p></div></div><p class="hb-caption">Source-reported controller values; orientation metrics may differ.</p></div>
 ```
 
 The judge's illustrative Lv3 angular bands are 10°. Converting:
@@ -601,7 +601,7 @@ $$
 So the controller's reported angular tolerance is about 2.865 times the illustrative individual Lv3 threshold. They do not necessarily measure the same angle.
 
 ```{raw} html
-<figure class="m41-figure"><img src="../_static/images/module-4.1/success-gap.svg" alt="Reported controller angle versus illustrative Lv3 angle" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Reported controller angle versus illustrative Lv3 angle</div><div class="m12-barlabel"><span>Lv3 individual threshold</span><b>10.00°</b></div><div class="m12-track"><div style="background:#16a34a;width:33.33%"></div></div><div class="m12-barlabel"><span>Controller tolerance (0.5 rad)</span><b>28.65°</b></div><div class="m12-track"><div style="background:#d97706;width:95.49%"></div></div><p class="hb-caption">0.5 rad = 28.648°; magnitude comparison, not proof of identical metric.</p></div>
 ```
 
 ```{raw} html
@@ -613,7 +613,7 @@ So the controller's reported angular tolerance is about 2.865 times the illustra
 The supplied lesson reports success at 0.08 m distance, about 22° attitude error, and a judge result Lv2. Under the **default bands** in this lesson, if 22° were one of the individual centering or roll errors, it would classify as Lv1, not Lv2. The report may instead describe total quaternion attitude error, a specific course with different bands, or a different sampled estimate. We cannot resolve which without the E5 course payload, pose/metric traces, timestamps and actual judge record.
 
 ```{raw} html
-<figure class="m41-figure"><img src="../_static/images/module-4.1/e5-evidence.svg" alt="E5 CP5: reported result and unresolved detail" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">E5 CP5: reported result and unresolved detail</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Source-reported</span><p>Move SUCCESS<br>Distance 0.08 m<br>Attitude error ~22°<br>Judge: Lv2</p></div><div class="hb-panel"><span class="hb-badge orange">Needs verification</span><p>22° as individual metric<br>Default bands → Lv1<br>Total angle may differ<br>Read actual payload + logs</p></div></div><p class="hb-caption">Establishes a mismatch of contracts, not the exact metric or root cause.</p></div>
 ```
 
 This discrepancy does not weaken the lesson: action success and checkpoint grading use different acceptance criteria. It simply means the precise grade cannot be reverse-engineered from one total-attitude number.
@@ -623,7 +623,7 @@ This discrepancy does not weaken the lesson: action success and checkpoint gradi
 After the controller reports success, check the current scored geometry independently; if the verified goal grade is insufficient, correct aiming/position within allowed time and authority, wait until the required stability/hold conditions are satisfied, and report using the documented protocol. Respect all required conditions before and after reporting, even if the action returns early.
 
 ```{raw} html
-<figure class="m41-figure"><img src="../_static/images/module-4.1/report-flow.svg" alt="A movement result is only the beginning of verification" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">A movement result is only the beginning of verification</div><div class="m12-steps"><div class="m12-step"><b class="blue">Move result</b><br><span class="hb-caption">SUCCESS</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Evaluate</b><br><span class="hb-caption">Current nav</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="red">Correct</b><br><span class="hb-caption">If grade low</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Stabilize</b><br><span class="hb-caption">Required hold</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Report</b><br><span class="hb-caption">Verified</span></div></div><p class="hb-caption">Use actual rule and safety criteria; no timer or action-result shortcut.</p></div>
 ```
 
 The supplied account mentions a roughly five-second gap between move success and report in the JAXA path. Treat that as an observed/implemented timing description, not a universal mandated wait, proof of saved points, or a safe replacement for measured hold verification. The next module formalizes the hold condition.
@@ -687,7 +687,7 @@ When your authorized repository/course JSON is available, inspect user_template.
 | Mirror scorer | Local estimated grade, not the official judge |
 | Action success | Result of a movement contract, not proof of a checkpoint's score |
 
-## 18. Next — Module 4.2: the mirror judge and the hold
+## 18. Next — Module 1.6: the mirror judge and the hold
 
 Distance, centering and roll define the grade at an instant. The next question is whether the robot maintains them through the required evaluation period. The source teaser mentions STILL_S, SAFE_DIST_M and a one-second hold window. Verify the actual clock, sampling, judge checks and official rules.
 
@@ -695,7 +695,7 @@ Distance, centering and roll define the grade at an instant. The next question i
 <figure class="m41-figure"><img src="../_static/images/module-4.1/next-hold.svg" alt="A delayed position estimate consumes remaining margin" loading="lazy"></figure>
 ```
 
-You report an estimated distance of 0.09 m. The data is 0.1 s old, and the robot is drifting directly away at 0.02 m/s. Assuming constant velocity and no other errors, it may now be at 0.092 m (2 mm farther), still inside a 0.10 m radius. It has only 8 mm remaining and would cross the boundary 0.4 s from now at the same outward rate. This is why instant Lv3 is not equivalent to defensibly stable Lv3. If velocity direction differs, error evolution differs. Bring that arithmetic to Module 4.2.
+You report an estimated distance of 0.09 m. The data is 0.1 s old, and the robot is drifting directly away at 0.02 m/s. Assuming constant velocity and no other errors, it may now be at 0.092 m (2 mm farther), still inside a 0.10 m radius. It has only 8 mm remaining and would cross the boundary 0.4 s from now at the same outward rate. This is why instant Lv3 is not equivalent to defensibly stable Lv3. If velocity direction differs, error evolution differs. Bring that arithmetic to Module 1.6.
 
 ---
 

@@ -2,7 +2,7 @@
 
 **Lesson 11 — Radio broadcasts, phone calls, taxi orders, and the missing message that cost an entire mission**
 
-**Part 3: ROS and JAXA's pipeline** · Prerequisites: Modules 1.1–2.7 · Suggested study time: 90–120 minutes
+**Part 1: Foundations** · Prerequisites: Modules 1.1–1.3 (references hardware ideas expanded in Part 2) · Suggested study time: 90–120 minutes
 
 ## 1. What we are learning today
 
@@ -44,7 +44,12 @@ The source estimates about ten programs in the robot software team, about 25 dis
 Imagine an office with four different communication systems.
 
 ```{raw} html
-<figure class="m31-figure"><img src="../_static/images/module-3.1/four-patterns.svg" alt="Pick the pattern that fits the job" loading="lazy"></figure>
+<div class="hb-grid">
+  <div class="hb-panel"><span class="hb-badge blue">Topic · radio</span><p>Publish continuously; connected listeners receive new samples.</p></div>
+  <div class="hb-panel"><span class="hb-badge orange">Service · phone</span><p>Request and wait for a single reply.</p></div>
+  <div class="hb-panel"><span class="hb-badge green">Action · taxi</span><p>Goal, progress feedback, final result, and cancel.</p></div>
+  <div class="hb-panel"><span class="hb-badge">Parameter · noticeboard</span><p>Read or update a shared current value (not streaming).</p></div>
+</div>
 ```
 
 | Pattern | Analogy | Example | Reason |
@@ -91,7 +96,10 @@ TCPROS provides a reliable ordered byte stream while the connection is working, 
 A latched publisher keeps its last published message and sends it to a newcomer when that subscriber connects. It is the latest message per latched publisher, not a history of every message. The publisher must still exist.
 
 ```{raw} html
-<figure class="m31-figure"><img src="../_static/images/module-3.1/latching.svg" alt="Late subscriber: unlatched versus latched" loading="lazy"></figure>
+<div class="hb-grid">
+  <div class="hb-panel"><span class="hb-badge red">Unlatched publisher</span><p>1. Publish “Start”.<br>2. Subscriber connects later.<br>3. <b>Nothing is replayed.</b></p></div>
+  <div class="hb-panel"><span class="hb-badge green">Latched publisher</span><p>1. Publish “State = ready”.<br>2. Subscriber connects later.<br>3. <b>Last state is sent.</b></p></div>
+</div>
 ```
 
 For a static map or configuration state this is convenient. For a one-time "start this mission now" event, replaying an old announcement could cause incorrect semantics unless the receiver handles identity and deduplication. The supplied project says `/gs/data` is unlatched. We cannot simply change the official interface, nor assume repeating the event is safe.
@@ -184,7 +192,7 @@ This enables v2.3's overlap feature. But reporting while controlling is not perm
 Imagine you cancel your taxi because you ordered a different one. You should confirm the first cancellation rather than assume the driver stopped.
 
 ```{raw} html
-<figure class="m31-figure"><img src="../_static/images/module-3.1/cancel-ack.svg" alt="Cancellation is a request, not a completed stop" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Cancellation is a request, not a completed stop</div><div class="m12-steps"><div class="m12-step"><b class="red">Request</b><br><span class="hb-caption">cancel_goal()</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Wait</b><br><span class="hb-caption">Terminal state</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Verify</b><br><span class="hb-caption">Safe handoff</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">New goal</b><br><span class="hb-caption">Send job</span></div></div></div>
 ```
 
 The original source reports E2: JAXA's controller checks `isPreemptRequested`. A new goal can preempt the current one under the server policy. However `SimpleActionClient.send_goal` does not itself send a cancellation of a previously tracked goal.
@@ -246,7 +254,10 @@ In a typical TCPROS connection:
 The registration order can differ. The master does not itself establish the TCPROS data connection. It does not normally give subscriber addresses to a publisher to make the publisher initiate that connection.
 
 ```{raw} html
-<figure class="m31-figure"><img src="../_static/images/module-3.1/registered-connected.svg" alt="Same registered judge; different network state" loading="lazy"></figure>
+<div class="hb-grid">
+  <div class="hb-panel"><span class="hb-badge red">Registered only</span><p>Master lists the judge.<br>Transport not established.<br><b>Not ready to receive.</b></p></div>
+  <div class="hb-panel"><span class="hb-badge green">Registered + connected</span><p>Master lists the judge.<br>Live transport reported.<br><b>Ready at inspection time.</b></p></div>
+</div>
 ```
 
 A directory entry can be correct while the actual connection is not established. That is the dangerous window for a one-off event.
@@ -273,7 +284,10 @@ At a hypothetical 50 events/s on the same time basis, this spans 183 periods. Bu
 The source reports 9 of 12 checkpoints at Lv3 and arrival at the goal at 256.3 s, yet a score of zero. No result.json, empty data.log, and a 600 s watchdog. Subsequent reports were rejected as before mission start.
 
 ```{raw} html
-<figure class="m31-figure"><img src="../_static/images/module-3.1/e6-outcome.svg" alt="Excellent motion cannot repair a missing start event" loading="lazy"></figure>
+<div class="hb-grid">
+  <div class="hb-panel"><span class="hb-badge green">Physical mission</span><p>9 of 12 checkpoints at Lv3.<br>Goal reached at <b>256.3 s</b>.</p></div>
+  <div class="hb-panel"><span class="hb-badge red">Judge state</span><p>Mission Start not received.<br><b>Score 0; no result file.</b></p></div>
+</div>
 ```
 
 Imagine submitting every answer in an examination, only to discover the exam system never registered your session start. Your answers may be excellent, but the system cannot grade them as part of that session.
@@ -281,7 +295,7 @@ Imagine submitting every answer in an examination, only to discover the exam sys
 ## 14. Two questions, three XML-RPC operations
 
 ```{raw} html
-<figure class="m31-figure"><img src="../_static/images/module-3.1/gate-calls.svg" alt="Three API operations answer two readiness questions" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Three API operations answer two readiness questions</div><div class="m12-steps"><div class="m12-step"><b class="orange">getSystemState</b><br><span class="hb-caption">Registered judges</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">lookupNode</b><br><span class="hb-caption">Publisher URI</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">getBusInfo</b><br><span class="hb-caption">Connected peers</span></div></div></div>
 ```
 
 The v1.4 gate in judge_link.py asks:
@@ -300,7 +314,7 @@ code, msg, rows = ServerProxy(uri).getBusInfo(caller_id)
 Here we inspect the publisher of /gs/data. The source excerpt uses a name test for registered judges and collects peers on the target topic.
 
 ```{raw} html
-<figure class="m31-figure"><img src="../_static/images/module-3.1/bus-row.svg" alt="Read the transport row by field" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Transport bus row fields (illustrative)</div><div class="hb-grid3"><div class="hb-panel"><span class="hb-badge blue">0 · Conn ID</span><p>opaque</p></div><div class="hb-panel"><span class="hb-badge blue">1 · Peer ID</span><p>name / URI</p></div><div class="hb-panel"><span class="hb-badge blue">2 · Direction</span><p>o (outbound)</p></div><div class="hb-panel"><span class="hb-badge blue">3 · Transport</span><p>TCPROS</p></div><div class="hb-panel"><span class="hb-badge blue">4 · Topic</span><p>/gs/data</p></div><div class="hb-panel"><span class="hb-badge green">5 · Connected</span><p>True*</p></div></div><p class="hb-caption">*Connected flag may vary by implementation; additional fields may follow.</p></div>
 ```
 
 The basic documented fields include connection ID, destination identifier, direction, transport, topic and connected status (where provided); implementations may append data. The destination is not guaranteed to be a node name; it may be an XML-RPC URI or other peer identifier. Verify the actual response and normalize the identifier.
@@ -353,7 +367,7 @@ The source reports dry runs at connection delays 0, 3.7, 10 and 30 s scored, whi
 ## 16. One message starts the judge's clock
 
 ```{raw} html
-<figure class="m31-figure"><img src="../_static/images/module-3.1/one-clock.svg" alt="A single received event initializes judge timing" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">A single received event initializes judge timing</div><div class="m12-steps"><div class="m12-step"><b class="blue">API node</b><br><span class="hb-caption">Send start</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Transport</b><br><span class="hb-caption">Deliver event</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Judge</b><br><span class="hb-caption">Enable mission &amp; clock</span></div></div></div>
 ```
 
 C1 (2026-12-08), as described in the supplied material, exercised the shipped judge.py with fake ROS. The judge started its mission clock only when the "Mission Start" string arrived on /gs/data. The source also notes commented-out early movement detection. This package has not independently obtained or executed that judge.
@@ -376,7 +390,7 @@ p_{other}=\frac{200}{250}=80\%.
 $$
 
 ```{raw} html
-<figure class="m31-figure"><img src="../_static/images/module-3.1/publisher-shares.svg" alt="50 + 200 = 250 ideal messages per second" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">50 + 200 = 250 ideal messages per second</div><div class="m12-barlabel"><span>Our node (50 Hz)</span><b>20%</b></div><div class="m12-track"><div style="background:#2563eb;width:20%"></div></div><div class="m12-barlabel"><span>Other node (200 Hz)</span><b>80%</b></div><div class="m12-track"><div style="background:#d97706;width:80%"></div></div><p class="hb-caption">Message-count ratio is 1 : 4, not time ownership. Assumes ideal delivery.</p></div>
 ```
 
 That is a 1:4 message-count ratio. At 200 vs 200 Hz, each ideally contributes half. ROS does not choose a topic owner by publication rate. Both streams arrive interleaved, with no global ordering guarantee between publishers.
@@ -423,7 +437,7 @@ A sensible queue helps freshness. It does not guarantee real-time delivery.
 The source describes a suspicious web-run disturbance. The team considered whether an unexpected node was competing with our wrench stream. The 50-versus-200 calculation made the mechanism plausible.
 
 ```{raw} html
-<figure class="m31-figure"><img src="../_static/images/module-3.1/w6-evidence.svg" alt="W6: hypothesis → record → conclusion" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">W6: hypothesis &rarr; record &rarr; conclusion</div><div class="m12-steps"><div class="m12-step"><b class="orange">Hypothesis</b><br><span class="hb-caption">Rogue publisher</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">Probe</b><br><span class="hb-caption">Count callerid</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Evidence</b><br><span class="hb-caption">Two known nodes</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="red">Interpret</b><br><span class="hb-caption">No rogue recorded</span></div></div></div>
 ```
 
 The investigation used probe_bag.py and publishers.txt. The supplied results show only /krpc_user and /ctl_only as publishers on /ctl/wrench in the observed records. During fan-mode legs /ctl_only was reported silent. Our duty reportedly peaked at 0.975 with no fan-mode saturation.
@@ -441,7 +455,10 @@ No recorded rogue third publisher was found. The supplied interpretation instead
 Think of a CCTV archive with a camera identifier on each recorded frame. You can separate footage by camera.
 
 ```{raw} html
-<figure class="m31-figure"><img src="../_static/images/module-3.1/bag-header.svg" alt="A bag groups a message with connection metadata" loading="lazy"></figure>
+<div class="hb-grid">
+  <div class="hb-panel"><span class="hb-badge blue">Payload</span><p>topic = <code>/ctl/wrench</code><br>time = recorded stamp<br>data = <code>WrenchStamped</code></p></div>
+  <div class="hb-panel"><span class="hb-badge green">Connection metadata</span><p>callerid = <code>/krpc_user</code><br>type / connection fields<br>Count (topic, callerid) pairs</p></div>
+</div>
 ```
 
 ```python
@@ -502,7 +519,7 @@ The startup probe logs wall/ROS ratio, the reciprocal of RTF when elapsed times 
 Imagine a writer changes X and Y while another employee reads them. The reader could combine an older X and newer Y.
 
 ```{raw} html
-<figure class="m31-figure"><img src="../_static/images/module-3.1/nav-lock.svg" alt="Read and write a coherent navigation snapshot" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Read and write a coherent navigation snapshot</div><div class="m12-steps"><div class="m12-step"><b class="blue">Nav callback</b><br><span class="hb-caption">Write new data</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Lock + snapshot</b><br><span class="hb-caption">Short critical section</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Control loop</b><br><span class="hb-caption">Read consistent pose</span></div></div><p class="hb-caption">Avoid long blocking work while holding the lock.</p></div>
 ```
 
 The source describes navigation callbacks, a start callback driving the mission, and a startup-probe daemon. These are three logical concurrent roles, not necessarily the entire thread count: ROS 1 may spawn additional threads.
@@ -544,7 +561,12 @@ rospy.set_param('/ib2_user/ready', True)
 ```
 
 ```{raw} html
-<figure class="m31-figure"><img src="../_static/images/module-3.1/interface-map.svg" alt="Our ROS interfaces: consume and offer" loading="lazy"></figure>
+<div class="hb-grid">
+  <div class="hb-panel"><span class="hb-badge blue">Consume topics</span><p><code>/ib2_user/start</code><br><code>/sensor_fusion/navigation</code></p></div>
+  <div class="hb-panel"><span class="hb-badge green">Consume actions</span><p><code>/ctl/command</code><br><code>/event/checkpoint_passed</code></p></div>
+  <div class="hb-panel"><span class="hb-badge orange">Consume services</span><p><code>get_checkpoints</code>, <code>mission_start</code><br><code>mission_finished</code></p></div>
+  <div class="hb-panel"><span class="hb-badge">Offer / write</span><p><code>/ib2_user/stop</code> (service)<br><code>/ib2_user/ready</code> (parameter)</p></div>
+</div>
 ```
 
 | Interface | Our role | If missing |
@@ -580,7 +602,7 @@ def _on_status(self, msg):
 The wrench topic sends commands. The status topic indicates the controller state. The supplied _watch_status checks at 50 Hz and can re-send STAND_BY if the official controller wakes, with a bounded re-engage budget of eight. Status freshness is important; a status field is not a direct actuator measurement.
 
 ```{raw} html
-<figure class="m31-figure"><img src="../_static/images/module-3.1/watchdog.svg" alt="Diagram of the fan-mode status watchdog monitoring controller state transitions" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Fan-mode status watchdog</div><div class="m12-steps"><div class="m12-step"><b class="blue">Read status</b><br><span class="hb-caption">/ctl/status</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Check state</b><br><span class="hb-caption">Standby?</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="red">Re-engage</b><br><span class="hb-caption">If permitted</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Bound retry</b><br><span class="hb-caption">Budget: 8</span></div></div><p class="hb-caption">Source-reported control loop checks status at 50 Hz.</p></div>
 ```
 
 The checkpoint action poll in fanmode.py sends the goal and checks its result with a 1 ms ROS-time timeout. The startup_probe.py daemon observes startup independently and should not block or advance the simulation.
@@ -606,7 +628,10 @@ def ros_sleep(_s):
 ```
 
 ```{raw} html
-<figure class="m31-figure"><img src="../_static/images/module-3.1/fake-clock.svg" alt="Only the main fake loop steps the world" loading="lazy"></figure>
+<div class="hb-grid">
+  <div class="hb-panel"><span class="hb-badge green">Main Rate.sleep()</span><p>Advance <code>WORLD.t</code> by <code>dt</code>.<br>50 Hz &rarr; 0.02 s / step.<br>100 steps &rarr; 2 s.</p></div>
+  <div class="hb-panel"><span class="hb-badge blue">Background rospy.sleep()</span><p>Yield / real sleep only.<br>Does not advance <code>WORLD.t</code>.<br>Probe cannot move the world.</p></div>
+</div>
 ```
 
 At fake 50 Hz, 100 main Rate.sleep() calls advance fake time by 100 × 0.02 = 2 s. Background sleeps let another thread run, but do not step the world. Otherwise the daemon could unexpectedly advance the simulation between control decisions.
@@ -750,10 +775,10 @@ Exact supplied material is preserved separately in the package for auditing. All
 
 ## 31. What comes next
 
-**Module 3.2 — JAXA's pipeline: from wrench to motion.** We will follow one body-frame wrench through the controller/actuator path, examine ctl_only's goal types and its source-reported three-second success requirement, and understand why the program puts it in STAND_BY.
+**Module 1.5 — Checkpoint Anatomy and the Three Measurements** (and **Part 2, Module 2.8 — JAXA's Pipeline: From Wrench to Motion** to follow one body-frame wrench through `ctl_only`, its three-second success requirement, and `STAND_BY`).
 
 ```{raw} html
-<figure class="m31-figure"><img src="../_static/images/module-3.1/next-module.svg" alt="Next: follow the wrench all the way to motion" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Follow the wrench all the way to motion</div><div class="m12-steps"><div class="m12-step"><b class="blue">Our node</b><br><span class="hb-caption">Wrench</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">fsm</b><br><span class="hb-caption">Duty request</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">prop / thr</b><br><span class="hb-caption">Actual thrust</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">Gazebo</b><br><span class="hb-caption">Motion</span></div></div></div>
 ```
 
 When you stop talking on a radio, you do not automatically undo your last instruction. If the fan holds a command until it receives a new one, silence does not mean zero thrust. What is the difference between ceasing publication, publishing zero, and verifying that the actuator actually stopped?
