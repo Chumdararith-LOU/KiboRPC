@@ -4,10 +4,6 @@
 
 In the last module, we followed a command from the controller through the fans to the physics simulator. Today we follow the information in the opposite direction: from the moving robot back to the controller.
 
-```{raw} html
-<figure class="m33-figure m33-photo"><img src="../_static/images/module-3.3/photos/int-ball2-nasa-2024.jpg" alt="The real Int-Ball2 floating in Kibo, photographed 27 February 2024." loading="lazy"><figcaption>The real Int-Ball2 floating in Kibo, photographed 27 February 2024. Photo: <a href="https://commons.wikimedia.org/wiki/File:Iss070e102490.jpg">NASA Johnson Space Center</a> · Public domain (NASA); resized copy.</figcaption></figure>
-```
-
 Imagine that you are helping Int-Ball2 fly to a checkpoint. You ask it, "Where are you? How fast are you moving?" Its answer comes from navigation, not from perfect ground truth. It might tell you that it is standing still when it is moving, or moving when it is standing still. Before we can control it, we must understand the measurement.
 
 **Prerequisites:** Modules 2.2 (coordinate frames), 2.6 (dynamics), 3.1–3.2 (ROS topics and the actuator pipeline).
@@ -49,10 +45,6 @@ The catch is that the bias affects the controller, not just the number on the di
 ## 2. What navigation means inside Kibo
 
 On Earth, a vehicle can use GPS. A wheeled robot can count wheel rotations. Inside a pressurized space-station cabin, a free-flying camera robot cannot rely on either. It estimates its location and motion using the surroundings and motion sensing. Visual features and markers are important reference information.
-
-```{raw} html
-<figure class="m33-figure m33-photo"><img src="../_static/images/module-3.3/photos/onishi-intball2.jpg" alt="JAXA astronaut Takuya Onishi monitors Int-Ball2 inside Kibo, 26 March 2025; not a photograph of the reported L1/E5 trials." loading="lazy"><figcaption>JAXA astronaut Takuya Onishi monitors Int-Ball2 inside Kibo, 26 March 2025; not a photograph of the reported L1/E5 trials. Photo: <a href="https://commons.wikimedia.org/wiki/File:Astronaut_Takuya_Onishi_monitors_the_Japanese_Experiment_Module_Internal_Ball_Camera_2_(iss072e859359).jpg">NASA Johnson Space Center, iss072e859359</a> · Public domain (NASA); resized copy.</figcaption></figure>
-```
 
 ```{raw} html
 <figure class="m33-figure m33-photo"><img src="../_static/images/module-3.3/photos/chessboard-views.jpg" alt="Real camera images of a checkerboard from different angles, an example of calibration using known geometry; not actual Int-Ball2 markers." loading="lazy"><figcaption>Real camera images of a checkerboard from different angles, an example of calibration using known geometry; not actual Int-Ball2 markers. Photo: <a href="https://commons.wikimedia.org/wiki/File:Multiple_chessboard_views.png">Brian moore81</a> · CC BY-SA 4.0 <a href="https://creativecommons.org/licenses/by-sa/4.0/">license</a>; resized preview converted to JPEG; image remains CC BY-SA 4.0.</figcaption></figure>

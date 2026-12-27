@@ -4,10 +4,6 @@
 
 **Part 3 — ROS and JAXA's pipeline** · Prerequisites: Modules 2.6, 2.7 and 3.1 · Estimated study time: 90–120 minutes
 
-```{raw} html
-<figure class="m32-figure m32-photo"><img src="../_static/images/module-3.2/photos/int-ball2-nasa-2024.jpg" alt="The real Int-Ball2 floating in Kibo, photographed 27 February 2024." loading="lazy"><figcaption>The real Int-Ball2 floating in Kibo, photographed 27 February 2024. Photo: <a href="https://commons.wikimedia.org/wiki/File:Iss070e102490.jpg">NASA Johnson Space Center</a> · Public domain (NASA); resized copy.</figcaption></figure>
-```
-
 ## 1. What are we learning?
 
 In Module 2.7, we calculated how eight fans produce force and torque. In Module 3.1, we learned how ROS transports a message. Put these together: if our program sends a wrench, how does that message become actual robot motion?
@@ -259,10 +255,6 @@ As a result, fsm's latest output is the target, not the actual force. We need th
 
 ## 12. Stage 3 — thr: cap, lag, noise
 
-```{raw} html
-<figure class="m32-figure m32-photo"><img src="../_static/images/module-3.2/photos/axial-fans.jpg" alt="Real computer cooling fans, an analogy for fixed-direction electric actuators and not actual Int-Ball2 internal hardware." loading="lazy"><figcaption>Real computer cooling fans, an analogy for fixed-direction electric actuators and not actual Int-Ball2 internal hardware. Photo: <a href="https://commons.wikimedia.org/wiki/File:Delta-fan_hg.jpg">Hannes Grobe/AWI</a> · CC BY 3.0 <a href="https://creativecommons.org/licenses/by/3.0/">license</a>; reduced preview converted to JPEG.</figcaption></figure>
-```
-
 In the source model, duty is converted back into target force:
 
 $$
@@ -437,10 +429,6 @@ The source excerpt of fanctl._predict walks the history of commands using the ne
 ```
 
 ## 20. Meet ctl_only: the stock autopilot
-
-```{raw} html
-<figure class="m32-figure m32-photo"><img src="../_static/images/module-3.2/photos/onishi-intball2.jpg" alt="JAXA astronaut Takuya Onishi monitors Int-Ball2 inside Kibo, 26 March 2025; not a photograph of the reported W1/W6/W10/W12 trials." loading="lazy"><figcaption>JAXA astronaut Takuya Onishi monitors Int-Ball2 inside Kibo, 26 March 2025; not a photograph of the reported W1/W6/W10/W12 trials. Photo: <a href="https://commons.wikimedia.org/wiki/File:Astronaut_Takuya_Onishi_monitors_the_Japanese_Experiment_Module_Internal_Ball_Camera_2_(iss072e859359).jpg">NASA Johnson Space Center, iss072e859359</a> · Public domain (NASA); resized copy.</figcaption></figure>
-```
 
 The source lists these five status/goal values (standby plus four non-standby modes).
 

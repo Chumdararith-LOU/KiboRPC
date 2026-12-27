@@ -6,10 +6,6 @@ A disturbance does not have to be enormous to cause a collision. If the robot's 
 
 Today we will open the geometry subsystem that the physics twin used in Module 3.5: station.py, its mesh transform, the distance grid, cached wall planes, and the contact response. We will also examine the source-reported W10 incident, including two conflicting clearance numbers in the project documents.
 
-```{raw} html
-<figure class="m36-figure m36-photo"><img src="../_static/images/module-3.6/photos/kibo-pm-interior.jpg" alt="Kibo pressurized module interior shortly after installation on the ISS, 7 June 2008. Real environment context, not the simulation mesh." loading="lazy"><figcaption>Kibo pressurized module interior shortly after installation on the ISS, 7 June 2008. Real environment context, not the simulation mesh. Photo: <a href="https://commons.wikimedia.org/wiki/File:Kibo_PM_interior.jpg">NASA, S124-E-07017</a> · Public domain (NASA); cropped preview as published.</figcaption></figure>
-```
-
 **Prerequisites:** Modules 2.2–2.3 (frames and cross products), 2.6 (dynamics and impulse), 3.4 (web disturbances), and 3.5 (our physics twin).
 
 **Learning outcomes**
@@ -24,10 +20,6 @@ Today we will open the geometry subsystem that the physics twin used in Module 3
 The original lesson is preserved in reference/original-module-3.6.txt. The actual DAE, production files, course JSON, distance-grid cache and raw logs were not supplied. We will refer to their contents as described in the source and keep measured claims separate from teaching calculations.
 
 ## 1. Three questions the robot must ask about a wall
-
-```{raw} html
-<figure class="m36-figure m36-photo"><img src="../_static/images/module-3.6/photos/int-ball2-nasa-2024.jpg" alt="Real Int-Ball2 floating in Kibo, 27 February 2024." loading="lazy"><figcaption>Real Int-Ball2 floating in Kibo, 27 February 2024. Photo: <a href="https://commons.wikimedia.org/wiki/File:Iss070e102490.jpg">NASA Johnson Space Center</a> · Public domain (NASA); resized copy.</figcaption></figure>
-```
 
 A floating robot navigates inside a complicated module, not an empty rectangular room. Real station racks, panels and equipment have edges and corners.
 
@@ -373,10 +365,6 @@ Engineering principle: verify bounds and normals, fail closed on uncertain geome
 
 ## 9. Contact physics: why a touch can spin the robot
 
-```{raw} html
-<figure class="m36-figure m36-photo"><img src="../_static/images/module-3.6/photos/billiards-balls.jpg" alt="Real billiards balls on a table; an analogy for rolling and tangential contact, not a robot collision experiment." loading="lazy"><figcaption>Real billiards balls on a table; an analogy for rolling and tangential contact, not a robot collision experiment. Photo: <a href="https://commons.wikimedia.org/wiki/File:Scattered_billiards_balls.JPG">Siddharth Patil</a> · CC0 1.0 <a href="https://creativecommons.org/publicdomain/zero/1.0/">license</a>; resized preview.</figcaption></figure>
-```
-
 A billiard ball grazing a cushion is a useful analogy. The wall pushes the ball away from itself; friction acts along its surface. That tangential force has a lever arm to the centre and changes angular velocity. The source twin assumes a spherical shape, zero normal restitution and friction coefficient μ=0.5, not measured contact material properties.
 
 ### Step 1: normal impulse
@@ -690,7 +678,7 @@ else:
 ~~~
 
 ```{raw} html
-<figure class="m36-figure"><img src="../_static/images/module-3.6/cache-build.svg" alt="Distance-cache lifecycle" loading="lazy"></figure>
+<figure class="m36-figure"><img src="../_static/images/module-3.6/cache-build.svg" alt="Lifecycle diagram of building, keying, and reusing the leg distance cache" loading="lazy"></figure>
 ```
 
 Indexing="ij" preserves x,y,z axis order. Batching bounds the query slice size, not necessarily the full meshgrid allocation. Verify node counts, shape/dtype, units, finite nonnegative distances and cache values against exact queries. A stale file from another mesh/transform may look plausible but invalidate the grid proof.

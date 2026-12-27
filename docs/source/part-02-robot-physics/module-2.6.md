@@ -6,10 +6,6 @@
 
 In Module 2.5 we calculated the orientation that makes the camera point at its marker. But calculating the right orientation is not the same as reaching it. The robot has a mass of 3.216 kg, has eight small fans, and cannot rely on friction to stop. In this lesson we will learn how the simulator converts fan forces into motion, why a spinning robot can change its body-axis rotation rate even without external torque, and why braking can consume many seconds.
 
-```{raw} html
-<figure class="m26-figure m26-photo"><img src="../_static/images/module-2.6/photos/int-ball2-nasa-2024.jpg" alt="The real Int-Ball2 floating in Kibo, photographed 27 February 2024." loading="lazy"><figcaption>The real Int-Ball2 floating in Kibo, photographed 27 February 2024. Photo: <a href="https://commons.wikimedia.org/wiki/File:Iss070e102490.jpg">NASA Johnson Space Center</a> · Public domain (NASA); reused for continuity.</figcaption></figure>
-```
-
 **By the end, you should be able to:**
 
 - Explain the robot's state, the two laws of motion and the coordinate frame used for each.
@@ -26,10 +22,6 @@ Project reading: `ib2sim.py` (`step`, `command`, `gravity_push`, `_contact`), `f
 Imagine pushing a shopping cart on a perfectly slippery floor. You release the handle. Does the cart suddenly stop?
 
 No. It continues to move until another force slows it. Inside the idealised microgravity simulator, we must actively accelerate, brake and stabilise the robot. Actual airflow, contact and other perturbations still exist.
-
-```{raw} html
-<figure class="m26-figure m26-photo"><img src="../_static/images/module-2.6/photos/shopping-cart.jpg" alt="A real shopping cart at Naivas supermarket in Kenya; used as a low-friction analogy, not an actual frictionless cart." loading="lazy"><figcaption>A real shopping cart at Naivas supermarket in Kenya; used as a low-friction analogy, not an actual frictionless cart. Photo: <a href="https://commons.wikimedia.org/wiki/File:Shopping_Cart_Supermarket.jpg">Safaritravelplus</a> · CC0 1.0 <a href="https://creativecommons.org/publicdomain/zero/1.0/">license</a>; resized copy.</figcaption></figure>
-```
 
 ```{raw} html
 <figure class="m26-figure"><img src="../_static/images/module-2.6/coast.svg" alt="Zero command does not mean zero velocity" loading="lazy"></figure>
@@ -186,10 +178,6 @@ Think of an arrow fixed in the room. Stand on a rotating chair. The arrow has no
 ```
 
 Torque-free motion conserves the **world** angular momentum vector. But the *body* frame is turning underneath it. A vector's components can change in body axes even when that vector is fixed in world axes.
-
-```{raw} html
-<figure class="m26-figure m26-photo"><img src="../_static/images/module-2.6/photos/mastif-nasa.jpg" alt="Historic NASA MASTIF multi-axis attitude training rig; the rings provide a visual analogy for rotating coordinate axes." loading="lazy"><figcaption>Historic NASA MASTIF multi-axis attitude training rig; the rings provide a visual analogy for rotating coordinate axes. Photo: <a href="https://commons.wikimedia.org/wiki/File:GPN-2000-000596_(5554020684).jpg">NASA on The Commons, GPN-2000-000596</a> · No known copyright restrictions as marked on Commons; resized copy.</figcaption></figure>
-```
 
 The real training rig in the photograph shows physically meaningful rotations around distinct axes; it is an analogy, not a measurement of Int-Ball2's gyroscopic term.
 

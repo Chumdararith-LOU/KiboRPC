@@ -33,7 +33,7 @@ When Int-Ball2 reaches a checkpoint, the judge evaluates three things:
 - **Roll:** Is the camera tilted sideways?
 
 ```{raw} html
-<div class="m12-card"><div class="m12-title">Distance — Position accuracy</div><img class="m12-diagram" src="../_static/images/module-1.2/distance-position.svg" alt="distance position"><p class="m12-caption">Distance measures the error between the robot's actual center and the desired checkpoint.</p><hr><div class="m12-title">Centering — Camera pointing accuracy</div><img class="m12-diagram" src="../_static/images/module-1.2/centering-angle.svg" alt="centering angle"><p class="m12-caption">Even at the correct position, the camera can point in the wrong direction.</p><hr><div class="m12-title">Roll — Camera tilt accuracy</div><img class="m12-diagram" src="../_static/images/module-1.2/roll-tilt.svg" alt="roll tilt"><p class="m12-caption">The camera can point directly at the marker but still be rotated sideways.</p></div>
+<div class="m12-card"><div class="m12-title">Distance — Position accuracy</div><img class="m12-diagram" src="../_static/images/module-1.2/distance-position.svg" alt="Top view of Int-Ball2 displaced from the target checkpoint position, illustrating position error distance in centimetres"><p class="m12-caption">Distance measures the error between the robot's actual center and the desired checkpoint.</p><hr><div class="m12-title">Centering — Camera pointing accuracy</div><img class="m12-diagram" src="../_static/images/module-1.2/centering-angle.svg" alt="Top view of the camera line of sight offset from the target centre, illustrating camera centering angle error in degrees"><p class="m12-caption">Even at the correct position, the camera can point in the wrong direction.</p><hr><div class="m12-title">Roll — Camera tilt accuracy</div><img class="m12-diagram" src="../_static/images/module-1.2/roll-tilt.svg" alt="Front view of the camera frame rotated around the viewing axis, illustrating camera roll tilt error in degrees"><p class="m12-caption">The camera can point directly at the marker but still be rotated sideways.</p></div>
 ```
 
 Think about taking a photograph with your smartphone.
@@ -129,7 +129,7 @@ Try changing each measurement to see how the judge determines the final grade.
 
 ## 3. How distance error can cause camera angle error
 
-This is one of the more interesting mathematical concepts in your module.
+This is one of the more interesting mathematical concepts in this module.
 
 The robot may pass the distance requirement but fail the centering requirement because of the same positioning error.
 
@@ -138,7 +138,7 @@ Imagine the AR marker is 50 cm away from the desired checkpoint.
 The robot arrives 9 cm to the right of the correct position without adjusting its camera orientation.
 
 ```{raw} html
-<div class="m12-card"><img class="m12-diagram" src="../_static/images/module-1.2/sideways-error.svg" alt="sideways error"><p class="m12-caption">Top view, schematic: the actual camera direction (red) differs from the correct line of sight (blue).</p></div>
+<div class="m12-card"><img class="m12-diagram" src="../_static/images/module-1.2/sideways-error.svg" alt="Right triangle diagram showing how a 10 centimetre sideways position offset at 1.0 metre target distance creates a 5.7 degree camera centering angle error"><p class="m12-caption">Top view, schematic: the actual camera direction (red) differs from the correct line of sight (blue).</p></div>
 ```
 
 We can calculate the angle error with basic trigonometry.
@@ -201,7 +201,7 @@ Although the distance rule allows 10 cm, the centering rule effectively limits t
 Instead of always using the checkpoint's predefined orientation, the robot calculates a new camera orientation from its actual position.
 
 ```{raw} html
-<div class="m12-grid"><div class="m12-panel"><img class="m12-diagram" src="../_static/images/module-1.2/reaim-before.svg" alt="reaim before"><b>Before re-aiming</b><p><span class="m12-badge orange">Potential Lv2</span></p><p class="m12-caption">Camera points in the predefined direction.</p></div><div class="m12-panel"><img class="m12-diagram" src="../_static/images/module-1.2/reaim-after.svg" alt="reaim after"><b>After re-aiming</b><p><span class="m12-badge green">Potential Lv3</span></p><p class="m12-caption">Camera points toward the actual marker.</p></div></div>
+<div class="m12-grid"><div class="m12-panel"><img class="m12-diagram" src="../_static/images/module-1.2/reaim-before.svg" alt="Top view before re-aiming, where the robot is shifted sideways and its camera misses the target centre"><b>Before re-aiming</b><p><span class="m12-badge orange">Potential Lv2</span></p><p class="m12-caption">Camera points in the predefined direction.</p></div><div class="m12-panel"><img class="m12-diagram" src="../_static/images/module-1.2/reaim-after.svg" alt="Top view after re-aiming, where the robot rotates slightly so its camera points directly back at the target centre"><b>After re-aiming</b><p><span class="m12-badge green">Potential Lv3</span></p><p class="m12-caption">Camera points toward the actual marker.</p></div></div>
 ```
 
 The position of the robot does not change. Instead, it adjusts its orientation to reduce the centering and roll errors.
@@ -316,7 +316,7 @@ The robot was correct when it reported, but incorrect while being evaluated.
 ### 5.2 Unsafe versus safe reporting
 
 ```{raw} html
-<div class="m12-card"><div class="m12-title">Distance error during the judge's hold</div><img class="m12-diagram" src="../_static/images/module-1.2/distance-during-hold.svg" alt="distance during hold"></div>
+<div class="m12-card"><div class="m12-title">Distance error during the judge's hold</div><img class="m12-diagram" src="../_static/images/module-1.2/distance-during-hold.svg" alt="Line graph of position error distance during the one-second hold, starting at 9 centimetres and drifting past the 10 centimetre Lv3 boundary into Lv2"></div>
 ```
 
 Your team solves this problem by reporting only when the distance error is within **5 cm** and the residual velocity is below **1 cm/s**.
@@ -331,7 +331,7 @@ That leaves another 4 cm before reaching the Lv3 boundary.
 
 Because the calculated position is not necessarily the true physical position.
 
-According to your module, the navigation system has:
+In the competition model, the navigation system has:
 
 - Approximately 0.1 second of measurement delay.
 - Approximately 2 mm of position bias.
@@ -382,7 +382,7 @@ This distinction is extremely important in robotics.
 **Angular velocity** describes how quickly the robot changes its orientation.
 
 ```{raw} html
-<div class="m12-grid"><div class="m12-panel"><img class="m12-diagram" src="../_static/images/module-1.2/linear-motion.svg" alt="linear motion"><b>Linear motion</b><p>Position changes.</p><p>Unit: m/s</p></div><div class="m12-panel"><img class="m12-diagram" src="../_static/images/module-1.2/angular-motion.svg" alt="angular motion"><b>Angular motion</b><p>Orientation changes.</p><p>Unit: rad/s</p></div></div>
+<div class="m12-grid"><div class="m12-panel"><img class="m12-diagram" src="../_static/images/module-1.2/linear-motion.svg" alt="Diagram of linear translational velocity showing the robot body moving through space"><b>Linear motion</b><p>Position changes.</p><p>Unit: m/s</p></div><div class="m12-panel"><img class="m12-diagram" src="../_static/images/module-1.2/angular-motion.svg" alt="Diagram of angular rotational velocity showing the robot spinning in place around its centre"><b>Angular motion</b><p>Orientation changes.</p><p>Unit: rad/s</p></div></div>
 ```
 
 A robot can be completely stationary in terms of position while still spinning rapidly.
@@ -479,7 +479,7 @@ $$
 | Roll error | 6° | 20.324° |
 | Grade | Lv3 | Lv1 |
 
-**A small correction to your module:** It classifies 20.3° as Lv2 in the Lab B solution. Based on the stated default thresholds, 20.3° is actually Lv1. The real S6 experiment reportedly received Lv2, but that does not mean it followed the exact hypothetical constant-rate calculation above.
+**A small correction to the source notes:** It classifies 20.3° as Lv2 in the Lab B solution. Based on the stated default thresholds, 20.3° is actually Lv1. The real S6 experiment reportedly received Lv2, but that does not mean it followed the exact hypothetical constant-rate calculation above.
 
 The software solution remains correct:
 
@@ -523,7 +523,7 @@ You would not get out of the car until you were certain it had stopped.
 The robot applies the same concept.
 
 ```{raw} html
-<div class="m12-card"><div class="m12-title">Safe reporting timeline</div><img class="m12-diagram" src="../_static/images/module-1.2/settle-timeline.svg" alt="settle timeline"></div>
+<div class="m12-card"><div class="m12-title">Safe reporting timeline</div><img class="m12-diagram" src="../_static/images/module-1.2/settle-timeline.svg" alt="Timeline bar showing the robot settling inside safety limits and waiting 0.3 seconds for consecutive passing samples before reporting"></div>
 ```
 
 For example:
@@ -700,7 +700,7 @@ There are two possible outcomes:
 That is how Kibo-RPC checkpoint reporting works.
 
 ```{raw} html
-<div class="m12-card"><div class="m12-flow"><div class="m12-panel">Report checkpoint</div><span class="m12-arrow">↓</span><div class="m12-panel">Judge evaluates 1 s hold</div><img class="m12-diagram" src="../_static/images/module-1.2/one-shot-branch.svg" alt="one shot branch"><div class="m12-grid"><div><div class="m12-panel"><b class="red">Rejected: Lv0</b><p class="m12-caption">Checkpoint not passed</p></div><span class="m12-arrow">↓</span><div class="m12-panel"><svg class="m12-icon" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6 7a7 7 0 0112-1l2 6M18 17a7 7 0 01-12 1l-2-6"/></svg><br><b>Retry allowed</b></div></div><div><div class="m12-panel"><b class="green">Accepted: Lv1–3</b><p class="m12-caption">Checkpoint passed</p></div><span class="m12-arrow">↓</span><div class="m12-panel"><svg class="m12-icon" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg><br><b>Grade permanently locked</b></div></div></div></div></div>
+<div class="m12-card"><div class="m12-flow"><div class="m12-panel">Report checkpoint</div><span class="m12-arrow">↓</span><div class="m12-panel">Judge evaluates 1 s hold</div><img class="m12-diagram" src="../_static/images/module-1.2/one-shot-branch.svg" alt="Decision branch showing the one-shot lock: accepted grades Lv1 to Lv3 are locked permanently, while Lv0 allows a retry"><div class="m12-grid"><div><div class="m12-panel"><b class="red">Rejected: Lv0</b><p class="m12-caption">Checkpoint not passed</p></div><span class="m12-arrow">↓</span><div class="m12-panel"><svg class="m12-icon" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6 7a7 7 0 0112-1l2 6M18 17a7 7 0 01-12 1l-2-6"/></svg><br><b>Retry allowed</b></div></div><div><div class="m12-panel"><b class="green">Accepted: Lv1–3</b><p class="m12-caption">Checkpoint passed</p></div><span class="m12-arrow">↓</span><div class="m12-panel"><svg class="m12-icon" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg><br><b>Grade permanently locked</b></div></div></div></div></div>
 ```
 
 ### 9.1 Example — Failed checkpoint
@@ -879,7 +879,7 @@ $$
 | 300 s | 0 s | 1.00 | 110 |
 
 ```{raw} html
-<div class="m12-card"><img class="m12-diagram" src="../_static/images/module-1.2/score-time-chart.svg" alt="score time chart"></div>
+<div class="m12-card"><img class="m12-diagram" src="../_static/images/module-1.2/score-time-chart.svg" alt="Line chart of perfect mission score versus mission duration from 0 to 300 seconds for Normal 8-checkpoint, Hard 10-checkpoint, and Very hard 12-checkpoint courses"></div>
 ```
 
 The relationship is linear. Every additional second costs the same number of points, provided the base score does not change.
@@ -942,7 +942,7 @@ Without changing the robot's hardware, the team gains 12 points.
 
 This is where the competition becomes more complicated.
 
-According to your module, there is a discrepancy between the rulebook and the observed web simulator behavior.
+In the team's notes, there is a discrepancy between the rulebook and the observed web simulator behavior.
 
 - **Rulebook:** Timer starts when undocking is completed.
 - **Observed web simulator:** Timer starts when the Mission Start event is received.
@@ -950,7 +950,7 @@ According to your module, there is a discrepancy between the rulebook and the ob
 These events may happen at different times.
 
 ```{raw} html
-<div class="m12-card"><div class="m12-title">Example mission timeline</div><img class="m12-diagram" src="../_static/images/module-1.2/mission-clock.svg" alt="mission clock"></div>
+<div class="m12-card"><div class="m12-title">Example mission timeline</div><img class="m12-diagram" src="../_static/images/module-1.2/mission-clock.svg" alt="Timeline comparing the official rulebook mission clock from undock to finish against the observed web simulator timing window"></div>
 ```
 
 Assume a perfect Normal mission.
@@ -1072,7 +1072,7 @@ Which one should it choose?
 ### 14.1 Worked example
 
 ```{raw} html
-<div class="m12-grid"><div class="m12-panel"><b>Plan A — Fast but incomplete</b><img class="m12-diagram" src="../_static/images/module-1.2/route-incomplete.svg" alt="route incomplete"><p class="m12-caption">Time</p><div class="m12-kpi">200 s</div><p class="m12-caption">Final score</p><div class="m12-kpi">93.3 pt</div></div><div class="m12-panel"><b>Plan B — Slower but complete</b><img class="m12-diagram" src="../_static/images/module-1.2/route-complete.svg" alt="route complete"><p class="m12-caption">Time</p><div class="m12-kpi">240 s</div><p class="m12-caption">Final score</p><div class="m12-kpi green">132.0 pt</div></div></div>
+<div class="m12-grid"><div class="m12-panel"><b>Plan A — Fast but incomplete</b><img class="m12-diagram" src="../_static/images/module-1.2/route-incomplete.svg" alt="Schematic of an incomplete route with a skipped checkpoint that forfeits both the checkpoint points and the 30-point completion bonus"><p class="m12-caption">Time</p><div class="m12-kpi">200 s</div><p class="m12-caption">Final score</p><div class="m12-kpi">93.3 pt</div></div><div class="m12-panel"><b>Plan B — Slower but complete</b><img class="m12-diagram" src="../_static/images/module-1.2/route-complete.svg" alt="Schematic of a complete route visiting every checkpoint and the goal to earn the 30-point completion bonus"><p class="m12-caption">Time</p><div class="m12-kpi">240 s</div><p class="m12-caption">Final score</p><div class="m12-kpi green">132.0 pt</div></div></div>
 ```
 
 #### Plan A — Seven Lv3 checkpoints, no completion bonus

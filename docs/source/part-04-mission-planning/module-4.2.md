@@ -4,10 +4,6 @@
 
 Imagine Int-Ball2 knows how to fly between any two checkpoints. It still has a difficult decision: which checkpoint should it visit first, second, third, and so on? Travelling in the order in which the course lists checkpoints can waste time crossing the same corridor repeatedly. This lesson turns the physics of Module 5.1 into a globally optimal **order for a fixed set of stops**, using a surprisingly small dynamic-programming notebook.
 
-```{raw} html
-<figure class="m52-figure m52-photo"><img src="../_static/images/module-5.2/photos/int-ball2-nasa-2024.jpg" alt="Actual Int-Ball2 floating in Kibo, 27 February 2024." loading="lazy"><figcaption>Actual Int-Ball2 floating in Kibo, 27 February 2024. Photo: <a href="https://commons.wikimedia.org/wiki/File:Iss070e102490.jpg">NASA Johnson Space Center</a> · Public domain (NASA); resized copy.</figcaption></figure>
-```
-
 **Prerequisites:** Module 5.1 (motion profiles and leg-time model), 2.4 (quaternion angle), 2.7 (allocation weights), 4.3 (startup and clocks).
 
 **Project files discussed:** planner.py (plan_route, route_time, cost matrix), test_offline.py (optimality and speed tests), fans.py (WP/WM), fanctl.py (Leg).
@@ -43,10 +39,6 @@ Let 0 be the dock, 1 through n be ordinary stops, and n+1 be the goal. For n=11 
 The goal of this lesson is not to decide which stops to skip, or whether a route fits the remaining mission time. It is to price the best full-set route under a static additive model. Subset and time-budget decisions come in Module 5.3. No physical trip is executed by the solver.
 
 ## 3. List order and greedy are not global planning
-
-```{raw} html
-<figure class="m52-figure m52-photo"><img src="../_static/images/module-5.2/photos/kibo-pm-interior.jpg" alt="Real Kibo pressurized module interior, 7 June 2008. Context, not actual competition course geometry." loading="lazy"><figcaption>Real Kibo pressurized module interior, 7 June 2008. Context, not actual competition course geometry. Photo: <a href="https://commons.wikimedia.org/wiki/File:Kibo_PM_interior.jpg">NASA S124-E-07017</a> · Public domain (NASA); resized copy.</figcaption></figure>
-```
 
 If the input ids are a spatially arbitrary numbering, following IDs in that order can zig-zag. The figure is a conceptual example, not the original E1 course.
 
@@ -570,7 +562,7 @@ Use the algorithm on directed matrices and treat symmetry only as a separately t
 The source builds nodes [start] + ordinary stops + [goal], handles n=0 explicitly, creates dense best/parent arrays, initializes singleton costs and relaxes all unvisited next stops. Adding 1 maps DP index to ordinary node index in c. After the full-mask min, backtrack parent pointers, reverse, and map zero-based ordinary indices to original keys. Strict less-than keeps the first minimum encountered; the final tuple min ties by index. Determinism is conditional on stable input order, loop order and numeric arithmetic; it is not a guarantee of lexicographically smallest optimal route.
 
 ```{raw} html
-<figure class="m52-figure"><img src="../_static/images/module-5.2/solver-pipeline.svg" alt="End-to-end Held–Karp implementation" loading="lazy"></figure>
+<figure class="m52-figure"><img src="../_static/images/module-5.2/solver-pipeline.svg" alt="Pipeline diagram of the end-to-end Held-Karp dynamic programming route solver" loading="lazy"></figure>
 ```
 
 A route_time function independently sums the selected edges; check both reconstructed total and equality to brute force on small cases.
@@ -600,9 +592,6 @@ The supplied W1 notes describe another team's Normal route [1,2,3,5,10,8,9,12], 
 
 ```{raw} html
 <figure class="m52-figure"><img src="../_static/images/module-5.2/validation-layers.svg" alt="Separate four kinds of validation evidence" loading="lazy"></figure>
-```
-```{raw} html
-<figure class="m52-figure m52-photo"><img src="../_static/images/module-5.2/photos/stopwatch.jpg" alt="Real mechanical stopwatch, 7 October 2007; benchmark analogy, not a measured robot run." loading="lazy"><figcaption>Real mechanical stopwatch, 7 October 2007; benchmark analogy, not a measured robot run. Photo: <a href="https://commons.wikimedia.org/wiki/File:Stoppuhr.jpg">Ulfbastel</a> · Public domain (author dedication); resized copy.</figcaption></figure>
 ```
 
 Source-reported 40 oracle cases with orientations are stronger for testing the implementation's **specification**, and reported route/time agreement is evidence about model calibration. Neither proves all implementation behavior or physical performance. Random orientations exercise angle-dependent costs, but testing an oracle that uses the same move_time could miss a shared missing-angle bug; include an independent known-angle expected cost and independent model tests.

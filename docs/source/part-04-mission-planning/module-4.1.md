@@ -4,10 +4,6 @@
 
 How can we predict the time a floating robot needs to move from one checkpoint to another **before it even moves**? The key is a very small physics model that the planner can evaluate repeatedly. It tells us how far to accelerate, whether to cruise, and when to brake.
 
-```{raw} html
-<figure class="m51-figure m51-photo"><img src="../_static/images/module-5.1/photos/int-ball2-nasa-2024.jpg" alt="Actual Int-Ball2 floating in Kibo, 27 February 2024." loading="lazy"><figcaption>Actual Int-Ball2 floating in Kibo, 27 February 2024. Photo: <a href="https://commons.wikimedia.org/wiki/File:Iss070e102490.jpg">NASA Johnson Space Center</a> · Public domain (NASA); resized copy.</figcaption></figure>
-```
-
 **Prerequisites:** Modules 2.1 (acceleration budget), 2.6 (braking), 2.7 (directional capacity), 3.2 (40% controller convention), 4.3 (startup and clocks).
 
 **Files discussed:** `planner.py` (MotionModel, profile_time, move_time, route_time), `fanctl.py` (_profile, _sample, Leg, ref, s_at, _need), `fanmode.py` (FanModel, STOP_PER_CP_S), `user_template.py` (MODEL, FAN_PAD, GOAL_LEG_FACTOR, MOVE_TIMEOUT_*).
@@ -313,7 +309,7 @@ If translation takes 28.1 s and turning 9.1 s, simultaneous motion takes max(28.
 The notes describe `FanModel.move_time` returning `fanctl.Leg(...).duration + STOP_PER_CP_S` when settle is included, whereas MotionModel adds translation and angular profile times, conditional settle, and an overhead term. The model's default overhead was not supplied separately; numerical reproductions below assume it is zero or already absorbed in the fit.
 
 ```{raw} html
-<figure class="m51-figure"><img src="../_static/images/module-5.1/cost-comparison.svg" alt="Two model contracts" loading="lazy"></figure>
+<figure class="m51-figure"><img src="../_static/images/module-5.1/cost-comparison.svg" alt="Side-by-side comparison of the two motion-cost model contracts" loading="lazy"></figure>
 ```
 
 Constructing a Leg is more expensive than scalar arithmetic: 9 attitudes × 4 sign choices gives 36 base capacity checks per full evaluation, ×169 cells = 6,084 nominal checks (5,616 for 156 off-diagonal cells). Bisection or early exits can change that count; not a measured total runtime. Plan within permitted setup timing, not an assumed right to bypass the judge's clock.
@@ -340,10 +336,6 @@ For zero distance, the needed acceleration is zero for any nonnegative duration;
 ```
 
 ## 15. Calibration — brochure numbers vs observed totals
-
-```{raw} html
-<figure class="m51-figure m51-photo"><img src="../_static/images/module-5.1/photos/stopwatch.jpg" alt="Real mechanical stopwatch, 7 October 2007. Analogy for measurement and calibration." loading="lazy"><figcaption>Real mechanical stopwatch, 7 October 2007. Analogy for measurement and calibration. Photo: <a href="https://commons.wikimedia.org/wiki/File:Stoppuhr.jpg">Ulfbastel</a> · Public domain (author dedication).</figcaption></figure>
-```
 
 The supplied notes compare theoretical default values, E1 measured estimates and E2 refit constants:
 
@@ -385,7 +377,7 @@ The reported baseline translates before turning, so its facing affects the force
 | Fan weakest | .0132 | .25 | 4.735 |
 
 ```{raw} html
-<figure class="m51-figure"><img src="../_static/images/module-5.1/switch-table.svg" alt="Translation switch distances" loading="lazy"></figure>
+<figure class="m51-figure"><img src="../_static/images/module-5.1/switch-table.svg" alt="Chart of translation switch distances between triangular and trapezoidal velocity profiles" loading="lazy"></figure>
 ```
 
 For 3 m: refit baseline uses triangle, $T=34.641016$ s, peak .173205 m/s. Ideal nose-aligned fan at .034 uses trapezoid, 19.352941 s — 15.288 s less on translation alone. The typical fan has a different acceleration. Do not compare best-axis acceleration with all directions as if it were constant.
@@ -507,10 +499,6 @@ where elapsed E, candidate cost C, goal cost G, pad p, goal factor g, reserve R,
 ```
 
 ## 20. E3 goal-leg timeout — a contradiction in the model
-
-```{raw} html
-<figure class="m51-figure m51-photo"><img src="../_static/images/module-5.1/photos/kibo-pm-interior.jpg" alt="Real Kibo pressurized module interior, 7 June 2008. Context, not E3 course geometry." loading="lazy"><figcaption>Real Kibo pressurized module interior, 7 June 2008. Context, not E3 course geometry. Photo: <a href="https://commons.wikimedia.org/wiki/File:Kibo_PM_interior.jpg">NASA S124-E-07017</a> · Public domain (NASA); cropped preview as published.</figcaption></figure>
-```
 
 The supplied E3 notes describe a 6.39 m, 179° goal leg and the v1.0 60 s timeout. The refitted v1.1 formula predicts 61.534 s flight excluding settle, 64.534 including 3 s. This makes the 60 s cap inconsistent with the **later** model estimate; we have no contemporaneous full v1.0 prediction. Source reports cancellation at 60 s, stable Lv3 at 58.8 s, and roll 8.9° against 10°; the timing/grade interpretation requires the actual logs, remaining conditions and official judge. 1.1° is a small positive nominal margin, not proof of luck or safety.
 

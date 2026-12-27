@@ -8,10 +8,6 @@ Track: Master. Estimated study time: 90–120 minutes. Prerequisites: Modules 2.
 
 Imagine Int-Ball2 is moving toward a checkpoint in Kibo. The judge expects the camera to look at a marker on the wall. The robot receives a checkpoint position and a target quaternion. Unfortunately, it may not stop at exactly the intended location.
 
-```{raw} html
-<figure class="m25-figure m25-photo"><img src="../_static/images/module-2.5/photos/int-ball2-nasa-2024.jpg" alt="The real Int-Ball2 floating in Kibo, photographed 27 February 2024." loading="lazy"><figcaption>The real Int-Ball2 floating in Kibo, photographed 27 February 2024. Photo: <a href="https://commons.wikimedia.org/wiki/File:Iss070e102490.jpg">NASA Johnson Space Center</a> · Public domain (NASA); reused for continuity.</figcaption></figure>
-```
-
 Three separate conditions matter for a checkpoint visit: distance from the checkpoint, centering of the camera and roll relative to the expected orientation. The weakest measured band determines the overall level. A robot can be within the highest distance band but miss the highest angle band.
 
 ```{raw} html
@@ -222,10 +218,6 @@ Choose the canonical quaternion sign with $w\ge0$ and convert the returned angle
 ```
 
 Watch a real Int-Ball2 demonstration: in an occupied module, the camera's pointing and orientation matter independently. This photograph is mission context, not evidence of the specific simulated checkpoint geometry.
-
-```{raw} html
-<figure class="m25-figure m25-photo"><img src="../_static/images/module-2.5/photos/onishi-intball2.jpg" alt="JAXA astronaut Takuya Onishi monitors Int-Ball2 inside Kibo, 26 March 2025." loading="lazy"><figcaption>JAXA astronaut Takuya Onishi monitors Int-Ball2 inside Kibo, 26 March 2025. Photo: <a href="https://commons.wikimedia.org/wiki/File:Astronaut_Takuya_Onishi_monitors_the_Japanese_Experiment_Module_Internal_Ball_Camera_2_(iss072e859359).jpg">NASA Johnson Space Center, iss072e859359</a> · Public domain (NASA); resized copy.</figcaption></figure>
-```
 
 ## 9. The twist lemma — a rotation of two numbers
 

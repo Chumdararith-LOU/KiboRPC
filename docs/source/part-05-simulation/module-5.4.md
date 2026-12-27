@@ -363,7 +363,7 @@ printf "%s %s\n" "$label" \
 ' job > results.txt
 ```
 
-`REPO` stands for your repository path.
+`REPO` stands for the local repository path.
 
 The time estimate also shrinks. 240 runs of 15 to 30 s on 8 workers is **7.5 to 15 minutes**, not 10 to 20.
 

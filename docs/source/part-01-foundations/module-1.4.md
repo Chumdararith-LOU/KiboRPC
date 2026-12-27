@@ -4,10 +4,6 @@
 
 **Part 3: ROS and JAXA's pipeline** · Prerequisites: Modules 1.1–2.7 · Suggested study time: 90–120 minutes
 
-```{raw} html
-<figure class="m31-figure m31-photo"><img src="../_static/images/module-3.1/photos/int-ball2-nasa-2024.jpg" alt="The real Int-Ball2 floating in Kibo, photographed 27 February 2024." loading="lazy"><figcaption>The real Int-Ball2 floating in Kibo, photographed 27 February 2024. Photo: <a href="https://commons.wikimedia.org/wiki/File:Iss070e102490.jpg">NASA Johnson Space Center</a> · Public domain (NASA); reused for continuity.</figcaption></figure>
-```
-
 ## 1. What we are learning today
 
 In Part 2 we learned how to calculate the force and torque that Int-Ball2 needs. We know why its fans must cooperate, why we cannot instantly stop in microgravity, and why saturation can change the direction of a command.
@@ -584,7 +580,7 @@ def _on_status(self, msg):
 The wrench topic sends commands. The status topic indicates the controller state. The supplied _watch_status checks at 50 Hz and can re-send STAND_BY if the official controller wakes, with a bounded re-engage budget of eight. Status freshness is important; a status field is not a direct actuator measurement.
 
 ```{raw} html
-<figure class="m31-figure"><img src="../_static/images/module-3.1/watchdog.svg" alt="Fan-mode status watchdog" loading="lazy"></figure>
+<figure class="m31-figure"><img src="../_static/images/module-3.1/watchdog.svg" alt="Diagram of the fan-mode status watchdog monitoring controller state transitions" loading="lazy"></figure>
 ```
 
 The checkpoint action poll in fanmode.py sends the goal and checks its result with a 1 ms ROS-time timeout. The startup_probe.py daemon observes startup independently and should not block or advance the simulation.

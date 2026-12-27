@@ -6,10 +6,6 @@ Imagine being able to test a new robot controller a hundred times before spendin
 
 **Prerequisites:** Modules 2.6–2.7 (dynamics and fans) and 3.1–3.4 (ROS, control pipeline, navigation, validation environments). We will connect those concepts to the supplied excerpts of ib2sim.py and its coupling to dry_run.py. The production repository and raw recordings are not included in the source lesson; the excerpts below explain the supplied code rather than certify a particular checkout.
 
-```{raw} html
-<figure class="m35-figure m35-photo"><img src="../_static/images/module-3.5/photos/int-ball2-nasa-2024.jpg" alt="The real Int-Ball2 floating in Kibo, photographed 27 February 2024." loading="lazy"><figcaption>The real Int-Ball2 floating in Kibo, photographed 27 February 2024. Photo: <a href="https://commons.wikimedia.org/wiki/File:Iss070e102490.jpg">NASA Johnson Space Center</a> · Public domain (NASA); resized copy.</figcaption></figure>
-```
-
 By the end, you should be able to:
 
 - Explain why the simulator maintains two different versions of reality.
@@ -181,10 +177,6 @@ The command() function uses the same supplied fans.py allocation logic. It count
 At 50 Hz a continuously triggered cliff lasting 0.56 s would correspond to about 28 command events. Zero counted events does not prove no fan was individually clipped, and does not measure energy use.
 
 ## 5. Free-flight physics: the plant in a few equations
-
-```{raw} html
-<figure class="m35-figure m35-photo"><img src="../_static/images/module-3.5/photos/whitson-kibo.jpg" alt="NASA astronaut Peggy Whitson floating in Kibo, 22 June 2017. Real microgravity context, not a web simulator trial." loading="lazy"><figcaption>NASA astronaut Peggy Whitson floating in Kibo, 22 June 2017. Real microgravity context, not a web simulator trial. Photo: <a href="https://commons.wikimedia.org/wiki/File:ISS-52_Peggy_Whitson_floats_inside_Japan%E2%80%99s_Kibo_lab.jpg">NASA Johnson Space Center, ISS052-E-006299</a> · Public domain (NASA); resized preview.</figcaption></figure>
-```
 
 On Earth an object quickly stops because of friction. In microgravity a robot that has acquired velocity continues drifting unless a net force changes that velocity. The twin represents six-degree-of-freedom motion using the nominal mass and diagonal body inertia:
 
@@ -490,7 +482,7 @@ The source lesson's one-in-fifteen result conflates a specified boundary with al
 
 ## 10. Reading ib2sim.py in order
 
-The excerpts are explanatory transcriptions of the supplied lesson, not the entire executable production file. Open your repository beside this section.
+The excerpts are explanatory transcriptions of the supplied lesson, not the entire executable production file. Open the repository beside this section.
 
 ### 10.1 Constants and initialization
 

@@ -4,10 +4,6 @@
 
 Can the robot save time by stopping a little short of each checkpoint? Yes, a little. This lesson shows how much, why it is safe only with a margin, and what it cannot fix.
 
-```{raw} html
-<figure class="m55-figure m55-photo"><img src="../_static/images/module-5.5/photos/int-ball2-nasa-2024.jpg" alt="Actual Int-Ball2 floating in Kibo, 27 February 2024. Context, not a flight from this lesson." loading="lazy"><figcaption>Actual Int-Ball2 floating in Kibo, 27 February 2024. Context, not a flight from this lesson. Photo: <a href="https://commons.wikimedia.org/wiki/File:Iss070e102490.jpg">NASA Johnson Space Center</a> · Public domain (NASA); resized copy.</figcaption></figure>
-```
-
 **Prerequisites:** Modules 2.5 (`aim_from_here`), 5.1 (motion profiles), and 5.2–5.4 (routing and budgeting).
 
 **Files discussed:** `analysis/tolerance_study.py` and `user_template.py` (`__edge_target`, `EDGE_*` constants).
@@ -46,10 +42,6 @@ Lv3 allows a position within 0.10 m and angles within 10°. The code keeps two s
 | `EDGE_ANG_DEG` | 4.0 | Stop turning up to 4° early |
 | `EDGE_CHECK_DIST_FRAC` | 0.5 | Command within half the radius: 5 cm |
 | `EDGE_CHECK_ANG_DEG` | 4.5 | Command within 4.5° |
-
-```{raw} html
-<figure class="m55-figure m55-photo"><img src="../_static/images/module-5.5/photos/kibo-pm-interior.jpg" alt="Real Kibo pressurized module interior, 7 June 2008. Context, not competition course geometry." loading="lazy"><figcaption>Real Kibo pressurized module interior, 7 June 2008. Context, not competition course geometry. Photo: <a href="https://commons.wikimedia.org/wiki/File:Kibo_PM_interior.jpg">NASA S124-E-07017</a> · Public domain (NASA); resized copy.</figcaption></figure>
-```
 
 ## 3. Time grows unevenly with distance
 
@@ -377,10 +369,6 @@ This supports the **safety** of the edge target. W4 also lost a checkpoint, thro
 
 ```{raw} html
 <figure class="m55-figure"><img src="../_static/images/module-5.5/saving-proof.svg" alt="How to measure the real saving" loading="lazy"></figure>
-```
-
-```{raw} html
-<figure class="m55-figure m55-photo"><img src="../_static/images/module-5.5/photos/stopwatch.jpg" alt="Real mechanical stopwatch, 7 October 2007. Measurement analogy, not actual run timing." loading="lazy"><figcaption>Real mechanical stopwatch, 7 October 2007. Measurement analogy, not actual run timing. Photo: <a href="https://commons.wikimedia.org/wiki/File:Stoppuhr.jpg">Ulfbastel</a> · Public domain (author dedication); resized copy.</figcaption></figure>
 ```
 
 ## 15. Labs and quiz

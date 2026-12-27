@@ -10,10 +10,6 @@ Suppose your controller tells the robot to move in positive X. Does that mean fo
 
 Those instructions are identical only when the robot and station's X axes are aligned. Once the robot turns, they may send it toward completely different destinations.
 
-```{raw} html
-<figure class="m22-figure m22-photo"><img src="../_static/images/module-2.2/photos/int-ball2-nasa-2024.jpg" alt="The real Int-Ball2 floating inside Kibo, photographed 27 February 2024." loading="lazy"><figcaption>The real Int-Ball2 floating inside Kibo, photographed 27 February 2024. Photo: <a href="https://commons.wikimedia.org/wiki/File:Iss070e102490.jpg">NASA Johnson Space Center</a> · Public domain (NASA); reused from Module 2.1.</figcaption></figure>
-```
-
 By the end of this module, you will understand how to translate between the robot, the station and the Gazebo simulator, use quaternion rotations, and understand how a three-axis measurement revealed what was driving the robot toward the deck in the W10 experiment.
 
 **Prerequisite:** Module 2.1. **Recommended study time:** 90–120 minutes, including labs.

@@ -4,10 +4,6 @@
 
 The robot may fly exactly where we asked it to fly, yet receive a lower checkpoint grade. Why? Because arriving at a location, accurately aiming a camera, and keeping the camera's roll aligned are three different requirements. This module connects the physical measurements from Part 2 to the grading logic in scorer.py.
 
-```{raw} html
-<figure class="m41-figure m41-photo"><img src="../_static/images/module-4.1/photos/int-ball2-nasa-2024.jpg" alt="Real Int-Ball2 floating in Kibo, 27 February 2024. Actual hardware, not a schematic." loading="lazy"><figcaption>Real Int-Ball2 floating in Kibo, 27 February 2024. Actual hardware, not a schematic. Photo: <a href="https://commons.wikimedia.org/wiki/File:Iss070e102490.jpg">NASA Johnson Space Center</a> · Public domain (NASA); resized copy.</figcaption></figure>
-```
-
 **Prerequisites:** Modules 2.3–2.5 (vectors, quaternions, aiming) and 3.1 (ROS services). We will read the supplied excerpts of scorer.py, the geometry helpers and the course-loading contract. The actual repository, course payloads, judge implementation and run logs were not supplied; the original notes are kept in reference/original-module-4.1.txt. All specific project observations below are source-reported, not independent inspection of the official judge.
 
 **By the end you should be able to:**

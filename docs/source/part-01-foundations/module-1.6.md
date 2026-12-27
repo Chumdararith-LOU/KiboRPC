@@ -4,10 +4,6 @@
 
 A robot can be inside a checkpoint when it sends a report, yet receive Lv2. The judge evaluates the robot over a later interval, not simply when the report is sent. Our job is to understand the rubric, account for delay and leave enough margin for actual movement.
 
-```{raw} html
-<figure class="m42-figure m42-photo"><img src="../_static/images/module-4.2/photos/int-ball2-nasa-2024.jpg" alt="Actual Int-Ball2 floating in Kibo, 27 February 2024." loading="lazy"><figcaption>Actual Int-Ball2 floating in Kibo, 27 February 2024. Photo: <a href="https://commons.wikimedia.org/wiki/File:Iss070e102490.jpg">NASA Johnson Space Center</a> · Public domain (NASA); resized copy.</figcaption></figure>
-```
-
 **Prerequisites:** Modules 1.2 (mission traits), 2.5 (aiming), 3.3 (navigation uncertainty), 3.4 (mixed clocks), 4.1 (three metrics).
 
 **Files to study:** scorer.py, fanmode.py, dry_run.py, test_offline.py. This lesson adapts the supplied Lesson 18 notes, preserved verbatim in reference/original-module-4.2.txt. The repository, current official rules, judge source, courses and raw logs were not included; C1, E5/E7, S5/S6/S8/S9, L1/W12/W13 observations are source-reported. Our offline tools model explicit teaching assumptions, not a validated competition judge.
@@ -89,9 +85,6 @@ Even if the hold ended 1.0 s after reporting, distance would be 112 mm. The sour
 
 **The camera.** Imagine requiring every frame in a burst of photos to satisfy a condition. One bad frame ruins the requirement. The hold evaluates geometry rather than image sharpness; this analogy explains why one good pose is insufficient.
 
-```{raw} html
-<figure class="m42-figure m42-photo"><img src="../_static/images/module-4.2/photos/photographer.jpg" alt="A photographer framing a shot. Burst-photography analogy; not KiboRPC footage." loading="lazy"><figcaption>A photographer framing a shot. Burst-photography analogy; not KiboRPC footage. Photo: <a href="https://commons.wikimedia.org/wiki/File:Photographer_focusing_camera_(Unsplash).jpg">Joseph Chan</a> · CC0 1.0 <a href="https://creativecommons.org/publicdomain/zero/1.0/">license</a>; resized preview.</figcaption></figure>
-```
 ```{raw} html
 <figure class="m42-figure"><img src="../_static/images/module-4.2/burst-frames.svg" alt="Every sampled frame must pass" loading="lazy"></figure>
 ```
@@ -466,7 +459,7 @@ return None, spec
 ~~~
 
 ```{raw} html
-<figure class="m42-figure"><img src="../_static/images/module-4.2/judge-guards.svg" alt="Pre-evaluation request checks" loading="lazy"></figure>
+<figure class="m42-figure"><img src="../_static/images/module-4.2/judge-guards.svg" alt="Flowchart of the judge pre-evaluation request validation checks" loading="lazy"></figure>
 ```
 
 None, spec is described as accepted for asynchronous holding, not success. The source retry logic matches strings including 'already' and 'not started'. Do not blindly retry duplicate/finished requests; a not-started result may become resolvable after correct startup depending on protocol. Unknown IDs require verification.
@@ -570,9 +563,6 @@ Lateral offset $b$ reduces sphere half-width along the path to $h=\sqrt{R^2-b^2}
 
 ## 17. Fairness: what belongs on the mission side?
 
-```{raw} html
-<figure class="m42-figure m42-photo"><img src="../_static/images/module-4.2/photos/kibo-pm-interior.jpg" alt="Real Kibo pressurized module interior, 7 June 2008. Environment context, not course geometry." loading="lazy"><figcaption>Real Kibo pressurized module interior, 7 June 2008. Environment context, not course geometry. Photo: <a href="https://commons.wikimedia.org/wiki/File:Kibo_PM_interior.jpg">NASA S124-E-07017</a> · Public domain (NASA); cropped preview as published.</figcaption></figure>
-```
 ```{raw} html
 <figure class="m42-figure"><img src="../_static/images/module-4.2/data-boundary.svg" alt="Mission inputs must be authorized" loading="lazy"></figure>
 ```

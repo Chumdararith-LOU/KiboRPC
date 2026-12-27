@@ -238,11 +238,34 @@ html[data-theme="dark"] [class*="-frame"] {
   overflow-x: auto;
 }
 
+@media (max-width: 640px) {
+  .rst-content table.docutils:not(.field-list) {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
 @media (max-width: 560px) {
   .m12-grid,
   .m12-grid3,
   .hb-grid,
   .hb-grid3 {
     grid-template-columns: 1fr !important;
+  }
+
+  .m12-steps {
+    flex-wrap: wrap;
+  }
+
+  .m12-legend {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+
+  .m12-keyrow {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
   }
 }

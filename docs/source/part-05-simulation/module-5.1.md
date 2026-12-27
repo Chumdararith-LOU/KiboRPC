@@ -4,10 +4,6 @@
 
 In Module 3.3, we learned that navigation tells the robot where it was, not necessarily where it is. Today we investigate a different problem: what if our commands and controller work perfectly in the local simulator, yet the robot fails on the web?
 
-```{raw} html
-<figure class="m34-figure m34-photo"><img src="../_static/images/module-3.4/photos/int-ball2-nasa-2024.jpg" alt="The real Int-Ball2 floating in Kibo, photographed 27 February 2024." loading="lazy"><figcaption>The real Int-Ball2 floating in Kibo, photographed 27 February 2024. Photo: <a href="https://commons.wikimedia.org/wiki/File:Iss070e102490.jpg">NASA Johnson Space Center</a> · Public domain (NASA); resized copy.</figcaption></figure>
-```
-
 The answer is that the two environments do not expose the robot to identical conditions. The supplied investigation identifies three additional web behaviors: a changing gravity vector, a controller action that interrupts our first goal, and a modeled airflow field. The machines also run at different speeds.
 
 **Prerequisites:** Modules 2.6–2.7 (dynamics and fan envelope), 3.1–3.3 (ROS, pipeline and navigation).
@@ -33,10 +29,6 @@ There are two clocks:
 
 - **Wall time:** how much time passes for you at your computer.
 - **Simulator time:** how much time the virtual robot experiences.
-
-```{raw} html
-<figure class="m34-figure m34-photo"><img src="../_static/images/module-3.4/photos/stopwatch.jpg" alt="Real mechanical stopwatch, illustrating elapsed wall time." loading="lazy"><figcaption>Real mechanical stopwatch, illustrating elapsed wall time. Photo: <a href="https://commons.wikimedia.org/wiki/File:Stoppuhr.jpg">Ulfbastel</a> · Public domain; preview.</figcaption></figure>
-```
 
 Real-time factor (RTF) is the ratio of simulator time to wall time.
 
@@ -757,7 +749,7 @@ Matching the excursion at the given rounding and attitude change within 1° is i
 ### 11.5 General method
 
 ```{raw} html
-<figure class="m34-figure"><img src="../_static/images/module-3.4/evidence-workflow.svg" alt="Reproduce before fixing" loading="lazy"></figure>
+<figure class="m34-figure"><img src="../_static/images/module-3.4/evidence-workflow.svg" alt="Workflow diagram showing reproduce-before-fixing evidence verification steps" loading="lazy"></figure>
 ```
 
 Observe → propose a falsifiable hypothesis → inspect logs → build a simple model → identify the model's blind spot → replay a measured failure → compare proposed repairs in paired scenarios → verify on the actual authorized environment. The principle is **reproduce before fixing**.

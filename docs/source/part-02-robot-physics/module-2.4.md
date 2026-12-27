@@ -8,10 +8,6 @@ Estimated study time: 2.5–3 hours. Prerequisites: Module 2.2 (coordinate frame
 
 Imagine Int-Ball2 floating inside the Japanese Experiment Module on the ISS. It needs to turn its camera toward a marker, keep the image level, and reach the next checkpoint without wasting time. It cannot simply assume the floor is down or that its nose always faces world +X.
 
-```{raw} html
-<figure class="m24-figure m24-photo"><img src="../_static/images/module-2.4/photos/int-ball2-nasa-2024.jpg" alt="The real Int-Ball2 floating in Kibo, photographed 27 February 2024." loading="lazy"><figcaption>The real Int-Ball2 floating in Kibo, photographed 27 February 2024. Photo: <a href="https://commons.wikimedia.org/wiki/File:Iss070e102490.jpg">NASA Johnson Space Center</a> · Public domain (NASA); reused for continuity.</figcaption></figure>
-```
-
 A position tells us **where** the robot is. An attitude tells us **how it is oriented**. Two robots can occupy the same position yet see completely different things with their cameras.
 
 ```{raw} html
@@ -615,7 +611,7 @@ $$
 Dividing gives the axis–angle recipe we know. Exceptions: if $u=v$, we get identity. If $u=-v$, cross and $1+\text{dot}$ both vanish; choose any well-defined unit axis perpendicular to $u$ for a 180° rotation. If either direction is zero, the input is invalid.
 
 ```{raw} html
-<figure class="m24-figure"><img src="../_static/images/module-2.4/arc-opposite.svg" alt="Shortest-arc edge cases" loading="lazy"></figure>
+<figure class="m24-figure"><img src="../_static/images/module-2.4/arc-opposite.svg" alt="Diagram of shortest-arc quaternion rotation edge cases for opposite orientations" loading="lazy"></figure>
 ```
 
 ```{raw} html

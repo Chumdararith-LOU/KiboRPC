@@ -4,10 +4,6 @@
 
 In Module 5.2, we found the cheapest route that visits every checkpoint. But suppose Int-Ball2 has only five minutes and that route takes six. A robot that knows the shortest full route still needs to answer a more important question: **which checkpoints should I attempt, and when must I return to the goal?**
 
-```{raw} html
-<figure class="m53-figure m53-photo"><img src="../_static/images/module-5.3/photos/int-ball2-nasa-2024.jpg" alt="Actual Int-Ball2 floating in Kibo, 27 February 2024." loading="lazy"><figcaption>Actual Int-Ball2 floating in Kibo, 27 February 2024. Photo: <a href="https://commons.wikimedia.org/wiki/File:Iss070e102490.jpg">NASA Johnson Space Center</a> · Public domain (NASA); resized copy.</figcaption></figure>
-```
-
 This lesson makes the planner's promise and the live controller's enforcement consistent. We will use a five-node course small enough to solve by hand, then see exactly how the same Held–Karp notebook can evaluate all subsets.
 
 **Prerequisites:** 5.1 (leg-time prediction), 5.2 (Held–Karp), 4.1–4.3 (reporting, clock), 1.2 (strict completion gate).
@@ -54,10 +50,6 @@ A planner that sends you along this branch despite knowing the same costs and de
 
 ## 3. Analogy — fuel, traffic and flight connections
 
-```{raw} html
-<figure class="m53-figure m53-photo"><img src="../_static/images/module-5.3/photos/taxis.jpg" alt="Real taxis lined up in Seattle. Fuel-budget analogy." loading="lazy"><figcaption>Real taxis lined up in Seattle. Fuel-budget analogy. Photo: <a href="https://commons.wikimedia.org/wiki/File:Taxis_lining_up.jpg">Jan Tik</a> · CC BY 2.0 <a href="https://creativecommons.org/licenses/by/2.0/">license</a>; resized preview.</figcaption></figure>
-```
-
 A taxi driver has a limited supply of fuel. They need enough for the passenger's trip, the trip back to the depot, and a reserve. Traffic or uncertainty may inflate both future leg estimates. The fuel already burned should not be inflated again.
 
 ```{raw} html
@@ -65,14 +57,10 @@ A taxi driver has a limited supply of fuel. They need enough for the passenger's
 ```
 
 ```{raw} html
-<figure class="m53-figure"><img src="../_static/images/module-5.3/fuel-budget.svg" alt="Fuel reserve analogy" loading="lazy"></figure>
+<figure class="m53-figure"><img src="../_static/images/module-5.3/fuel-budget.svg" alt="Fuel reserve analogy illustrating the mission time-budget safety margin" loading="lazy"></figure>
 ```
 
 If a booking agent accepts a 20-minute connection while the airport's applicable policy needs 45 minutes, the second flight may be impossible. If the agent unnecessarily requires 120 minutes for a connection that would work in 60, opportunities are lost. The lesson uses this analogy, not an actual airport rule.
-
-```{raw} html
-<figure class="m53-figure m53-photo"><img src="../_static/images/module-5.3/photos/airport.jpg" alt="Real CDG airport terminal gates K32 and K33, 13 May 2014. Layover analogy, not a connection-policy source." loading="lazy"><figcaption>Real CDG airport terminal gates K32 and K33, 13 May 2014. Layover analogy, not a connection-policy source. Photo: <a href="https://commons.wikimedia.org/wiki/File:CDG_terminal_gates_K32_and_K33.jpg">Ypsilon from Finland</a> · CC0 1.0 <a href="https://creativecommons.org/publicdomain/zero/1.0/">license</a>; resized copy.</figcaption></figure>
-```
 
 ```{raw} html
 <figure class="m53-figure"><img src="../_static/images/module-5.3/promise-enforcement.svg" alt="The promise must match enforcement" loading="lazy"></figure>
@@ -505,10 +493,6 @@ At reserve 6, even if the raw 300 s all-stop route has zero slack, no positive m
 
 ## 20. Constants and calibration — treat evidence carefully
 
-```{raw} html
-<figure class="m53-figure m53-photo"><img src="../_static/images/module-5.3/photos/stopwatch.jpg" alt="Real mechanical stopwatch, 7 October 2007. Calibration analogy, not actual run timing." loading="lazy"><figcaption>Real mechanical stopwatch, 7 October 2007. Calibration analogy, not actual run timing. Photo: <a href="https://commons.wikimedia.org/wiki/File:Stoppuhr.jpg">Ulfbastel</a> · Public domain (author dedication); resized copy.</figcaption></figure>
-```
-
 The source reports these configuration values and observations. Verify versions and actual controller behavior in the authorized repository.
 
 | Parameter | Reported value | Source note |
@@ -538,10 +522,6 @@ Average five goal-leg ratios = 1.134, max 1.20; 1.15 does not cover the maximum 
 L1 ratio = $40.2/40.1=1.0024938$, not exactly 1.0. A gf of 1 is a policy choice supported by that one observation, not a universal assertion that FanModel never runs long. Padding and reserve should be calibrated jointly, accounting for drift, model switching, timeout and outliers.
 
 ## 21. Live enforcement — not just a table lookup
-
-```{raw} html
-<figure class="m53-figure m53-photo"><img src="../_static/images/module-5.3/photos/kibo-pm-interior.jpg" alt="Real Kibo pressurized module interior, 7 June 2008. Context, not competition geometry or E4/W4 flight evidence." loading="lazy"><figcaption>Real Kibo pressurized module interior, 7 June 2008. Context, not competition geometry or E4/W4 flight evidence. Photo: <a href="https://commons.wikimedia.org/wiki/File:Kibo_PM_interior.jpg">NASA S124-E-07017</a> · Public domain (NASA); resized copy.</figcaption></figure>
-```
 
 The planner estimated from fixed checkpoint poses; the live mission uses current navigation pose and measured elapsed clock. For every **ordinary checkpoint before the goal**, source-described flow:
 

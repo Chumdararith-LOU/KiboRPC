@@ -8,10 +8,6 @@ Now assume Int-Ball2 knows its position, its orientation and the location of the
 
 All these questions can be answered using a few operations on vectors.
 
-```{raw} html
-<figure class="m23-figure m23-photo"><img src="../_static/images/module-2.3/photos/int-ball2-nasa-2024.jpg" alt="The real Int-Ball2 floating in Kibo, photographed 27 February 2024." loading="lazy"><figcaption>The real Int-Ball2 floating in Kibo, photographed 27 February 2024. Photo: <a href="https://commons.wikimedia.org/wiki/File:Iss070e102490.jpg">NASA Johnson Space Center</a> · Public domain (NASA); reused for continuity.</figcaption></figure>
-```
-
 By the end of this module, you should understand vector addition, subtraction, scaling, length, unit directions, the dot product and the cross product, and be able to apply them to complete numerical examples from the project.
 
 **Prerequisites:** Modules 2.1–2.2. **Study time:** approximately 90–120 minutes including labs.

@@ -4,10 +4,6 @@
 
 Imagine a robot that follows its planned route, reaches several checkpoints and returns to its goal, yet the judge never recognizes that its mission began. No amount of accurate motion can repair a start event that the judge never received.
 
-```{raw} html
-<figure class="m43-figure m43-photo"><img src="../_static/images/module-4.3/photos/int-ball2-nasa-2024.jpg" alt="Actual Int-Ball2 floating in Kibo, 27 February 2024." loading="lazy"><figcaption>Actual Int-Ball2 floating in Kibo, 27 February 2024. Photo: <a href="https://commons.wikimedia.org/wiki/File:Iss070e102490.jpg">NASA Johnson Space Center</a> · Public domain (NASA); resized copy.</figcaption></figure>
-```
-
 **Prerequisites:** Module 3.1 (ROS topics, services/actions and registration), 3.4 (simulation time and RTF), 4.1–4.2 (pose grades and hold).
 
 **Files:** judge_link.py, startup_probe.py, user_template.py and dry_run.py. This is a teaching refinement of the supplied Lesson 19 notes. The exact original is in reference/original-module-4.3.txt. The project repository, official rulebook version, raw logs, judge code and course files are not included. Project-specific findings (E6/E7/W1/W2/L1/C1/W13) are source-reported, not independently reproduced. Python and browser activities use synthetic data; no live mission or judge is contacted.
@@ -48,7 +44,7 @@ A registration-only gate could pass at its first query while the transport is ab
 A distributed robot has several processes evolving independently. Our sequence does not establish when another process is ready.
 
 ```{raw} html
-<figure class="m43-figure"><img src="../_static/images/module-4.3/five-participants.svg" alt="Five independent participants" loading="lazy"></figure>
+<figure class="m43-figure"><img src="../_static/images/module-4.3/five-participants.svg" alt="Architecture diagram showing the five independent ROS participants in a mission run" loading="lazy"></figure>
 ```
 
 | Participant | Role in the supplied architecture |
@@ -456,9 +452,6 @@ These are conservative only if the time offset is nonnegative, clocks/measuremen
 
 ## 16. Order what you control, and inspect failures honestly
 
-```{raw} html
-<figure class="m43-figure m43-photo"><img src="../_static/images/module-4.3/photos/kibo-pm-interior.jpg" alt="Real Kibo pressurized module interior, 7 June 2008. Environment context, not course geometry." loading="lazy"><figcaption>Real Kibo pressurized module interior, 7 June 2008. Environment context, not course geometry. Photo: <a href="https://commons.wikimedia.org/wiki/File:Kibo_PM_interior.jpg">NASA S124-E-07017</a> · Public domain (NASA); cropped preview as published.</figcaption></figure>
-```
 ```{raw} html
 <figure class="m43-figure"><img src="../_static/images/module-4.3/startup-order.svg" alt="Order the main flow; probe runs independently" loading="lazy"></figure>
 ```

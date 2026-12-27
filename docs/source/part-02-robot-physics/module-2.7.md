@@ -6,10 +6,6 @@
 
 In Module 2.6 we learned how a force makes the robot accelerate and how a torque changes its spin. But the robot does not have six independent magical motors named X, Y, Z, roll, pitch and yaw. It has **eight fans** pointing in fixed directions. Each has limited, nonnegative thrust. The controller asks for a six-number wrench; the fan manager must decide how much each fan should push.
 
-```{raw} html
-<figure class="m27-figure m27-photo"><img src="../_static/images/module-2.7/photos/int-ball2-nasa-2024.jpg" alt="The real Int-Ball2 floating in Kibo, photographed 27 February 2024." loading="lazy"><figcaption>The real Int-Ball2 floating in Kibo, photographed 27 February 2024. Photo: <a href="https://commons.wikimedia.org/wiki/File:Iss070e102490.jpg">NASA Johnson Space Center</a> · Public domain (NASA); reused for continuity.</figcaption></figure>
-```
-
 The most important part of this lesson is not just the allocation formula. It is an unexpected protection rule: when four or more fan requests exceed their maximum, the system sends four fans to full and switches the others off. A command to move diagonally can suddenly become a sideways push.
 
 By the end, you should be able to:
@@ -116,10 +112,6 @@ The offset used in the source is $CG=(0.001489,0.001363,0.000249)$ m. These are 
 ## 5. Why force and torque are different objectives
 
 A fan with magnitude $f_i$ supplies $f_iVEC_i$. The same push also produces a torque if its line of action does not pass through the centre of gravity. Remember the real wrench/lever-arm analogy from Module 2.3.
-
-```{raw} html
-<figure class="m27-figure m27-photo"><img src="../_static/images/module-2.7/photos/adjustable-wrench.jpg" alt="Real adjustable wrench, photographed 11 April 2015; its handle illustrates a lever arm." loading="lazy"><figcaption>Real adjustable wrench, photographed 11 April 2015; its handle illustrates a lever arm. Photo: <a href="https://commons.wikimedia.org/wiki/File:AdjustableWrenchWhiteBackground.jpg">Raysonho @ Open Grid Scheduler / Grid Engine</a> · CC0 1.0 <a href="https://creativecommons.org/publicdomain/zero/1.0/">license</a>; resized copy.</figcaption></figure>
-```
 
 Define the moment arm coefficients:
 
@@ -646,7 +638,7 @@ Suppose a command requests more than the planned fan budget. Translation is redu
 3. Hold that limited torque and find the largest translation scale between 0 and 1 giving combined load ≤ 0.95.
 
 ```{raw} html
-<figure class="m27-figure"><img src="../_static/images/module-2.7/limiter.svg" alt="Torque-first runtime guard" loading="lazy"></figure>
+<figure class="m27-figure"><img src="../_static/images/module-2.7/limiter.svg" alt="Diagram of the torque-first runtime fan saturation guard" loading="lazy"></figure>
 ```
 
 The source excerpt:
@@ -720,10 +712,6 @@ World force and body torque then enter Module 2.6's dynamics. The source reports
 
 In the source-reported W6 runs, v2.0 handed control back mid-leg once in each web run: Normal 15.8 s, Hard 37.5 s and Very hard leg 9. On Very hard, an approximately 174 mN extra body +X push appeared in the first second of the problematic leg.
 
-```{raw} html
-<figure class="m27-figure m27-photo"><img src="../_static/images/module-2.7/photos/onishi-intball2.jpg" alt="JAXA astronaut Takuya Onishi monitors Int-Ball2 inside Kibo, 26 March 2025; not the simulated W6 event." loading="lazy"><figcaption>JAXA astronaut Takuya Onishi monitors Int-Ball2 inside Kibo, 26 March 2025; not the simulated W6 event. Photo: <a href="https://commons.wikimedia.org/wiki/File:Astronaut_Takuya_Onishi_monitors_the_Japanese_Experiment_Module_Internal_Ball_Camera_2_(iss072e859359).jpg">NASA Johnson Space Center, iss072e859359</a> · Public domain (NASA); resized copy.</figcaption></figure>
-```
-
 The real astronaut monitoring Int-Ball2 is shown for operational context, not a photograph of the W6 simulated event.
 
 The team considered a competing publisher hypothesis and a saturation hypothesis. The reported P1 bag inspection found only `/krpc_user` and `/ctl_only` publishing `/ctl/wrench`; their own fan-mode peak duty was 0.975 with no reported saturation. This rules against an additional web-only publisher in the inspected data and points toward a post-handoff cause. A publisher list alone cannot prove all message timing or arbitration behaviour.
@@ -755,7 +743,7 @@ This signature, the log evidence and the `STOP_MOVING` handoff hypothesis suppor
 The source reports offline Very hard pulse tests improved from 3/10 perfect with seven hand-backs to 10/10 perfect and zero hand-backs. Web W7 onward reportedly had 30/30 Lv3 and zero hand-backs; W12 probe reported `overload_rows=0` and peak duty 0.9750 on three runs.
 
 ```{raw} html
-<figure class="m27-figure"><img src="../_static/images/module-2.7/case-results.svg" alt="Reported redesign outcomes" loading="lazy"></figure>
+<figure class="m27-figure"><img src="../_static/images/module-2.7/case-results.svg" alt="Comparison chart of reported controller redesign outcomes and flight times" loading="lazy"></figure>
 ```
 
 Those reported results are the evidence supporting the design. The 0.95 bound analytically prevents the specific request threshold when enforced; the source's measurements do not prove every future flight or external controller command is protected. Know exactly where a protection rule is discontinuous, then keep a verified command margin.
