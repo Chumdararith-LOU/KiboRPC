@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hand the robot over</title><style>*{box-sizing:border-box}html{color-scheme:light dark}:root{--t:#20252c;--bg:#fff;--line:#cad1da;--soft:#f5f6f8;--muted:#56616c;--g:#15803d;--o:#b45309;--r:#dc2626;--b:#2563eb}@media(prefers-color-scheme:dark){:root{--t:#f1f1f1;--bg:#1b1d21;--line:#454b56;--soft:#25272c;--muted:#b5bcc5;--g:#62c77f;--o:#e9ab51;--r:#f27373;--b:#7da5ff}}body{margin:0;font:16px/1.5 system-ui,sans-serif;color:var(--t);background:var(--bg)}main{border:1px solid var(--line);border-radius:12px;padding:14px}h2{font-size:1.1rem;margin:0 0 6px}p{margin:8px 0}.task,.caption{font-size:.92rem;color:var(--muted)}label{display:flex;justify-content:space-between;gap:8px;font-size:.92rem;margin-top:10px}label b{white-space:nowrap}input[type=range]{width:100%;accent-color:#2563eb;margin:4px 0}select{display:block;width:100%;font:inherit;padding:6px 8px;margin:4px 0;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--t)}button{font:inherit;font-size:.92rem;font-weight:600;padding:8px 12px;margin:6px 6px 0 0;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--t);cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #7fa5ff;outline-offset:1px}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin:12px 0}.tile{background:var(--soft);border-radius:10px;padding:10px;min-width:0}.tile span{display:block;font-size:.82rem;color:var(--muted)}.tile b{font-size:1.4rem;overflow-wrap:anywhere}.verdict{font-weight:700;margin:8px 0}.green{color:var(--g)}.orange{color:var(--o)}.red{color:var(--r)}.blue{color:var(--b)}svg{display:block;width:100%;max-width:480px;height:auto;margin:auto}table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{border:1px solid var(--line);padding:5px;text-align:left}.step{background:var(--soft);border-radius:8px;padding:8px 10px;margin:6px 0}.choice{display:block;width:100%;text-align:left;font-weight:400}label.check{justify-content:flex-start;align-items:center}.check input{width:20px;height:20px;accent-color:#2563eb;flex:none}</style></head><body><main><h2>Hand the robot over</h2><p class="task">JAXA takes the controls. What does it ask first?</p><label for="dir">Direction of travel</label><select id="dir"><option value="weakest">weakest</option><option value="o">slanted</option><option value="y">sideways</option><option value="x">nose first</option></select><label for="v"><span>Speed at hand-over</span><b id="vo"></b></label><input type="range" id="v" min="0" max="25" step="0.5" value="2"><label for="ax">Spin axis</label><select id="ax"><option value="z">about z</option><option value="x">about the nose</option><option value="y">about y</option></select><label for="w"><span>Spin at hand-over</span><b id="wo"></b></label><input type="range" id="w" min="0" max="1" step="0.01" value="0"><div><button id="gate" type="button">At the gate</button><button id="fast" type="button">13 cm/s</button><button id="spin" type="button">Spin only</button></div><div class="tiles"><div class="tile"><span>JAXA asks</span><b id="ask"></b></div><div class="tile"><span>Fans give</span><b id="got"></b></div><div class="tile"><span>Push direction off</span><b id="ang"></b></div><div class="tile"><span>Push error</span><b id="off"></b></div></div><p class="verdict" id="verdict" role="status"></p><div id="chart"></div><p class="caption">First command only, JAXA’s public gains. One chosen direction.</p></main><script>'use strict';
+const ALLOC=[[-0.165742882578, -0.301350695524, -0.245545011058, -9.909888330601, -6.596731650391, 3.66282613481], [-0.165742882578, 0.301350695524, -0.245545011058, 9.909888330601, -6.596731650391, -3.66282613481], [-0.165742882578, 0.301350695524, 0.245545011058, -9.909888330601, 6.596731650391, -3.66282613481], [-0.165742882578, -0.301350695524, 0.245545011058, 9.909888330601, 6.596731650391, 3.66282613481], [0.165742882578, -0.301350695524, 0.245545011058, 9.909888330601, -6.596731650391, -3.66282613481], [0.165742882578, -0.301350695524, -0.245545011058, -9.909888330601, 6.596731650391, -3.66282613481], [0.165742882578, 0.301350695524, -0.245545011058, 9.909888330601, 6.596731650391, 3.66282613481], [0.165742882578, 0.301350695524, 0.245545011058, -9.909888330601, -6.596731650391, 3.66282613481]];
+
+const $=id=>document.getElementById(id);const put=(id,s)=>{$(id).textContent=s};const num=id=>Number($(id).value);
+const MASS=3.216,INERTIA=[.0136245,.0139967,.0130568],FMAX=.06,RAD=Math.PI/180;
+function fans(F,T){const w=[F[0],F[1],F[2],T[0],T[1],T[2]];const x=ALLOC.map(r=>r.reduce((s,v,i)=>s+v*w[i],0));const lo=Math.min(...x);return x.map(v=>v-lo)}
+const load=(F,T)=>Math.max(...fans(F,T))/FMAX;
+const ZERO=[0,0,0];
+const tone=(id,c)=>{$(id).className=c};
+function sliders(spec,fn){for(const [id,unit,dp] of spec){const show=()=>put(id+'o',Number($(id).value).toFixed(dp)+unit);$(id).addEventListener('input',()=>{show();fn()});$(id)._show=show;show()}fn()}
+function set(values,fn){for(const k in values){$(k).value=String(values[k]);$(k)._show()}fn()}
+const tx=(x,y,s,c='currentColor',a='start')=>'<text x="'+x+'" y="'+y+'" font-size="12" fill="'+c+'" text-anchor="'+a+'">'+s+'</text>';
+const pic=(h,label,body)=>'<svg role="img" aria-label="'+label+'" viewBox="0 0 340 '+h+'" style="color:var(--t)" xmlns="http://www.w3.org/2000/svg">'+body+'</svg>';
+const key=items=>'<p class="caption">'+items.map(([c,t])=>'<span style="color:'+c+'">■</span> '+t).join(' &nbsp; ')+'</p>';
+const rect=(x,y,w,h,f,op=1)=>'<rect x="'+x+'" y="'+y+'" width="'+Math.max(0,w)+'" height="'+h+'" fill="'+f+'" fill-opacity="'+op+'"/>';
+// eight fan bars: asked force in newtons. A bar past the dashed line asks for more than one fan has.
+function fanBars(x,label){const top=Math.max(FMAX,...x),X=v=>46+230*v/top;let o='';x.forEach((v,i)=>{const y=6+19*i;o+=tx(4,y+11,'fan '+i)+rect(46,y,230,13,'#9ca3af',.18)+rect(46,y,X(v)-46,13,v>FMAX*1.0005?'#dc2626':v>FMAX*.8+1e-9?'#d97706':'#2563eb')+tx(336,y+11,(100*v/FMAX).toFixed(0)+'%','currentColor','end')});
+ o+='<path d="M'+X(FMAX)+' 2V158" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3"/>'+tx(X(FMAX),172,'fan limit','currentColor','end');return pic(178,label,o)}
+
+const M=3.216,CAPT=a=>1/load(ZERO,a),ARM=[[1,0,0],[0,1,0],[0,0,1]];
+const WRENCH=(()=>{const P=[[1,1,1],[1,-1,1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,1,1],[-1,-1,1],[-1,-1,-1]],V=[[-1,-1,-1],[-1,1,-1],[-1,1,1],[-1,-1,1],[1,-1,1],[1,-1,-1],[1,1,-1],[1,1,1]],a=.754180198,b=.414799109,c=.509071634;
+ return P.map((s,i)=>{const p=[.045*s[0],.07*s[1],.0555*s[2]],v=[a*V[i][0],b*V[i][1],c*V[i][2]];return [v[0],v[1],v[2],p[1]*v[2]-p[2]*v[1],p[2]*v[0]-p[0]*v[2],p[0]*v[1]-p[1]*v[0]]})})();
+const norm=v=>Math.hypot(...v),scale=(v,k)=>v.map(x=>x*k),unit=v=>{const n=norm(v);return n<1e-12?[0,0,0]:scale(v,1/n)};
+const WEAK=unit([-.3922,.7131,.5811]),DIR={weakest:WEAK,y:[0,1,0],z:[0,0,1],x:[1,0,0],o:unit([.5,.7,-.5])};
+const qmul=([ax,ay,az,aw],[bx,by,bz,bw])=>[aw*bx+ax*bw+ay*bz-az*by,aw*by-ax*bz+ay*bw+az*bx,aw*bz+ax*by-ay*bx+az*bw,aw*bw-ax*bx-ay*by-az*bz];
+const conj=q=>[-q[0],-q[1],-q[2],q[3]],rot=(q,v)=>qmul(qmul(q,[v[0],v[1],v[2],0]),conj(q)).slice(0,3);
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+function limit(F,T){if(load(F,T)<=.95)return [F,T];const cap=.95*.6,lt=load(ZERO,T);if(lt>cap)T=scale(T,cap/lt);
+ let lo=0,hi=1;for(let i=0;i<20;i++){const mid=(lo+hi)/2;if(load(scale(F,mid),T)<=.95)lo=mid;else hi=mid}return [scale(F,lo),T]}
+function brake(v,om,spinGate){const dt=.002;let q=[0,0,0,1],Fa=[0,0,0],Ta=[0,0,0],F=[0,0,0],T=[0,0,0],since=null;const old=[0,0,0,0,0].map(()=>om.slice());const tr=[];
+ for(let k=0;k<=15000;k++){const t=k*dt;if(k%10===0){const raw=old.shift();old.push(om.slice());if(k%100===0)tr.push([t,100*norm(v)]);
+   if(norm(v)<.02&&(!spinGate||norm(raw)<.05)){if(since===null)since=t;if(t-since>=.5-1e-9){tr.push([t,100*norm(v)]);return {t,v:norm(v),w:norm(om),tr}}}else since=null;
+   const F0=rot(conj(q),scale(v,-2.16*M)),g=cross(om,om.map((x,i)=>INERTIA[i]*x)),T0=om.map((x,i)=>INERTIA[i]*(-4.5*x)+g[i]);[F,T]=limit(F0,T0)}
+  Fa=Fa.map((x,i)=>x+(F[i]-x)*dt/.01);Ta=Ta.map((x,i)=>x+(T[i]-x)*dt/.01);
+  const a=rot(q,Fa);v=v.map((x,i)=>x+a[i]/M*dt);const g=cross(om,om.map((x,i)=>INERTIA[i]*x));om=om.map((x,i)=>x+(Ta[i]-g[i])/INERTIA[i]*dt);
+  const n=norm(om),ang=n*dt;if(ang>0){const s=Math.sin(ang/2)/n;q=qmul(q,[om[0]*s,om[1]*s,om[2]*s,Math.cos(ang/2)]);q=unit(q)}}
+ return {t:null,v:norm(v),w:norm(om),tr}}
+function drift(w0,i){const dt=.002,I=INERTIA[i],cap=CAPT(ARM[i]);let th=0,om=w0,act=0,T=0,peak=0;const tr=[];
+ for(let k=0;k<5000;k++){if(k%10===0){const wc=Math.max(-.2,Math.min(.2,6.25/4.5*-th));T=I*4.5*(wc-om);if(Math.abs(T)/cap>.95)T=.57*cap*Math.sign(T)}
+  act+=(T-act)*dt/.01;om+=act/I*dt;th+=om*dt;peak=Math.max(peak,Math.abs(th));if(k%50===0)tr.push([k*dt,th/RAD])}
+ return {peak:peak/RAD,tr,cap,I}}
+function deliver(F,T){const asked=fans(F,T),over=asked.filter(x=>x>FMAX+1e-12).length;let out;
+ if(over>=4){const key=asked.map(x=>Math.round(x*1e9)),top=asked.map((x,i)=>i).sort((a,b)=>key[b]-key[a]||a-b).slice(0,4);out=asked.map((x,i)=>top.includes(i)?FMAX:0)}
+ else out=asked.map(x=>Math.min(x,FMAX));
+ const w=[0,1,2,3,4,5].map(c=>out.reduce((s,f,i)=>s+f*WRENCH[i][c],0));return {asked,out,over,F:w.slice(0,3),T:w.slice(3)}}
+const angle=(a,b)=>{const na=norm(a),nb=norm(b);if(na<1e-9||nb<1e-9)return 0;return Math.acos(Math.max(-1,Math.min(1,a.reduce((s,x,i)=>s+x*b[i],0)/na/nb)))/RAD};
+function lines(sets,xmax,ymin,ymax,unit_,label,xunit){const X=t=>36+292*t/xmax,Y=y=>118-104*(y-ymin)/(ymax-ymin);
+ let o='<path d="M36 14V120M36 '+Y(0).toFixed(1)+'H328" stroke="currentColor" opacity=".45" fill="none"/>'+tx(4,10,unit_)+tx(32,Y(0)+4,'0','currentColor','end')+tx(32,Y(ymax)+11,ymax.toFixed(ymax<10?1:0),'currentColor','end')+tx(328,136,xmax.toFixed(0)+' '+xunit,'currentColor','end');
+ sets.forEach(([pts,col])=>o+='<polyline fill="none" stroke="'+col+'" stroke-width="2" points="'+pts.filter(p=>p[0]<=xmax).map(([t,y])=>X(t).toFixed(1)+','+Y(y).toFixed(1)).join(' ')+'"/>');
+ return pic(142,label,o)}
+
+function update(){const d=DIR[$('dir').value],F=scale(d,-3.216*1.1152*num('v')/100),T=scale(DIR[$('ax').value],-3.2361*.0136*num('w')),r=deliver(F,T),off=norm(r.F.map((x,i)=>x-F[i]));
+ put('ask',(1000*norm(F)).toFixed(0)+' mN');put('got',(1000*norm(r.F)).toFixed(0)+' mN');put('ang',angle(r.F,F).toFixed(0)+'°');put('off',(1000*off).toFixed(0)+' mN');
+ put('verdict',off<=.002?'Clean: the push is what JAXA asked.':off<=.02?'Slightly clipped.':'Clipped: not the push JAXA asked.');tone('verdict','verdict '+(off<=.002?'green':off<=.02?'orange':'red'));
+ $('chart').innerHTML=fanBars(r.asked,'Force each of the eight fans is asked for at hand-over');}
+sliders([['v',' cm/s',1],['w',' rad/s',2]],update);for(const i of ['dir','ax'])$(i).addEventListener('change',update);
+const to=(k,v,w)=>{$('dir').value=k;$('ax').value='z';set({v,w},update)};$('gate').onclick=()=>to('weakest',2,0);$('fast').onclick=()=>to('o',13,0);$('spin').onclick=()=>to('weakest',0,.57);
+function fit(){try{if(window.frameElement)window.frameElement.style.height=Math.ceil(document.body.getBoundingClientRect().height+4)+'px'}catch(_){}}if(typeof ResizeObserver!=='undefined')new ResizeObserver(fit).observe(document.body);window.addEventListener('load',fit);window.addEventListener('resize',fit);</script></body></html>

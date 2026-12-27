@@ -1,0 +1,31 @@
+/* Scoped styles for Module 6.2, following the Module 1.2 card style. */
+.m62-card,.m62-panel{border:1px solid var(--m62-border,#cad1da);border-radius:12px;padding:14px;box-sizing:border-box;min-width:0;background:var(--m62-panel,#f5f6f8);color:var(--m62-text,#20252c)}
+.m62-card{background:var(--m62-card,#fff);margin:16px 0}
+.m62-card p,.m62-panel p{margin:8px 0}
+.m62-title{font-size:1.05rem;font-weight:650;margin:0 0 10px}
+.m62-caption{font-size:.88rem;color:var(--m62-muted,#56616c);margin:6px 0}
+.m62-diagram{display:block;width:100%;max-width:560px;height:auto;margin:6px auto}
+.m62-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:8px 0}
+.m62-kpi{font-size:1.45rem;font-weight:700;line-height:1.3}
+.m62-person{display:flex;gap:12px;align-items:flex-start}
+.m62-icon{flex:0 0 42px;height:42px;padding:7px;box-sizing:border-box;border-radius:8px;background:var(--m62-panel,#f5f6f8)}
+.m62-card hr{border:0;border-top:1px solid var(--m62-border,#cad1da);margin:12px 0}
+.m62-barlabel{display:flex;justify-content:space-between;gap:8px;margin:10px 0 4px;font-size:.95rem}
+.m62-track{position:relative;height:20px;border-radius:5px;background:var(--m62-track,#e6e8ed);display:flex;overflow:hidden}
+.m62-track>i{display:block;height:100%}
+.m62-limit{position:absolute;top:0;bottom:0;width:0;border-left:3px dashed var(--m62-text,#20252c)}
+.m62-badge{display:inline-block;border-radius:6px;padding:3px 8px;font-size:.85rem;font-weight:650}
+.m62-green{color:#15803d}.m62-orange{color:#b45309}.m62-red{color:#dc2626}.m62-blue{color:#2563eb}
+.m62-badge.m62-green{background:#16a34a1f}.m62-badge.m62-orange{background:#d9770622}.m62-badge.m62-red{background:#dc26261f}
+.m62-flow{text-align:center}.m62-flow>.m62-panel{max-width:440px;margin:auto}
+.m62-arrow{display:block;line-height:1.7;color:var(--m62-muted,#56616c)}
+.m62-frame{width:100%;border:0;display:block;margin:12px 0}
+div.math,mjx-container[display="true"]{max-width:100%;overflow-x:auto;overflow-y:hidden}
+pre{overflow-x:auto}
+@media(prefers-color-scheme:dark){:root{--m62-border:#454b56;--m62-panel:#25272c;--m62-card:#1b1d21;--m62-text:#f1f1f1;--m62-muted:#b5bcc5;--m62-track:#393c42}.m62-green{color:#62c77f}.m62-orange{color:#e9ab51}.m62-red{color:#f27373}.m62-blue{color:#7da5ff}}
+@media(max-width:480px){.m62-card,.m62-panel{padding:10px}}
+table.docutils code,table.docutils code span.pre{white-space:normal;word-break:break-all}
+.m62-grid .m62-diagram{max-width:230px}
+@media(max-width:480px){div.highlight pre{font-size:.68rem;padding-left:.4rem;padding-right:.4rem}}
+.m62-photo{display:block;width:100%;max-width:640px;height:auto;margin:0 auto;border-radius:6px}
+@media(max-width:480px){table.docutils{font-size:.85rem}table.docutils th,table.docutils td{padding:.3rem .35rem}}

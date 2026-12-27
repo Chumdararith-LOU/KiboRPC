@@ -15,6 +15,7 @@ part-04-scoring-and-judge/index
 part-04-mission-planning/index
 part-05-planning-and-motion/index
 part-05-simulation/index
+part-06-flight-control/index
 part-06-optimization/index
 ```
 
