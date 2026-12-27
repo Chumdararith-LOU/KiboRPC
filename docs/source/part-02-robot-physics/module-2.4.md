@@ -1,4 +1,4 @@
-# Lesson 7 — Module 2.4: Quaternions Without Fear
+# Module 2.4 — Quaternions Without Fear
 
 **Four numbers, one constraint, and every rotation the robot will ever make**
 

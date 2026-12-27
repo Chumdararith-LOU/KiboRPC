@@ -1,4 +1,4 @@
-# Module 2.7 — The fan system: allocation, saturation and the force envelope
+# Module 2.7 — The Fan System: Allocation, Saturation and the Force Envelope
 
 **Lesson 10 · Part 2 — Robot physics · Master track**
 

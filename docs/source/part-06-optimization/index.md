@@ -1,3 +1,11 @@
 # Part 6 — Optimization
 
-_Placeholder: time-optimal leg profiles, glide trajectories, MPC tuning, and robustness under gravity pulses._
+Edge targeting and tolerance studies, fan-aware planning, and balanced time-optimal legs.
+
+```{toctree}
+:maxdepth: 1
+
+module-6.1
+module-6.2
+module-6.3
+```

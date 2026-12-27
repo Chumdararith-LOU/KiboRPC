@@ -1,4 +1,4 @@
-# Lesson 4 — Module 2.1: Int-Ball2 hardware and life in microgravity
+# Module 2.1 — Int-Ball2 Hardware and Life in Microgravity
 
 *Understanding the robot before we try to control it.*
 

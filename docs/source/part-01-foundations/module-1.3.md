@@ -1,4 +1,4 @@
-# Lesson 3 — Module 1.3: Repository Anatomy & the Evidence Culture
+# Module 1.3 — Repository Anatomy & the Evidence Culture
 
 ## Understanding how professional robotics engineers organize their code, conduct experiments, investigate failures, and make decisions from evidence
 

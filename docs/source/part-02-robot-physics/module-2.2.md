@@ -1,4 +1,4 @@
-# Lesson 5 — Module 2.2: Coordinate frames — the bug factory
+# Module 2.2 — Coordinate Frames — the Bug Factory
 
 *Understanding why the same physical direction can have two different numerical descriptions.*
 

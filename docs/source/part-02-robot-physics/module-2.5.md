@@ -1,4 +1,4 @@
-# Lesson 8 — Module 2.5: The Aiming Geometry — aim_from_here
+# Module 2.5 — The Aiming Geometry — aim_from_here
 
 **Point the camera at the marker from where the robot actually is, then match the judge's expected roll.**
 

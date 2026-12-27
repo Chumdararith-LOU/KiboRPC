@@ -1,4 +1,4 @@
-# Module 1.2 - The Rules That Dictate Every Design Decision
+# Module 1.2 — The Rules That Dictate Every Design Decision
 
 In Module 1.1, we learned **what Kibo-RPC is, how Int-Ball2 operates, and how the competition calculates its score.**
 

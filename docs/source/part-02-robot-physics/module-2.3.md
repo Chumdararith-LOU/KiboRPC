@@ -1,4 +1,4 @@
-# Lesson 6 — Module 2.3: Vector math, built from zero
+# Module 2.3 — Vector Math, Built from Zero
 
 *The simple mathematics behind almost every motion decision Int-Ball2 makes.*
 

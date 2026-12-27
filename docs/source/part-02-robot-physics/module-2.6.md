@@ -1,4 +1,4 @@
-# Module 2.6 — Rigid-body dynamics: how the robot actually moves
+# Module 2.6 — Rigid-Body Dynamics: How the Robot Actually Moves
 
 **Lesson 9 · Part 2 — Robot physics · Master track**
 
