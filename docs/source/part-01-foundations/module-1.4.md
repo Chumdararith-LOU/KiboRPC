@@ -123,7 +123,25 @@ rospy.wait_for_service(name, timeout=WAIT_SERVICE_S)
 res = proxy()
 ```
 
-The first line waits for the service to be available. The second calls it. A 10 s availability wait is not automatically a 10 s response deadline. The supplied `user_template` wraps its services with three retries and a 10 s wait; check whether the code means three attempts total or three retries after an initial attempt. Retrying a side-effecting request may be unsafe if the operation succeeded but the response was lost.
+The first line waits for the service to be available. The second calls it. A 10 s availability wait is not automatically a 10 s response deadline. The production wrapper in `users/catkin_ws/src/krpc_user/scripts/user_template.py` is:
+
+```python
+def __call_service(self, name, proxy, retries=3):
+    for attempt in range(1, retries + 1):
+        try:
+            rospy.wait_for_service(name, timeout=WAIT_SERVICE_S)
+            res = proxy()
+            rospy.loginfo('%s -> success=%s message=%s', name, res.success,
+                          res.message if len(res.message) < 200 else res.message[:200] + '...')
+            return res
+        except Exception as exc:  # rospy.ROSException, ServiceException
+            rospy.logwarn('%s attempt %d/%d failed: %s', name, attempt, retries, exc)
+            if rospy.is_shutdown():
+                break
+    return None
+```
+
+Notice `range(1, retries + 1)` executes **3 total attempts** (1 initial call plus 2 retries), each bounded by `WAIT_SERVICE_S = 10.0` and exited immediately if `rospy.is_shutdown()` becomes true. Retrying a side-effecting request may be unsafe if the operation succeeded but the response was lost.
 
 At 50 Hz, a control loop should issue a fresh command every:
 
@@ -207,6 +225,61 @@ A clean handoff:
 4. Send the next job.
 
 A terminal software state is not automatically proof that physical actuators have stopped. Check the controller's actual contract.
+
+Here are the verbatim action-lifecycle helpers and `/ib2_user/stop` service handler from `users/catkin_ws/src/krpc_user/scripts/user_template.py`:
+
+```python
+def __send_move(self, position, quaternion):
+    target = PoseStamped()
+    target.header.frame_id = 'iss_body'
+    target.header.stamp = rospy.Time.now()
+    target.pose.position.x, target.pose.position.y, target.pose.position.z = position
+    (target.pose.orientation.x, target.pose.orientation.y,
+     target.pose.orientation.z, target.pose.orientation.w) = quaternion
+    goal = CtlCommandGoal(target=target, type=CtlStatusType(type=CtlStatusType.MOVE_TO_ABSOLUTE_TARGET))
+    self.__command.send_goal(goal)
+    self.__action_active = True
+
+def __action_done(self):
+    """Poll the move action briefly. Returns its result type, or None while running."""
+    if not self.__action_active:
+        return CtlCommandResult.TERMINATE_SUCCESS
+    if self.__command.wait_for_result(rospy.Duration(0.01)):
+        self.__action_active = False
+        res = self.__command.get_result()
+        return res.type if res is not None else CtlCommandResult.TERMINATE_ABORTED
+    return None
+
+def __cancel_move(self):
+    """Cancel the running move and WAIT until it has really ended (lesson from E1)."""
+    if not self.__action_active:
+        return True
+    self.__command.cancel_goal()
+    ok = self.__command.wait_for_result(rospy.Duration(CANCEL_WAIT_S))
+    self.__action_active = False
+    if not ok:
+        rospy.logwarn('cancel did not complete within %.0f s', CANCEL_WAIT_S)
+    return ok
+```
+
+```python
+def __stop_processing(self, request):
+    try:
+        self.__stop_requested = True
+        if self.__fan.active:
+            self.__fan.release()
+        if self.__action_active:
+            self.__command.cancel_goal()
+            self.__command.wait_for_result(rospy.Duration(CANCEL_WAIT_S))
+            self.__action_active = False
+        rospy.loginfo('finish processing')
+        return StopProcessingUserNodeResponse(result=StopProcessingUserNodeResponse.SUCCESS)
+    except Exception as exc:
+        rospy.logerr('stop processing failed: %s', exc)
+        return StopProcessingUserNodeResponse(result=StopProcessingUserNodeResponse.ERROR)
+```
+
+Notice the exact frame (`'iss_body'`), the command type (`CtlStatusType.MOVE_TO_ABSOLUTE_TARGET`), the 10 ms non-blocking poll (`rospy.Duration(0.01)`), the bounded cancel wait (`CANCEL_WAIT_S = 10.0`), and the mandatory `StopProcessingUserNodeResponse` return values (`SUCCESS = 0`, `ERROR = 255`).
 
 ## 10. Parameters and the other tools
 
@@ -533,31 +606,89 @@ with self.__nav_lock:
     pose = copy_navigation(self.__nav)
 ```
 
-Hold the lock briefly when updating/copying a coherent snapshot, not during a long service call. The source also describes a 2 s deque for stillness and a probe polling every 0.2 s for 180 s (about 900 intervals in the same clock basis). Status and timestamp shared across callback and loop also deserve inspection. The excerpts cannot establish that all shared state is guarded.
+Hold the lock briefly when updating/copying a coherent snapshot, not during a long service call. Here are the verbatim navigation callback and snapshot readers from `users/catkin_ws/src/krpc_user/scripts/user_template.py`:
+
+```python
+def __callback_nav(self, msg):
+    p = msg.pose.pose.position
+    o = msg.pose.pose.orientation
+    v = msg.twist.linear
+    w = msg.twist.angular
+    now = rospy.get_time()
+    with self.__nav_lock:
+        self.__nav = ([p.x, p.y, p.z], [o.x, o.y, o.z, o.w],
+                      [v.x, v.y, v.z], [w.x, w.y, w.z])
+        self.__nav_stamp = now
+        self.__nav_hist.append((now, self.__nav[0], self.__nav[1]))
+        while self.__nav_hist and now - self.__nav_hist[0][0] > 2.0:
+            self.__nav_hist.popleft()
+    if not self.__mission_started:
+        self.__fan.note_velocity([v.x, v.y, v.z])     # docked and still: learns the nav velocity bias
+
+def __fan_nav(self):
+    with self.__nav_lock:
+        if self.__nav is None:
+            return None
+        return self.__nav[0], self.__nav[1], self.__nav[2], self.__nav[3], self.__nav_stamp
+
+def __pose(self):
+    """Latest (position, quaternion, velocity, angular velocity), or None if stale."""
+    with self.__nav_lock:
+        nav, stamp = self.__nav, self.__nav_stamp
+    if nav is None or stamp is None or rospy.get_time() - stamp > NAV_STALE_S:
+        return None
+    return nav
+```
+
+Notice three defensive choices: the lock wraps only the tuple/deque swap, `self.__nav_hist` trims anything older than `2.0 s`, and `__pose()` rejects data older than `NAV_STALE_S = 1.0`. Before Mission Start, `note_velocity()` captures docked samples outside the lock to estimate the navigation velocity bias. The startup probe polls separately every `0.2 s` for up to `180 s`.
 
 ## 23. Read the code: our ROS interface map
 
-Condensed from the supplied user_template.py excerpt. Placeholder types and callback names are schematic, not drop-in executable code.
+Verbatim ROS imports and `UserTemplate.__init__()` setup from `users/catkin_ws/src/krpc_user/scripts/user_template.py` (showing the exact message/service types and the three `# DO NOT REMOVE THIS LINE` platform hooks):
 
 ```python
-rospy.init_node('krpc_user')
-self.__command = actionlib.SimpleActionClient(
-    '/ctl/command', CtlCommandAction)
-self.__checkpoint_client = actionlib.SimpleActionClient(
-    '/event/checkpoint_passed', ...)
-self.__mission_start = rospy.ServiceProxy(
-    '/event/mission_start', MissionStart)
-self.__mission_finished = rospy.ServiceProxy(
-    '/event/mission_finished', MissionFinished)
-self.__checkpoints = rospy.ServiceProxy(
-    '/mission/get_checkpoints', CheckPoints)
-self.__subscriber_nav = rospy.Subscriber(
-    '/sensor_fusion/navigation', Navigation, cb_nav)
-self.__subscriber_start = rospy.Subscriber(
-    '/ib2_user/start', UserLogic, cb_start)
-self.__stop_processing_server = rospy.Service(
-    '/ib2_user/stop', ..., self.__stop_processing)
-rospy.set_param('/ib2_user/ready', True)
+import rospy  # noqa: E402
+import actionlib  # noqa: E402
+from platform_msgs.msg import UserLogic  # noqa: E402
+from platform_msgs.srv import StopProcessingUserNode, StopProcessingUserNodeResponse  # noqa: E402
+from geometry_msgs.msg import PoseStamped  # noqa: E402
+from krpc_ib2_msgs.srv import MissionStart, MissionFinished, CheckPoints  # noqa: E402
+from krpc_ib2_msgs.msg import CheckpointPassedAction, CheckpointPassedGoal  # noqa: E402
+from ib2_msgs.msg import CtlCommandAction, CtlCommandGoal, CtlCommandResult, CtlStatusType  # noqa: E402
+from ib2_msgs.msg import Navigation  # noqa: E402
+
+class UserTemplate:
+
+    def __init__(self):
+        rospy.init_node('krpc_user')
+        # v1.4.1: logging only. Times when the judge connects to /gs/data.
+        self.__probe = startup_probe.StartupProbe(rospy.get_name())
+
+        # Action clients
+        self.__command = actionlib.SimpleActionClient('/ctl/command', CtlCommandAction)
+        self.__checkpoint_client = actionlib.SimpleActionClient('/event/checkpoint_passed', CheckpointPassedAction)
+
+        # Service clients
+        self.__mission_start = rospy.ServiceProxy('/event/mission_start', MissionStart)
+        self.__mission_finished = rospy.ServiceProxy('/event/mission_finished', MissionFinished)
+        self.__checkpoints = rospy.ServiceProxy('/mission/get_checkpoints', CheckPoints)
+
+        # Navigation (our pose, the same topic the judge reads)
+        self.__nav_lock = threading.Lock()
+        self.__nav = None
+        self.__nav_stamp = None
+        self.__nav_hist = deque()
+        ...
+        self.__fan = fanmode.FanPilot(self.__command, self.__checkpoint_client, self.__fan_nav)
+        self.__subscriber_nav = rospy.Subscriber('/sensor_fusion/navigation', Navigation, self.__callback_nav)
+
+        # Subscriber
+        self.__subscriber_start = rospy.Subscriber('/ib2_user/start', UserLogic, self.__callback_start)  # DO NOT REMOVE THIS LINE
+
+        # Service server
+        self.__stop_processing_server = rospy.Service('/ib2_user/stop', StopProcessingUserNode, self.__stop_processing) # DO NOT REMOVE THIS LINE
+        rospy.set_param('/ib2_user/ready', True) # DO NOT REMOVE THIS LINE
+        rospy.loginfo('krpc_user %s ready', VERSION)
 ```
 
 ```{raw} html
@@ -607,6 +738,32 @@ The wrench topic sends commands. The status topic indicates the controller state
 
 The checkpoint action poll in fanmode.py sends the goal and checks its result with a 1 ms ROS-time timeout. The startup_probe.py daemon observes startup independently and should not block or advance the simulation.
 
+Below are the verbatim wrench publisher and standby watchdog from `users/catkin_ws/src/krpc_user/scripts/fanmode.py`:
+
+```python
+def _publish(self, F, T):
+    msg = WrenchStamped()
+    msg.header.stamp = rospy.Time.now()
+    msg.header.frame_id = 'body'
+    msg.wrench.force.x, msg.wrench.force.y, msg.wrench.force.z = F
+    msg.wrench.torque.x, msg.wrench.torque.y, msg.wrench.torque.z = T
+    self.pub.publish(msg)
+
+def _watch_status(self, now):
+    if self.status is None or self.status == CtlStatusType.STAND_BY:
+        return
+    if now - self.last_reengage < REENGAGE_GAP_S:
+        return
+    self.reengages += 1
+    self.last_reengage = now
+    rospy.logwarn('fan mode: JAXA controller woke up (status %d); standby again (%d)', self.status, self.reengages)
+    if self.reengages > MAX_REENGAGE:
+        raise FanAbort('standby keeps being overridden')
+    self._ctl_goal(CtlStatusType.STAND_BY)
+```
+
+Notice `frame_id = 'body'` on `/ctl/wrench` (publishing in `iss_body` would send forces along the wrong axes whenever the robot turns) and `MAX_REENGAGE = 8`. *(Note: `REENGAGE_GAP_S` is `0.5 s` in v2.6; the live workspace `fanmode.py` tunes it to `0.15 s` in post-v2.6 v2.7 experiments.)*
+
 ## 25. Read the code: fake ROS on a laptop
 
 The supplied dry_run.install_fakes replaces the small subset of ROS APIs with Python equivalents.
@@ -637,6 +794,58 @@ def ros_sleep(_s):
 At fake 50 Hz, 100 main Rate.sleep() calls advance fake time by 100 × 0.02 = 2 s. Background sleeps let another thread run, but do not step the world. Otherwise the daemon could unexpectedly advance the simulation between control decisions.
 
 The excerpt is not complete ROS emulation. Its topic-keyed dictionary would overwrite a second subscriber callback on the same key unless the full fake handles that elsewhere. Our independent Lab E model demonstrates key semantics without pretending to implement all ROS behavior.
+
+Verbatim `Publisher`, `SimpleActionClient`, and module registration from `users/catkin_ws/src/krpc_user/tests/dry_run.py`:
+
+```python
+class Publisher(object):
+    def __init__(self, topic, _type, queue_size=1):
+        self.topic = topic
+
+    def publish(self, msg):
+        if self.topic == "/ctl/wrench":
+            f, t = msg.wrench.force, msg.wrench.torque
+            WORLD.on_wrench([f.x, f.y, f.z], [t.x, t.y, t.z])
+rospy.Publisher = Publisher
+
+def ros_sleep(_s):
+    # Background threads (startup probe) poll in real time; they never
+    # advance the fake clock, which only the main flow steps.
+    if WORLD.shutdown:
+        raise ROSInterruptException()
+    time.sleep(0.002)
+rospy.sleep = ros_sleep
+sys.modules["rospy"] = rospy
+
+class SimpleActionClient(object):
+    def __init__(self, name, _type):
+        self.name = name
+        self.cp_result = None
+
+    def send_goal(self, goal):
+        if self.name == "/ctl/command":
+            WORLD.ctl_goal(goal)
+        else:
+            ok, message = WORLD.judge_report(goal.checkpoint_id)
+            if ok is None:
+                self.pending = True
+                WORLD.start_eval(goal.checkpoint_id, message, self)
+            else:
+                self.pending = False
+                self.cp_result = Msg(success=ok, message=message)
+
+    def wait_for_result(self, timeout=None):
+        if self._done():
+            return True
+        end = WORLD.t + (timeout.to_sec() if timeout is not None else 1e9)
+        while WORLD.t < end and not WORLD.shutdown:
+            WORLD.step(World.DT)
+            if self._done():
+                return True
+        return self._done()
+```
+
+Because `dry_run.py` populates `sys.modules["rospy"]` and `sys.modules["actionlib"]` **before** importing `user_template.py`, the exact unmodified flight code runs identically on a laptop without ROS installed.
 
 ```{raw} html
 <iframe class="m31-frame" title="Which sleep advances the fake world?" src="../_static/interactive/module-3.1/fake-clock-simulator.html" height="700" loading="lazy" style="width:100%;border:0;display:block"></iframe>

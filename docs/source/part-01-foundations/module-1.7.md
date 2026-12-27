@@ -182,23 +182,49 @@ ROS 1's raw Master API returns triples (status code, message, data). rosgraph.Ma
 <div class="hb-card"><div class="hb-title">Raw RPC vs rosgraph wrapper</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Raw endpoint</span><p>(code, message, data)<br>Check success status</p></div><div class="hb-panel"><span class="hb-badge green">rosgraph.Master</span><p>Returns unwrapped data<br>Raises on failure</p></div></div><p class="hb-caption">Source uses wrapper for master and raw XML-RPC for node.</p></div>
 ```
 
-Source excerpt (listeners denotes the extracted /gs/data subscriber list):
+Complete verbatim `judge_listening(caller_id)` from `users/catkin_ws/src/krpc_user/scripts/judge_link.py` (including Python 2/3 XML-RPC import compatibility):
 
 ~~~python
-master = rosgraph.Master(caller_id)
-_, subs, _ = master.getSystemState()
-judges = [n for n in listeners if 'judge' in n.lower()]
-if not judges:
-    return False, False, 'no judge subscribed yet'
+try:
+    from xmlrpc.client import ServerProxy  # Python 3
+except ImportError:  # pragma: no cover
+    from xmlrpclib import ServerProxy  # Python 2
 
-code, _msg, bus = ServerProxy(
-    master.lookupNode(API_NODE)
-).getBusInfo(caller_id)
-if code != 1:
-    return False, True, 'getBusInfo failed'
-connected = {entry[1] for entry in bus
-             if len(entry) > 4 and entry[4] == TOPIC}
-missing = [n for n in judges if n not in connected]
+import rosgraph
+
+TOPIC = '/gs/data'
+API_NODE = '/krpc_api_node'
+
+
+def judge_listening(caller_id):
+    """Returns (ready, judge_seen, detail).
+
+    ready is True when every /gs/data subscriber whose name contains "judge"
+    has a live connection from krpc_api_node. judge_seen is True when such a
+    subscriber is registered with the master (so waiting is worth it).
+    Raises on ROS/XML-RPC errors.
+    """
+    master = rosgraph.Master(caller_id)
+    _, subs, _ = master.getSystemState()
+    listeners = []
+    for topic, nodes in subs:
+        if topic == TOPIC:
+            listeners = list(nodes)
+    judges = [n for n in listeners if 'judge' in n.lower()]
+    if not judges:
+        return False, False, 'no judge subscribed to %s yet (subscribers: %s)' % (TOPIC, listeners)
+    code, _msg, bus = ServerProxy(master.lookupNode(API_NODE)).getBusInfo(caller_id)
+    if code != 1:
+        return False, True, 'getBusInfo failed'
+    connected = set()
+    for entry in bus:
+        # rospy: [connection id, peer node, direction, transport, topic, connected, info]
+        if len(entry) > 4 and entry[4] == TOPIC:
+            connected.add(entry[1])
+    missing = [n for n in judges if n not in connected]
+    if missing:
+        return False, True, 'judge not connected yet: %s' % missing
+    return True, True, 'judge connected: %s' % judges
 ~~~
 
 The source uses the API as the stable known publisher, compares registered judge names to peer metadata, and ignores the flight recorder by name. Reading only the recorder's transport would not prove the judge is present. Details of the remaining return logic are not supplied; the expected intent is readiness when no required judge is missing.
@@ -353,6 +379,62 @@ def mark(self, label):
 
 The lock protects the labels/events while both readers interact. Only first observations are recorded; a later disconnection will not necessarily appear in this one-shot summary. For production debugging, add a bounded transition log if appropriate.
 
+Here are the verbatim daemon polling loop and timeline formatter from `users/catkin_ws/src/krpc_user/scripts/startup_probe.py` (`POLL_S = 0.2`, `GIVE_UP_S = 180.0`):
+
+~~~python
+def __run(self):
+    while not self.__done and not rospy.is_shutdown():
+        if time.time() - self.__t_launch[1] > GIVE_UP_S:
+            break
+        try:
+            ready, seen, detail = judge_link.judge_listening(self.__caller_id)
+        except Exception as exc:
+            ready, seen, detail = False, False, 'check failed: %s' % exc
+            self.__errors += 1
+        self.__polls += 1
+        with self.__lock:
+            if self.__first_detail is None:
+                self.__first_detail = detail
+            self.__last_detail = detail
+        if seen:
+            self.mark('judge subscribed')
+        if ready:
+            self.mark('judge connected')
+            with self.__lock:
+                if 'start signal' in self.__labels:
+                    break       # everything we need is recorded
+        try:
+            rospy.sleep(POLL_S)
+        except rospy.ROSInterruptException:
+            break
+
+def summary(self):
+    """One log line: the start-up timeline relative to the start signal."""
+    with self.__lock:
+        events = list(self.__events)
+        first_check, last_check = self.__first_detail, self.__last_detail
+    ref = self.__t_launch
+    for e in events:
+        if e[2] == 'start signal':
+            ref = e[:2]
+    parts = ['node launch %+.1f' % (self.__t_launch[0] - ref[0])]
+    for r, _w, label in sorted(events):
+        parts.append('%s %+.1f' % (label, r - ref[0]))
+    last = events[-1] if events else ref
+    ros_span = last[0] - self.__t_launch[0]
+    wall_span = last[1] - self.__t_launch[1]
+    ratio = wall_span / ros_span if ros_span > 0.5 else float('nan')
+    missing = [x for x in ('judge subscribed', 'judge connected')
+               if x not in self.__labels]
+    text = 'startup timeline (s from start signal): ' + ', '.join(parts)
+    text += ' | wall/ros %.2f' % ratio
+    if missing:
+        text += ' | never seen: %s' % ', '.join(missing)
+    text += ' | polls %d, errors %d | first check: %s | last check: %s' % (
+        self.__polls, self.__errors, first_check, last_check)
+    return text
+~~~
+
 The source says the probe exits after both ready and start-signal label, or at 180 wall seconds. It can still poll between signal and later readiness; daemon threads do not by themselves guarantee blocking RPC calls exit. Include polls, errors, first/last check and never-seen labels. This distinguishes failed observation from observed absence; neither proves what happened between polls.
 
 ```{raw} html
@@ -401,13 +483,36 @@ Because each reader polls, observed times are intervals/upper bounds on transiti
 
 ## 14. Startup clock restart: what changed in v1.8?
 
-The supplied code restarts the **user-side** mission timer near supported start-service invocation:
+The full startup sequence inside `UserTemplate.__run_user_flow()` (`users/catkin_ws/src/krpc_user/scripts/user_template.py`) shows how the readiness gate, planning, clock restart, and probe summary fit together:
 
 ~~~python
 self.__t0 = rospy.get_time()
-self.__mission_started = True
-res = self.__call_service('/event/mission_start',
-                          self.__mission_start)
+self.__probe.mark('start signal')
+started = False
+try:
+    # v1.4: get everything ready BEFORE announcing Mission Start (E6).
+    if not self.__command.wait_for_server(rospy.Duration(WAIT_ACTION_S)):
+        rospy.logerr('/ctl/command server not available')
+    if not self.__checkpoint_client.wait_for_server(rospy.Duration(WAIT_ACTION_S)):
+        rospy.logwarn('/event/checkpoint_passed server not available yet')
+    self.__probe.mark('servers ready')
+    course = self.__load_course()
+    self.__probe.mark('course loaded')
+    self.__wait_for_judge()
+    self.__probe.mark('gate passed')
+    plan = self.__plan(course) if course is not None else None
+    self.__probe.mark('mission_start call')
+    # v1.8: the official clock (web scorer: Mission Start -> Mission Finish) starts here.
+    rospy.loginfo('[%6.1f s] start-up took %.1f s; mission clock restarts at Mission Start',
+                  self.__elapsed(), self.__elapsed())
+    self.__t0 = rospy.get_time()
+    self.__mission_started = True
+    res = self.__call_service('/event/mission_start', self.__mission_start)
+    self.__probe.mark('mission_start returned')
+    started = True
+    rospy.loginfo('[%6.1f s] %s', self.__elapsed(), self.__probe.summary())
+    self.__probe.stop()
+    ...
 ~~~
 
 ```{raw} html
@@ -508,6 +613,40 @@ def start():
     elif WORLD.mission_start is None:
         WORLD.mission_start = WORLD.t
 ~~~
+
+Verbatim `rosgraph.Master` and `xmlrpc.client.ServerProxy` stubs from `users/catkin_ws/src/krpc_user/tests/dry_run.py`:
+
+~~~python
+rosgraph = types.ModuleType("rosgraph")
+
+class Master(object):
+    def __init__(self, caller):
+        pass
+
+    def getSystemState(self):
+        return ([], [["/gs/data", ["/krpc_flight_recorder", "/kibo_rpc_judge"]]], [])
+
+    def lookupNode(self, name):
+        return "http://fake-api:1"
+rosgraph.Master = Master
+sys.modules["rosgraph"] = rosgraph
+
+import xmlrpc.client
+
+class FakeProxy(object):
+    def __init__(self, uri):
+        pass
+
+    def getBusInfo(self, caller):
+        bus = [[1, "/krpc_flight_recorder", "o", "TCPROS", "/gs/data", True]]
+        if WORLD.t >= WORLD.judge_connect_at:
+            bus.append([2, "/kibo_rpc_judge", "o", "TCPROS", "/gs/data", True])
+        return 1, "bus info", bus
+xmlrpc.client.ServerProxy = FakeProxy
+rospy.get_name = lambda: "/krpc_user"
+~~~
+
+Because `getSystemState()` always lists `/kibo_rpc_judge` while `getBusInfo()` only adds its TCPROS row once `WORLD.t >= WORLD.judge_connect_at`, the test exercises the exact `E6` race condition (`registered != connected`) without running ROS.
 
 ```{raw} html
 <div class="hb-card"><div class="hb-title">Synthetic world separates registration and link</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Fake master</span><p>Judge: listed throughout<br>Recorder: listed<br>No real ROS</p></div><div class="hb-panel"><span class="hb-badge green">Fake publisher</span><p>Recorder always connected<br>Judge appears at t_conn<br>Too-early start marked lost</p></div></div><p class="hb-caption">Absolute connect_at = start signal + judge_delay.</p></div>

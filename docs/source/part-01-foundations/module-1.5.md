@@ -547,26 +547,40 @@ Distinguish an absent optional field from an invalid field that is required. In 
 
 ## 13. evaluate — the actual grade aggregation shown in the source
 
+Verbatim `classify()` and `evaluate()` from `users/catkin_ws/src/krpc_user/scripts/scorer.py`:
+
 ~~~python
-# Abridged source excerpt: ellipsis is omitted output fields.
+def classify(value, bands):
+    """Same rule as judge.py: first band whose threshold >= value."""
+    for thr, lvl in bands:
+        if value <= thr:
+            return lvl
+    return 0
+
+
 def evaluate(position, q, spec, attitude_scored=True):
+    """Predict the judge's verdict for the robot at (position, q).
+
+    Returns a dict: distance, centering_deg, roll_deg, the three levels and
+    `level` (0 = fail). `attitude_scored=False` mimics SIM_MODE=beginners.
+    """
     d = g.distance(position, spec.position)
     d_lvl = classify(d, spec.distance_bands)
-    out = {"distance": d, "distance_level": d_lvl, ...}
+    out = {"distance": d, "distance_level": d_lvl,
+           "centering_deg": None, "centering_level": None,
+           "roll_deg": None, "roll_level": None}
     levels = [d_lvl]
-
-    if attitude_scored and spec.target_q is not None:
+    if attitude_scored and spec.target_q is not None and (spec.centering_bands or spec.roll_bands):
         view = g.v_unit(g.v_sub(spec.marker_position, position))
         cen = g.angle_between_deg(g.forward(q), view)
-        roll = abs(g.wrap_deg(g.q_twist_deg(q, view)
-                  - g.q_twist_deg(spec.target_q, view)))
+        roll = abs(g.wrap_deg(g.q_twist_deg(q, view) - g.q_twist_deg(spec.target_q, view)))
+        out["centering_deg"], out["roll_deg"] = cen, roll
         if spec.centering_bands:
             out["centering_level"] = classify(cen, spec.centering_bands)
             levels.append(out["centering_level"])
         if spec.roll_bands:
             out["roll_level"] = classify(roll, spec.roll_bands)
             levels.append(out["roll_level"])
-
     out["level"] = 0 if any(l == 0 for l in levels) else min(levels)
     return out
 ~~~
@@ -582,6 +596,74 @@ The excerpt always includes distance, conditionally computes angular metrics whe
 ```
 
 The flag can support distance-only modes in a local model. The source states attitude scoring is enabled in the actual competition context, but verify the actual course/rules/version rather than assuming this universally. A local mirror-scorer is a decision aid: it does not replace the judge or enforce its hold, validity or score-clock behavior.
+
+### 13.1 Technical code — ROS course loader and geometry helpers
+
+In `users/catkin_ws/src/krpc_user/scripts/user_template.py`, `__load_course()` calls the `/mission/get_checkpoints` service, parses the JSON payload into `CheckpointSpec` objects, and separates the `goalpoint_id` checkpoint from regular stops:
+
+~~~python
+def __load_course(self):
+    res = self.__call_service('/mission/get_checkpoints', self.__checkpoints)
+    if res is None or not res.success:
+        rospy.logerr('no checkpoints')
+        return None
+    rospy.loginfo('course json: %s', res.message)
+    data = json.loads(res.message)
+    cps = data.get('checkpoints', data.get('Checkpoints', []))
+    specs = [scorer.CheckpointSpec(cp) for cp in cps]
+    goal_id = data.get('goalpoint_id')
+    goal = [s for s in specs if s.id == goal_id]
+    if not goal:
+        rospy.logerr('goal %s not among checkpoints', goal_id)
+        return None
+    stops = [s for s in specs if s.id != goal_id]
+    rospy.loginfo('course: %d checkpoints + goal %d', len(stops), goal_id)
+    return stops, goal[0]
+~~~
+
+And the pure-Python helpers that `scorer.evaluate()` calls live in `users/catkin_ws/src/krpc_user/scripts/geometry.py`:
+
+~~~python
+def angle_between_deg(a, b):
+    """Angle between two vectors, in degrees (0..180)."""
+    ua, ub = v_unit(a), v_unit(b)
+    d = max(-1.0, min(1.0, v_dot(ua, ub)))
+    return math.degrees(math.acos(d))
+
+def q_twist_deg(q, axis):
+    """Signed twist of q about a unit axis, in degrees (Module 5.8).
+
+    Same formula as the simulator's judge.
+    """
+    x, y, z, w = q_normalize(q)
+    if w < 0.0:
+        x, y, z, w = -x, -y, -z, -w
+    return math.degrees(2.0 * math.atan2(x * axis[0] + y * axis[1] + z * axis[2], w))
+
+def wrap_deg(a):
+    """Wrap an angle into [-180, 180)."""
+    return (a + 180.0) % 360.0 - 180.0
+
+def forward(q):
+    """World direction the robot's front (body +x) points to."""
+    return q_rotate(q, BODY_X)
+
+def aim_from_here(position, marker_position, target_q):
+    """Attitude that points body +x at the marker from `position` while
+    keeping the target's twist about the line of sight."""
+    view = v_unit(v_sub(marker_position, position))
+    swing = q_shortest_arc(forward(target_q), view)
+    q = q_normalize(q_mul(swing, target_q))
+    delta = wrap_deg(q_twist_deg(q, view) - q_twist_deg(target_q, view))
+    fix = q_from_axis_angle(view, -math.radians(delta))
+    return q_normalize(q_mul(fix, q))
+~~~
+
+**Worked dictionary trace (example inputs with default bands `0.1/0.2/0.3 m` and `10/20/30°`):**
+- Distance `d = 0.062 m` → `distance_level = 3` (`0.062 <= 0.1`)
+- Centering `cen = 11.4°` → `centering_level = 2` (`10.0 < 11.4 <= 20.0`)
+- Roll `roll = 1.8°` → `roll_level = 3` (`1.8 <= 10.0`)
+- Aggregation → `levels = [3, 2, 3]`, returned dict has `"level": 2` (weakest link wins).
 
 ## 14. Case study — controller success is not judge success
 

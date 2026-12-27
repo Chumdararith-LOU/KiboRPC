@@ -1,6 +1,6 @@
 # Part 1 — Foundations
 
-Overview of Kibo-RPC, scoring rules, repository evidence culture, ROS basics, and judge grading interfaces.
+Overview of Kibo-RPC, scoring rules, repository evidence culture, ROS basics, and judge grading interfaces. Modules 1.3–1.7 include verbatim ROS 1 Melodic / Python 3.6 code walkthroughs from `krpc_user/scripts/`, `tests/`, and `tools/`.
 
 ```{toctree}
 :maxdepth: 1

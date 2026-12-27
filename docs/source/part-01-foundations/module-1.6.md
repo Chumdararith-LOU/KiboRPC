@@ -213,6 +213,61 @@ Zero mismatches checks discrete verdicts. The second checks continuous metric ag
 
 Passing finite randomized tests provides evidence for the tested cases, not a proof for every possible input. Add exact-boundary, near-boundary, malformed schema, missing required angle, quaternion sign and near-singular cases.
 
+### 7.1 Technical code — Offline mirror-vs-judge test harness
+
+Verbatim from `users/catkin_ws/src/krpc_user/tests/test_offline.py` showing how the real `rootfs/krpc/judge_module/judge.py` is imported without ROS and checked against `scorer.evaluate()` across randomized courses:
+
+~~~python
+def load_referee_class():
+    for name in ("rospy", "tf", "requests", "geometry_msgs", "geometry_msgs.msg",
+                 "std_msgs", "std_msgs.msg", "ib2_msgs", "ib2_msgs.msg",
+                 "krpc_msgs", "krpc_msgs.srv"):
+        sys.modules.setdefault(name, types.ModuleType(name))
+    for mod, attrs in (("geometry_msgs.msg", ["Pose"]), ("std_msgs.msg", ["Bool", "String"]),
+                       ("ib2_msgs.msg", ["Navigation"]),
+                       ("krpc_msgs.srv", ["EvaluateCheckpoint", "EvaluateCheckpointResponse"])):
+        for a in attrs:
+            setattr(sys.modules[mod], a, type(a, (), {}))
+    class _T(object):
+        @staticmethod
+        def now():
+            o = _T()
+            o.to_sec = lambda: 0.0
+            return o
+    sys.modules["rospy"].Time = _T
+    sys.modules["rospy"].logwarn = lambda *a, **k: None
+    ns = runpy.run_path(JUDGE, run_name="judge_under_test")
+    return ns["Referee"]
+
+def judge_verdict(Referee, cheat, cp_id, pos, q):
+    r = object.__new__(Referee)
+    r.cheat_data = cheat
+    r.sim_mode = "regular"
+    r._checkpoint_rules, r._checkpoint_defaults = r.load_checkpoint_rules()
+    pose = _P()
+    pose.position, pose.orientation = _P(), _P()
+    pose.position.x, pose.position.y, pose.position.z = pos
+    pose.orientation.x, pose.orientation.y, pose.orientation.z, pose.orientation.w = q
+    r.ib2_pose = pose
+    ok, reason, detail = r.evaluate_checkpoint_navigation(cp_id)
+    return detail
+
+def test_scorer_matches_judge(Referee, n_courses=12, poses_per_cp=60):
+    ...
+    ours = scorer.evaluate(pos, q, spec)
+    theirs = judge_verdict(Referee, cheat, spec.id, pos, q)
+    diffs = [abs(ours["distance"] - theirs["distance"]),
+             abs(ours["centering_deg"] - theirs["centering_angle_deg"]),
+             abs(ours["roll_deg"] - theirs["roll_angle_deg"])]
+    worst = max(worst, max(diffs))
+    if ours["level"] != theirs["selected_band"]:
+        mismatched += 1
+    assert mismatched == 0, "%d of %d verdicts differ" % (mismatched, checked)
+    assert worst < 1e-6, "largest numeric difference %g" % worst
+~~~
+
+Notice `object.__new__(Referee)` skips `Referee.__init__()` (which would otherwise connect to ROS), while still running the judge's exact `load_checkpoint_rules()` and `evaluate_checkpoint_navigation()` methods.
+
 ## 8. Build test populations deliberately
 
 The source draws independent position offsets uniformly from −0.35 to +0.35 m on each Cartesian axis. The cube side is 0.7 m; maximum norm is $\sqrt 3(0.35)=0.606218$ m. About 20% of attitudes are random normalized Gaussian quaternions; 80% are small rotations (reported 45° scale) left-multiplied onto target q. Under the convention of earlier modules, left multiplication applies a world-frame perturbation; verify the actual helper.
@@ -441,6 +496,71 @@ Translation/rotation progress, grade/margins, both slow checks, no pending reque
 ```
 
 A report is asynchronous; preserve pending state and correlate its verdict to the correct checkpoint.
+
+In `user_template.py` (JAXA fallback path), stillness is computed from pose change over the `2.0 s` history deque instead of trusting biased `twist.linear`:
+
+~~~python
+def __is_still(self):
+    """True if position and attitude barely changed over the last STILL_WINDOW_S."""
+    with self.__nav_lock:
+        hist = list(self.__nav_hist)
+    if len(hist) < 2:
+        return False
+    t1, p1, q1 = hist[-1]
+    old = [h for h in hist if t1 - h[0] >= STILL_WINDOW_S]
+    if not old:
+        return False
+    t0, p0, q0 = old[-1]
+    dt = t1 - t0
+    return (g.distance(p0, p1) / dt < STILL_SPEED
+            and g.q_angle_deg(q0, q1) / dt < STILL_TURN_DEG)
+~~~
+
+*(Constants in `user_template.py`: `STILL_WINDOW_S = 0.5`, `STILL_SPEED = 0.03 m/s`, `STILL_TURN_DEG = 8.0 deg/s`.)*
+
+In `fanmode.py`, once a report goal is dispatched, `_poll_pending()` checks the action server without stalling the 50 Hz loop (`0.001 s` timeout), parses `band=N` via regex, and enforces `REPORT_WAIT_S = 15.0` (added in v2.6):
+
+~~~python
+def _poll_pending(self, elapsed):
+    """None while the judge is busy; else 'ok' or 'fail' (self.pending kept on 'fail')."""
+    pd = self.pending
+    if pd is None:
+        return 'ok'
+    if self.cpc.wait_for_result(rospy.Duration(0.001)):
+        res = self.cpc.get_result()
+        ok = bool(res is not None and res.success)
+        msg = res.message if res is not None else ''
+        pd['msg'] = msg
+        if ok:
+            m = re.search(r'band=(\d)', msg)
+            self.results[pd['spec'].id] = ((int(m.group(1)) if m else 3), msg)
+            self.pending = None
+            return 'ok'
+        return 'fail'
+    if rospy.get_time() - pd['t'] > REPORT_WAIT_S:
+        rospy.logwarn('[%6.1f s] judge did not answer for cp %d', elapsed(), pd['spec'].id)
+        self.results[pd['spec'].id] = (0, 'no answer')
+        self.pending = None
+        return 'ok'
+    return None
+
+def resolve_pending(self, check_abort, elapsed, hold=True):
+    """Wait for an outstanding verdict (holding the current reference if hold)."""
+    rate = rospy.Rate(CTL_HZ)
+    while self.pending is not None:
+        st = self._poll_pending(elapsed)
+        if st == 'fail':
+            pd, self.pending = self.pending, None
+            self.results[pd['spec'].id] = (0, pd['msg'])
+            return pd
+        if st is None:
+            if hold and self.leg is not None:
+                self._step(check_abort, rospy.get_time(), self.leg.duration + 30.0, 1.0)
+            rate.sleep()
+    return None
+~~~
+
+*(Note: in the canonical v2.6 stack, `STILL_S = 0.3 s`, `SAFE_DIST_M = 0.05 m`, `SAFE_ANG_DEG = 6.0 deg`, `SLOW_MPS = 0.01 m/s`, `SLOW_RADPS = 0.02 rad/s`, and `REPORT_WAIT_S = 15.0 s`; the live workspace copy of `fanmode.py` adjusts several settle thresholds for post-v2.6 v2.7 tuning.)*
 
 ## 14. Judge guards and goal gate are separate
 

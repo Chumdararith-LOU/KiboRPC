@@ -191,6 +191,46 @@ For example, we should be able to test whether a quaternion calculation is corre
 
 The lower-level components are generally easier to test independently, which is one reason modular software architecture matters in robotics.
 
+### 4.3 Technical code — Pure Python vs. ROS-bound import boundary
+
+At the top of `users/catkin_ws/src/krpc_user/scripts/user_template.py`, the node adds its own directory to `sys.path` (so sibling helper imports work regardless of the ROS launch working directory) and cleanly splits ROS imports from local modules:
+
+```python
+import json
+import os
+import sys
+import threading
+from collections import deque
+
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+
+import rospy  # noqa: E402
+import actionlib  # noqa: E402
+from platform_msgs.msg import UserLogic  # noqa: E402
+from platform_msgs.srv import StopProcessingUserNode, StopProcessingUserNodeResponse  # noqa: E402
+from geometry_msgs.msg import PoseStamped  # noqa: E402
+from krpc_ib2_msgs.srv import MissionStart, MissionFinished, CheckPoints  # noqa: E402
+from krpc_ib2_msgs.msg import CheckpointPassedAction, CheckpointPassedGoal  # noqa: E402
+from ib2_msgs.msg import CtlCommandAction, CtlCommandGoal, CtlCommandResult, CtlStatusType  # noqa: E402
+from ib2_msgs.msg import Navigation  # noqa: E402
+
+import geometry as g  # noqa: E402
+import fanmode  # noqa: E402
+import judge_link  # noqa: E402
+import planner  # noqa: E402
+import startup_probe  # noqa: E402
+import scorer  # noqa: E402
+```
+
+*(Note: the live workspace copy of `user_template.py` also imports `targetopt`, an experimental post-v2.6 optimization module; the locked v2.6 submission consists of the 9 files below.)*
+
+| Group | Modules | Imports `rospy` / `rosgraph`? | How to test |
+| --- | --- | --- | --- |
+| **Pure Python (5 files)** | `geometry.py`, `scorer.py`, `planner.py`, `fans.py`, `fanctl.py` | **No** — standard library only | Directly with `python3 -I tests/test_offline.py <repo>` (no Docker, no ROS) |
+| **ROS-bound (4 files)** | `user_template.py`, `fanmode.py`, `judge_link.py`, `startup_probe.py` | **Yes** | Via `tests/dry_run.py` fake ROS stubs, or inside local Docker Gazebo |
+
+Keeping math and grading rules out of ROS callbacks lets every unit test run in milliseconds on any laptop.
+
 ---
 
 ## 5. Understanding the experiment log
@@ -1201,6 +1241,39 @@ The result-processing code uses the judge's raw verdicts to reconstruct the scor
 
 This enables the team to cross-check whether its scoring model and the observed results agree.
 
+### 17.3 Technical code — Full `summarize(run)` implementation
+
+Verbatim from `users/catkin_ws/src/krpc_user/tools/summarize_runs.py`:
+
+```python
+def summarize(run):
+    with open(os.path.join(run, "judge_module_logs", "result.json")) as f:
+        rep = json.load(f).get("JudgeReport", {})
+    cps = rep.get("checkpoint_detail", [])
+    lv3 = sum(1 for c in cps if c.get("success") and c.get("level") == 3)
+    other = sum(1 for c in cps if c.get("success") and c.get("level") != 3)
+    goal = bool((rep.get("goal") or {}).get("success"))
+    t = (rep.get("mission") or {}).get("duration_sec")
+    score = (10 * lv3 + 30 * goal) * (1 + (300 - t) / 300.0) if t is not None else None
+    version, handback = "?", ""
+    log = os.path.join(run, "user_programs_logs", "user_program_output.log")
+    if os.path.exists(log):
+        txt = open(log, errors="replace").read()
+        m = re.search(r"krpc_user (v[\d.]+)", txt)
+        version = m.group(1) if m else "?"
+        if "fan mode stopped" in txt or "fan mode could not take over" in txt:
+            handback = "  HAND-BACK to JAXA controller"
+    n = len(cps) or 0
+    level = {6: "easy", 8: "normal", 10: "hard", 12: "veryhard"}.get(n, "%d CPs" % n)
+    return "%-28s %-6s %-9s %2d/%-2d Lv3%s  goal %-5s  %6s s  score %6s%s" % (
+        os.path.basename(run.rstrip("/")), version, level, lv3, n, (" +%d lower" % other) if other else "",
+        goal, "%.1f" % t if t is not None else "-", "%.1f" % score if score is not None else "-", handback)
+```
+
+- **Judge verdict parsing:** reads `JudgeReport.checkpoint_detail`, counts `Lv3` vs. lower-band passes separately, checks `goal.success`, and recomputes the score directly from `duration_sec`.
+- **Log forensics:** scans `user_program_output.log` with `r"krpc_user (v[\d.]+)"` to tag the program version and flags any `"fan mode stopped"` / `"fan mode could not take over"` hand-back.
+- **Difficulty inference:** infers `easy` / `normal` / `hard` / `veryhard` from the number of checkpoints (`6`, `8`, `10`, `12`) so logs from mixed sweeps align cleanly in one table.
+
 ---
 
 ## 18. Real case study — Audit the W12 scores
@@ -1450,6 +1523,30 @@ If another engineer receives the exact same archive, they can compute its hash a
 ```
 
 SHA256 protects file integrity when the expected hash comes from a trusted source. It does not encrypt the contents or independently authenticate who created the archive.
+
+### 19.4 Technical code — Reproducible pre-submission checklist
+
+The repository's actual `users/packing.sh` is a single line:
+
+```bash
+tar -zcvf $1.tar.gz catkin_ws/src
+```
+
+Before uploading a new archive, run the full check sequence from `users/catkin_ws/src/krpc_user/` (and pack from `users/`):
+
+```bash
+# 1. Offline unit tests (mirror judge vs real judge.py, aim_from_here, Held-Karp vs brute force)
+python3 -I tests/test_offline.py /path/to/krpc7th-simulator
+
+# 2. Enforce Python 3.6 syntax (ROS Melodic runtime) across every script
+python3 -c "import ast, glob; [ast.parse(open(f).read(), f, feature_version=(3, 6)) for f in glob.glob('scripts/*.py')]; print('py3.6 ok')"
+
+# 3. Pack the submission tarball from users/
+cd ../../../.. && ./packing.sh KongVong_v2.6
+
+# 4. Record the integrity hash for the experiment log
+sha256sum KongVong_v2.6.tar.gz
+```
 
 ---
 
