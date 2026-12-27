@@ -2,11 +2,11 @@
 
 **Lesson 12 — Follow one message through five stages and learn how to take control from, and safely return control to, the stock autopilot.**
 
-**Part 3 — ROS and JAXA's pipeline** · Prerequisites: Modules 2.6, 2.7 and 3.1 · Estimated study time: 90–120 minutes
+**Part 2 — Robot Physics** · Prerequisites: Modules 1.4, 2.6 and 2.7 · Estimated study time: 90–120 minutes
 
 ## 1. What are we learning?
 
-In Module 2.7, we calculated how eight fans produce force and torque. In Module 3.1, we learned how ROS transports a message. Put these together: if our program sends a wrench, how does that message become actual robot motion?
+In Module 2.7, we calculated how eight fans produce force and torque. In Module 1.4, we learned how ROS transports a message. Put these together: if our program sends a wrench, how does that message become actual robot motion?
 
 A wrench is six numbers: three force components and three torque components. It is a **request**, not a physical action by itself. Software must distribute the request across the fans. Physics then determines what actually happens. Feedback tells us about what happened, a little later.
 
@@ -20,9 +20,9 @@ By the end, you should be able to:
 - Explain engage, watch, brake, release and bounded retry.
 - Trace a combined force and torque numerically from allocation to motion.
 
-The project-specific behavior and E/W/P/C observations are reported by the supplied Module 3.2, not new measurements of the official simulator, controller, judge or flight robot. The models in this package are independent teaching tools.
+The project-specific behavior and E/W/P/C observations are reported by the supplied source lesson, not new measurements of the official simulator, controller, judge or flight robot. The models in this package are independent teaching tools.
 
-## 2. Answer to Module 3.1: silence is not stop
+## 2. Answer to Module 1.4: silence is not stop
 
 Imagine you send a driver the instruction "keep accelerating." Your radio then goes silent. If the driver follows the last received instruction until a replacement arrives, silence does not mean stop.
 
@@ -123,7 +123,7 @@ if self.active and keep_pose:
 ```
 
 ```{raw} html
-<figure class="m32-figure"><img src="../_static/images/module-3.2/zero-release.svg" alt="A controlled release has more than one step" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">A controlled release has more than one step</div><div class="m12-steps"><div class="m12-step"><b class="blue">Zero 1</b><br><span class="hb-caption">Send</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">Zero 2</b><br><span class="hb-caption">Repeat</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">Zero 3</b><br><span class="hb-caption">Repeat</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">KEEP_POSE</b><br><span class="hb-caption">Holder</span></div></div><p class="hb-caption">Repetition is not acknowledgment. Verify ownership and state.</p></div>
 ```
 
 Repetition reduces the chance that all zero commands are lost. If each attempt had an independent probability p = 0.1 of being lost, one zero has a 10% loss probability; three have p³ = 0.001 = 0.1%. Real queue/connection failures can be correlated, so this calculation is an illustration, not a protocol guarantee.
@@ -132,7 +132,7 @@ Repetition reduces the chance that all zero commands are lost. If each attempt h
 <iframe class="m32-frame" title="Why three repeated zero requests? (toy probability)" src="../_static/interactive/module-3.2/zero-retry.html" height="730" loading="lazy" style="width:100%;border:0;display:block"></iframe>
 ```
 
-Sending KEEP_POSE requests an active holder once accepted, but does not guarantee any later rogue wrench will be safely overwritten. As in Module 3.1, ROS does not arbitrate publishers. Verify control ownership, controller status, and settling; use only the approved interface. Repeated zero messages do not create an acknowledgement or prove the robot is stationary.
+Sending KEEP_POSE requests an active holder once accepted, but does not guarantee any later rogue wrench will be safely overwritten. As in Module 1.4, ROS does not arbitrate publishers. Verify control ownership, controller status, and settling; use only the approved interface. Repeated zero messages do not create an acknowledgement or prove the robot is stationary.
 
 ## 6. The assembly line: five stages
 
@@ -143,7 +143,7 @@ Sending KEEP_POSE requests an active holder once accepted, but does not guarante
 Imagine a manufacturing line. A customer requests a product; one station allocates material; another transfers it; machines turn the material into a real product; inspection gives feedback.
 
 ```{raw} html
-<figure class="m32-figure"><img src="../_static/images/module-3.2/pipeline.svg" alt="The five-stage command and feedback pipeline" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">The five-stage command and feedback pipeline</div><div class="m12-steps"><div class="m12-step"><b class="blue">fsm</b><br><span class="hb-caption">Alloc</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">prop</b><br><span class="hb-caption">Forward</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">thr</b><br><span class="hb-caption">Lag/noise</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">Gazebo</b><br><span class="hb-caption">Integrate</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Nav</b><br><span class="hb-caption">Feedback</span></div></div><p class="hb-caption">The controller uses feedback on the next update; force is not pose.</p></div>
 ```
 
 | Stage | Program | Main contribution |
@@ -172,7 +172,7 @@ The API and judge form another branch for mission start, checkpoint reports and 
 - **Food critic (sensor_fusion):** reports the dish with a delay and possible bias.
 
 ```{raw} html
-<figure class="m32-figure"><img src="../_static/images/module-3.2/kitchen-map.svg" alt="Restaurant analogy: order, execute, inspect" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Restaurant analogy: order, execute, inspect</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Ticket → pass</span><p>Our wrench → fsm → prop</p></div><div class="hb-panel"><span class="hb-badge green">Cooks → dish</span><p>thr → actual Gazebo motion</p></div><div class="hb-panel"><span class="hb-badge orange">Critic</span><p>sensor_fusion → delayed report</p></div><div class="hb-panel"><span class="hb-badge red">Head chef</span><p>ctl_only: another source</p></div></div><p class="hb-caption">Analogy only, not literal robot architecture.</p></div>
 ```
 
 The ticket stays on the rail until replaced. A silent customer does not cancel the order. A head chef (ctl_only) can also issue orders. If you ask the chef to stand by, ensure that state persists before your own operation and hand the kitchen back deliberately.
@@ -194,7 +194,7 @@ The ticket stays on the rail until replaced. A silent customer does not cancel t
 | Judge sample rate | ~30 Hz | source model; web 22–27 samples observed |
 | Gravity reset | ~1 Hz | supplied P1 probe |
 
-Do not interpret 20 Hz, 10 Hz or 2 ms dry-run values as independently measured official rates. Module 3.1 showed that ROS time and wall time can differ. On a 2 ms model step, a 50 Hz wrench interval spans 10 physics steps and a 200 Hz command interval spans 2.5, so the latter need not align with every discrete step.
+Do not interpret 20 Hz, 10 Hz or 2 ms dry-run values as independently measured official rates. Module 1.4 showed that ROS time and wall time can differ. On a 2 ms model step, a 50 Hz wrench interval spans 10 physics steps and a 200 Hz command interval spans 2.5, so the latter need not align with every discrete step.
 
 ## 9. Stage 1 — fsm: distribute the command
 
@@ -210,7 +210,7 @@ f=f_{raw}-\min(f_{raw})\mathbf{1}.
 $$
 
 ```{raw} html
-<figure class="m32-figure"><img src="../_static/images/module-3.2/allocation-flow.svg" alt="fsm: distribute and remove common demand" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">fsm: distribute and remove common demand</div><div class="m12-steps"><div class="m12-step"><b class="blue">Wrench</b><br><span class="hb-caption">6 signed</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">Split</b><br><span class="hb-caption">WP / WM</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Sub. min</b><br><span class="hb-caption">8 mags</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Load</b><br><span class="hb-caption">max / 60mN</span></div></div><p class="hb-caption">Balance equations use geometric-centre torque reference.</p></div>
 ```
 
 All eight magnitudes lose the same minimum. In the reconstructed balanced geometry this is in the wrench null space, so the wrench is unchanged. Load is max(f)/0.06. It is a property of this allocator; the common shift alone is not a proof of global optimality.
@@ -234,7 +234,7 @@ A fan at half duty produces a quarter of full thrust: 0.06 × 0.5² = 0.015 N. A
 The supplied protection policy: if zero to three demands exceed the limit, clip individually; if at least four strictly exceed it, keep the four largest at full force and shut the rest off. A demand exactly at the limit is not above it. Tie behavior is implementation-dependent; our model uses lowest index first.
 
 ```{raw} html
-<figure class="m32-figure"><img src="../_static/images/module-3.2/cliff.svg" alt="Protection has two unlike regimes" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Protection has two unlike regimes</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">0–3 demands &gt; 60 mN</span><p>Clip excess individually<br>Other demands remain</p></div><div class="hb-panel"><span class="hb-badge red">4+ demands &gt; 60 mN</span><p>Top four at 60 mN<br>Other four shut off</p></div></div><p class="hb-caption">Exactly 60 mN is not above the modeled threshold.</p></div>
 ```
 
 ```{raw} html
@@ -246,7 +246,7 @@ The planner's source limits PLAN_LOAD 0.8 and LOAD_MAX 0.95 aim to avoid asking 
 ## 11. Stage 2 — prop: forward rather than recalculate
 
 ```{raw} html
-<figure class="m32-figure"><img src="../_static/images/module-3.2/pass-through.svg" alt="prop forwards the eight duty targets" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">prop forwards the eight duty targets</div><div class="m12-steps"><div class="m12-step"><b class="blue">fsm</b><br><span class="hb-caption">Publish duty</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">prop</b><br><span class="hb-caption">Forward</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">thr</b><br><span class="hb-caption">Use target</span></div></div><p class="hb-caption">Pass-through is source model behavior; scheduling can add delay.</p></div>
 ```
 
 The supplied teaching model treats prop as a pass-through. It carries eight duty values from fsm towards the simulated actuators. Forwarding can still introduce scheduling delay or loss; the existence of a separate program is not evidence of a particular latency.
@@ -264,7 +264,7 @@ $$
 When Kprop equals KJ and no cap binds, this inverts the square-root conversion. Suppose d = 0.6: the requested force is 0.06 × 0.36 = 0.0216 N. For d = 1.1, raw 0.0726 N would be capped to 0.06 N under this modeled rule.
 
 ```{raw} html
-<figure class="m32-figure"><img src="../_static/images/module-3.2/thr-stages.svg" alt="Thr target and realization are different" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Thr target and realization are different</div><div class="m12-steps"><div class="m12-step"><b class="blue">Convert</b><br><span class="hb-caption">0.06 × d²</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Cap</b><br><span class="hb-caption">≤ 60 mN</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Lag</b><br><span class="hb-caption">τ = 10 ms</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="red">Noise</b><br><span class="hb-caption">σ = 0.2 f</span></div></div><p class="hb-caption">Noise follows lag in the supplied model.</p></div>
 ```
 
 The target force is limited; the realized fan state follows with lag, then noise is modeled as a Gaussian sample whose standard deviation is 0.2 times the nominal current force, clipped at zero according to the supplied description. A normal distribution is unbounded above; a target cap before noise is not a mathematical guarantee of an upper limit on the noisy sample. Verify actual plugin order and any final clamping.
@@ -387,7 +387,7 @@ $$
 $$
 
 ```{raw} html
-<figure class="m32-figure"><img src="../_static/images/module-3.2/phase-bars.svg" alt="50 Hz phase cost at ω = 2.5 rad/s" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">50 Hz phase cost at ω = 2.5 rad/s</div><div class="m12-barlabel"><span>Navigation delay</span><b>14.324°</b></div><div class="m12-track"><div style="background:#dc2626;width:79.58%"></div></div><div class="m12-barlabel"><span>Zero-order hold</span><b>1.432°</b></div><div class="m12-track"><div style="background:#2563eb;width:7.96%"></div></div><div class="m12-barlabel"><span>Fan lag</span><b>1.432°</b></div><div class="m12-track"><div style="background:#16a34a;width:7.96%"></div></div><div class="m12-barlabel"><span>Total</span><b>17.188°</b></div><div class="m12-track"><div style="background:#d97706;width:95.49%"></div></div><p class="hb-caption">At 100 Hz total ≈ 16.472° (saving ≈ 0.716°). Not a stability proof.</p></div>
 ```
 
 Sum approximate phase loss: 17.188°. At 100 Hz T/2 = 5 ms, so the ZOH term falls to 0.716°, total 16.472°. The saving is ~0.716°, because the navigation delay dominates.
@@ -419,7 +419,7 @@ p=0.000016+0.0008(0.06)-0.005(0.06)^2
 $$
 
 ```{raw} html
-<figure class="m32-figure"><img src="../_static/images/module-3.2/predictor.svg" alt="Predict current state by replaying held intervals" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Predict current state by replaying held intervals</div><div class="m12-steps"><div class="m12-step"><b class="orange">Reported</b><br><span class="hb-caption">t = 0</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">Slice 1</b><br><span class="hb-caption">+.02, 40ms</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Slice 2</b><br><span class="hb-caption">−.01, 60ms</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">Now</b><br><span class="hb-caption">t = 100ms</span></div></div><p class="hb-caption">Ideal example: p = 0.046 mm, v = 0.2 mm/s.</p></div>
 ```
 
 The source excerpt of fanctl._predict walks the history of commands using the next command's timestamp as the end of each slice. That matches the held-command timing, but replaying commands alone is **not** exact realized-force integration: actual fan lag, noise, clipping, rotation and disturbances may still cause prediction errors. Check what acceleration history the actual code stores and whether it models each effect.
@@ -433,7 +433,7 @@ The source excerpt of fanctl._predict walks the history of commands using the ne
 The source lists these five status/goal values (standby plus four non-standby modes).
 
 ```{raw} html
-<figure class="m32-figure"><img src="../_static/images/module-3.2/goal-modes.svg" alt="Stock controller: standby plus four other modes" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Stock controller: standby plus four other modes</div><div class="wy-table-responsive"><table style="width:100%;border-collapse:collapse;font-size:.9rem"><thead><tr><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Value</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Name</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Function</th></tr></thead><tbody><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">0</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">STAND_BY</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">Quiet after zero</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">10</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">KEEP_POSE</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">Hold target pose</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">20</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">STOP_MOVING</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">Stop/brake mode</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">30</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">MOVE_TO_RELATIVE_TARGET</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">Relative target</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">40</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">MOVE_TO_ABSOLUTE_TARGET</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">ISS/world target</td></tr></tbody></table></div><p class="hb-caption">Source-reported semantics; verify exact controller contract.</p></div>
 ```
 
 | Value | Name | Plain meaning |
@@ -449,7 +449,7 @@ The source's warning about STOP_MOVING assuming rest is a project-specific cavea
 ## 21. Action results and controller quirks
 
 ```{raw} html
-<figure class="m32-figure"><img src="../_static/images/module-3.2/result-codes.svg" alt="Action result codes (source-reported)" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Action result codes (source-reported)</div><div class="wy-table-responsive"><table style="width:100%;border-collapse:collapse;font-size:.9rem"><thead><tr><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Value</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Result</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Interpretation</th></tr></thead><tbody><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">0</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">SUCCESS</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">Completed per stock criteria</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">1</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">ABORTED</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">Terminated without success</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">2</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">TIME_OUT</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">Exceeded goal budget</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">3</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">INVALID_NAV</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">Navigation invalid/stale</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">4</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">INVALID_CMD</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">Invalid request</td></tr></tbody></table></div><p class="hb-caption">Match names and numerical constants in project message types.</p></div>
 ```
 
 | Code | Source name | Meaning |
@@ -506,7 +506,7 @@ a_{typical}=\frac{0.4\times0.082}{3.216}=0.0101990\ \text{m/s}^2.
 $$
 
 ```{raw} html
-<figure class="m32-figure"><img src="../_static/images/module-3.2/direction-budget.svg" alt="Same mass, different directional acceleration" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Same mass, different directional acceleration (m/s²)</div><div class="m12-barlabel"><span>Nose: 0.181 N × 40%</span><b>0.02251</b></div><div class="m12-track"><div style="background:#2563eb;width:93.80%"></div></div><div class="m12-barlabel"><span>Typical: 0.082 N × 40%</span><b>0.01020</b></div><div class="m12-track"><div style="background:#16a34a;width:42.50%"></div></div><p class="hb-caption">Representative direction is not a universal stock capacity.</p></div>
 ```
 
 Why? Source describes translation first, then rotation, with measured ~1.7 s gap. The robot can translate in a direction that is not its nose direction. Applying the nose capacity to every attitude overestimates acceleration. The representative capacity fits the ~0.010 source observation, supporting the explanation, not independently proving all causes or that all legs use 0.082 N.
@@ -622,7 +622,7 @@ self.cmd.send_goal(CtlCommandGoal(
 ```
 
 ```{raw} html
-<figure class="m32-figure"><img src="../_static/images/module-3.2/frame-boundaries.svg" alt="Different commands use different coordinate frames" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Different commands use different coordinate frames</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Wrench publisher</span><p>frame_id = body<br>Force &amp; torque in robot axes</p></div><div class="hb-panel"><span class="hb-badge green">Stock pose goal</span><p>frame_id = iss_body<br>Absolute target in ISS/world</p></div></div><p class="hb-caption">Verify actual transform and message conventions.</p></div>
 ```
 
 Wrench input uses body axes. The stock absolute pose target uses world/ISS frame. The source says non-move targets are filled from current nav. Verify actual transform conventions and target semantics.
@@ -631,7 +631,7 @@ user_template.__send_move uses MOVE_TO_ABSOLUTE_TARGET and polls wait_for_result
 
 ## 27. Engage and watch: request control ownership
 
-Before engage, learn docked velocity bias (Module 3.3). Then source FanPilot.engage permits four attempts to request STAND_BY and observe stable status for 0.5 s, with nominal 2.0 + 0.5 s window each.
+Before engage, learn docked velocity bias (Module 2.9). Then source FanPilot.engage permits four attempts to request STAND_BY and observe stable status for 0.5 s, with nominal 2.0 + 0.5 s window each.
 
 ```{raw} html
 <figure class="m32-figure"><img src="../_static/images/module-3.2/engage-stability.svg" alt="Engage: observe standby over an interval" loading="lazy"></figure>
@@ -653,7 +653,7 @@ self._ctl_goal(CtlStatusType.STAND_BY)
 The source watchdog's 0.5 s gap means at most 2 re-engage requests per second in its time basis, and a maximum eight permitted requests before abort. The ninth eligible wake aborts in this excerpt; not nine STAND_BY publishes. It does not by itself check missing/stale status, so verify the full implementation and failure policy.
 
 ```{raw} html
-<figure class="m32-figure"><img src="../_static/images/module-3.2/watchdog-budget.svg" alt="Rate-limited re-engage: eight permitted requests" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Rate-limited re-engage: eight permitted requests</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Permitted retries (1–8)</span><p>At least 0.5 s between requests<br>Bounded recovery budget</p></div><div class="hb-panel"><span class="hb-badge red">Ninth eligible wake</span><p>Abort mission takeover<br>Prevents infinite fighting</p></div></div><p class="hb-caption">Illustrative sequence; actual observation times vary.</p></div>
 ```
 
 ```{raw} html
@@ -667,7 +667,7 @@ The point is to avoid a command fight, not overpower another controller by publi
 Source v2.1 brakes with damping until speed below 0.02 m/s for 0.5 s, then releases.
 
 ```{raw} html
-<figure class="m32-figure"><img src="../_static/images/module-3.2/handover-sequence.svg" alt="Engage, control, brake, release" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Engage, control, brake, release</div><div class="m12-steps"><div class="m12-step"><b class="blue">Engage</b><br><span class="hb-caption">Standby ok</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Control</b><br><span class="hb-caption">50Hz wr.</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Brake</b><br><span class="hb-caption">v&lt;.02, .5s</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">Zero</b><br><span class="hb-caption">3×</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Release</b><br><span class="hb-caption">KEEP_POSE</span></div></div><p class="hb-caption">Source policy; verify spin, pose, status and clearance.</p></div>
 ```
 
 If handing back while moving, KEEP_POSE or STOP_MOVING may demand a strong initial correction. The source attributes W6 hand-back saturation to this issue. The speed hold is a translational criterion, not proof of acceptable angular speed, pose, clearance, force response or safe ownership. Check those as required by the actual system. A zero request followed by KEEP_POSE is best understood as an intentional hand-back, not an immediate stop guarantee.
@@ -699,7 +699,7 @@ self.start_move(...)
 An event tick changes to KEEP_POSE, aborts an active goal and marks the preemption done. This is a schematic excerpt of a deliberately simplified fake, not a complete copy of stock controller semantics (e.g. STOP_MOVING behavior must be checked separately).
 
 ```{raw} html
-<figure class="m32-figure"><img src="../_static/images/module-3.2/kpr-timeline.svg" alt="Source W1: goal replaced shortly after first command" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Source W1: goal replaced shortly after first command</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">t = 0 ms</span><p>User goal sent<br>Stock begins executing</p></div><div class="hb-panel"><span class="hb-badge red">t = 8 ms</span><p>Other goal replaces it<br>Action preemption → result 1</p></div></div><p class="hb-caption">Illustrative relative timing from source report.</p></div>
 ```
 
 The offline injection can reproduce a timing scenario but is not independent proof of what the production web node did. Probe actual action goals and timing logs to confirm.
@@ -711,7 +711,7 @@ Source observations: in 6 of 6 W1 web runs, first move aborted immediately (resu
 The source diagnosis is a web-only keep_pose_release node issuing another /ctl/command ~8 ms after the first command; local Docker reportedly lacked it. The goal-preemption mechanism is consistent with that observation. In v1.5, bounded retries up to two with 0.5 s gap were added; W2 reportedly aborted first move again in all three runs and each retry succeeded.
 
 ```{raw} html
-<figure class="m32-figure"><img src="../_static/images/module-3.2/w1-w2.svg" alt="Bounded retry changed the reported W1/W2 outcome" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Bounded retry changed the reported W1/W2 outcome</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge red">W1: six of six</span><p>First move aborted<br>Skipped first checkpoint</p></div><div class="hb-panel"><span class="hb-badge green">W2: three of three</span><p>First move aborted<br>Retry succeeded</p></div></div><p class="hb-caption">Source report: 0.5 s retry gap.</p></div>
 ```
 
 The reported ~0.5 s cost is the retry gap, not a guaranteed total latency. Repeated commands can fail for unrelated reasons; retry only appropriate outcomes with bounded limits and a safe state. Fan mode's W6 logs reportedly had no "woke up" warnings, standby held at first attempt in three runs. Offline --kpr exercises the watchdog; this is insurance rather than proof of a live observed wake.
@@ -719,7 +719,7 @@ The reported ~0.5 s cost is the retry gap, not a guaranteed total latency. Repea
 ## 31. W10 and W12: compare evidence, not absolute promises
 
 ```{raw} html
-<figure class="m32-figure"><img src="../_static/images/module-3.2/w10-w12.svg" alt="Reported saturation evidence: W10 vs W12" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Reported saturation evidence: W10 vs W12</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge red">W10 Normal</span><p>0.56 s saturation<br>After stock hand-back</p></div><div class="hb-panel"><span class="hb-badge green">W12: three runs</span><p>0 overload counts<br>Peak duty 0.9750</p></div></div><p class="hb-caption">Source observations; not a universal never-saturates claim.</p></div>
 ```
 
 Source: W10 Normal recorded a 0.56 s saturation at t=168.3 s after hand-back, attributed to stock-controller braking. W12's three reported runs logged zero four-fan overload counts and peak duty 0.9750.
@@ -824,12 +824,12 @@ Answer all eight source-objective questions and two clarification questions befo
 | Parasitic torque | Reference-offset residue −CG × F |
 | Phase loss | Frequency-dependent phase delay contribution |
 
-**Next: Module 3.3 — Navigation: the robot's delayed, biased senses.**
+**Next: Module 2.9 — Navigation: the robot's delayed, biased senses.**
 
 ```{raw} html
-<figure class="m32-figure"><img src="../_static/images/module-3.2/next-module.svg" alt="Next: follow the feedback path" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Next: follow the feedback path (Module 2.9)</div><div class="m12-steps"><div class="m12-step"><b class="blue">Robot</b><br><span class="hb-caption">True state</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Sensors</b><br><span class="hb-caption">Estimate</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">ROS nav</b><br><span class="hb-caption">Delay+bias</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">Predictor</b><br><span class="hb-caption">Est. now</span></div></div><p class="hb-caption">At rest, a nonzero reported velocity signals systematic bias.</p></div>
 ```
 
 Imagine the robot sitting perfectly still at the dock, but the navigation packet reports about 7 mm/s. Where does that apparent velocity come from? How can we estimate a constant velocity bias from a series of stationary samples without using external simulator truth? We will follow the return path from sensor estimates to controller prediction.
 
-The original supplied Module 3.2 is preserved separately. All diagrams are explanatory and original; photographs are real, credited and do not depict the described web-test events.
+The original source lesson is preserved separately. All diagrams are explanatory and original; photographs are real, credited and do not depict the described web-test events.

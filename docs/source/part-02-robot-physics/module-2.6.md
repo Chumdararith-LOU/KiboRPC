@@ -32,7 +32,7 @@ No. It continues to move until another force slows it. Inside the idealised micr
 > Geometry answers *where should I go?* Dynamics answers *what motion will this force create?* Control chooses the forces needed to reach and hold the target.
 
 ```{raw} html
-<figure class="m26-figure"><img src="../_static/images/module-2.6/module-map.svg" alt="From target to motion and back" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">From target to motion and back</div><div class="m12-steps"><div class="m12-step"><b class="blue">Planner</b><br><span class="hb-caption">Target, timing</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Controller</b><br><span class="hb-caption">Req. wrench</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Fans</b><br><span class="hb-caption">Force + torque</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">Dynamics</b><br><span class="hb-caption">Update state</span></div></div><p class="hb-caption">Navigation feeds back the estimated state; geometry alone does not move the robot.</p></div>
 ```
 
 ## 2. Four quantities describe the mechanical state
@@ -49,7 +49,7 @@ At any instant, record these four items.
 There are 13 stored numbers, but $\|q\|=1$ supplies one constraint. That leaves 12 independent mechanical state variables: six for configuration (3 translation + 3 rotation) and six for velocities. Six degrees of freedom does **not** mean six stored numbers.
 
 ```{raw} html
-<figure class="m26-figure"><img src="../_static/images/module-2.6/state.svg" alt="13 stored numbers; 12 independent mechanical values" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">13 stored numbers; 12 independent mechanical values</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">World position p</span><p>3 values · metres</p></div><div class="hb-panel"><span class="hb-badge blue">World velocity v</span><p>3 values · m/s</p></div><div class="hb-panel"><span class="hb-badge orange">Attitude q</span><p>4 values · unit quaternion</p></div><div class="hb-panel"><span class="hb-badge green">Body angular vel. ω</span><p>3 values · rad/s</p></div></div><p class="hb-caption">Fan state, held commands and navigation history are extra simulator state.</p></div>
 ```
 
 For example, $p=(3,0,1)$ m and $v=(0.1,0,0)$ m/s say the ball is moving along **world +X**. If the robot's camera points along world +Y, a body +X fan force points along world +Y instead. The robot can look one way and travel another way. Module 2.2's frame rules are essential here.
@@ -77,7 +77,7 @@ $$
 $$
 
 ```{raw} html
-<figure class="m26-figure"><img src="../_static/images/module-2.6/two-laws.svg" alt="Translation and rotation use different resistance" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Translation and rotation use different resistance</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Newton</span><p>F = ma<br>Mass resists acceleration<br>Force / mass → Δv</p></div><div class="hb-panel"><span class="hb-badge green">Euler rigid-body law</span><p>τ = Iα + ω × Iω<br>Inertia resists spin change<br>Torque − coupling → Δω</p></div></div><p class="hb-caption">Quaternion kinematics maps changing body spin into attitude.</p></div>
 ```
 
 The word *Euler* appears twice: Euler's **rotational equation** is a physical law; Euler **integration** is a numerical approximation. Do not confuse them.
@@ -144,7 +144,7 @@ Here `mk` is a stress-test mass multiplier and `gravity_push` represents nominal
 If `mk=1.15`, the mass becomes $3.216(1.15)=3.6984$ kg. With the same 0.05 N thrust the acceleration drops from 0.015547 to 0.013519 m/s². A gravity acceleration of 0.04353 m/s², however, stays 0.04353 m/s² under this model.
 
 ```{raw} html
-<figure class="m26-figure"><img src="../_static/images/module-2.6/mass-gravity.svg" alt="Mass stress affects thrust, not imposed gravity acceleration" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Mass stress affects thrust, not imposed gravity acceleration</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Nominal mass: 3.216 kg</span><p>Thrust 0.05 N<br>a = 0.015547 m/s²<br>Gravity = 0.04353 m/s²</p></div><div class="hb-panel"><span class="hb-badge green">15% heavier: 3.6984 kg</span><p>Same thrust 0.05 N<br>a = 0.013519 m/s²<br>Same gravity = 0.04353 m/s²</p></div></div><p class="hb-caption">Source models gravity as nominal mass × imposed accel, then divides by nominal mass.</p></div>
 ```
 
 This is the equivalence-principle idea: a gravitational acceleration is independent of the test mass, while a *fixed force* is not. The pulse in the simulator is an imposed effective acceleration, not a claim that the ISS suddenly has ordinary Earth gravity.
@@ -162,7 +162,7 @@ Int-Ball2's supplied principal moments:
 | Z | 0.0130568 | Smallest |
 
 ```{raw} html
-<figure class="m26-figure"><img src="../_static/images/module-2.6/inertia-order.svg" alt="Three principal moments: the nose is intermediate" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Three principal moments: the nose is intermediate (kg·m²)</div><div class="m12-barlabel"><span>Z · minimum</span><b>0.01306</b></div><div class="m12-track"><div style="background:#16a34a;width:81.61%"></div></div><div class="m12-barlabel"><span>X · middle (nose)</span><b>0.01362</b></div><div class="m12-track"><div style="background:#dc2626;width:85.15%"></div></div><div class="m12-barlabel"><span>Y · maximum</span><b>0.01400</b></div><div class="m12-track"><div style="background:#16a34a;width:87.48%"></div></div><p class="hb-caption">Largest moment exceeds smallest by 7.20%.</p></div>
 ```
 
 The largest exceeds the smallest by $(0.0139967-0.0130568)/0.0130568=7.20\%$. A spherical exterior does not guarantee spherical inertia; the internal distribution matters.
@@ -202,7 +202,7 @@ $$
 $$
 
 ```{raw} html
-<figure class="m26-figure"><img src="../_static/images/module-2.6/gyro-derivation.svg" alt="Why the cross product appears" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Why the cross product appears</div><div class="m12-steps"><div class="m12-step"><b class="blue">World law</b><br><span class="hb-caption">dL/dt = τ</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Rotating axes</b><br><span class="hb-caption">dL/dt + ω × L</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">Body L</b><br><span class="hb-caption">L = Iω</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Result</b><br><span class="hb-caption">Iα = τ − ω × Iω</span></div></div><p class="hb-caption">Both derivatives are compared in the same axes; not an external push.</p></div>
 ```
 
 The cross product is not an extra external torque. It is the frame-coupling term. A torque-free body can have $\dot\omega\ne 0$ without violating conservation of angular momentum or rotational kinetic energy.
@@ -229,7 +229,7 @@ $$
 $$
 
 ```{raw} html
-<figure class="m26-figure"><img src="../_static/images/module-2.6/gyro-coefficients.svg" alt="Torque-free spin coupling comes from inertia differences" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Torque-free spin coupling comes from inertia differences</div><div class="wy-table-responsive"><table style="width:100%;border-collapse:collapse;font-size:.9rem"><thead><tr><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Axis</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Coefficient</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Value</th></tr></thead><tbody><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">X</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">(Iy − Iz) / Ix</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">+0.068986</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">Y</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">(Iz − Ix) / Iy</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">−0.040560</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">Z</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">(Ix − Iy) / Iz</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">−0.028506</td></tr></tbody></table></div><p class="hb-caption">Remaining factor is the product of the other two body spin components.</p></div>
 ```
 
 If all three moments are equal, $I\omega$ is parallel to $\omega$, so their cross product is zero. A body spinning exactly about any one principal axis also has zero cross product, even if its moments differ.
@@ -270,7 +270,7 @@ The equivalent **negative** net torque contribution is −0.085155 mN·m. To can
 For $\omega_y=\omega_z=0.5$ and $\omega_x=0$, the X gyro term is −0.234975 mN·m and torque-free acceleration +0.017247 rad/s². This is about 7.75% of 3.03 mN·m X authority, or 117.5% of a 0.2 mN·m command. This two-component example assumes the component limits permit it; if the total spin magnitude is capped at 0.5, the maximum product is 0.125, not 0.25.
 
 ```{raw} html
-<figure class="m26-figure"><img src="../_static/images/module-2.6/gyro-budget.svg" alt="Gyro torque matters for precision commands" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Gyro torque matters for precision commands (mN·m)</div><div class="m12-barlabel"><span>X cap</span><b>3.03</b></div><div class="m12-track"><div style="background:#9ca3af;width:100.00%"></div></div><div class="m12-barlabel"><span>Example |gyro X|</span><b>0.235</b></div><div class="m12-track"><div style="background:#dc2626;width:7.75%"></div></div><div class="m12-barlabel"><span>Small command</span><b>0.200</b></div><div class="m12-track"><div style="background:#d97706;width:6.60%"></div></div><p class="hb-caption">Example gyro term is 7.8% of X cap, 117.5% of a 0.2 mN·m command.</p></div>
 ```
 
 ## 11. Why spinning around the camera nose is unstable
@@ -431,7 +431,7 @@ p = [p[k] + v[k]*dt + 0.5*a_w[k]*dt*dt for k in range(3)]
 ```
 
 ```{raw} html
-<figure class="m26-figure"><img src="../_static/images/module-2.6/predictor-comparison.svg" alt="Two numerical methods, one underlying physics" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Two numerical methods, one underlying physics</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Simulator: 2 ms</span><p>Update v, then p with new v<br>500 steps per second<br>Constant-a lead: 1.12 mm / 20 s</p></div><div class="hb-panel"><span class="hb-badge green">Predictor: ~20 ms</span><p>p += v dt + ½ a dt²<br>About 5 short rollout steps<br>Exact for frozen acceleration</p></div></div><p class="hb-caption">Changing force, body attitude and contact introduce other errors.</p></div>
 ```
 
 A predictor taking around five 20 ms substeps can afford the constant-acceleration term instead of carrying the simple half-step bias. Exact Taylor is exact only for constant acceleration over that substep; world force and attitude can change. It does not make the prediction perfect.
@@ -491,7 +491,7 @@ $$
 At 2.5 rad/s, the fan lag is $\arctan(0.025)=1.432^\circ$ and the 100 ms delay is $0.25$ rad = **14.324°**.
 
 ```{raw} html
-<figure class="m26-figure"><img src="../_static/images/module-2.6/delay-compare.svg" alt="At 2.5 rad/s, navigation lag has 10× the phase cost" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">At 2.5 rad/s, navigation lag has 10× the phase cost</div><div class="m12-barlabel"><span>Fan lag: 10 ms</span><b>1.43°</b></div><div class="m12-track"><div style="background:#2563eb;width:9.55%"></div></div><div class="m12-barlabel"><span>Nav delay: 100 ms</span><b>14.32°</b></div><div class="m12-track"><div style="background:#d97706;width:95.49%"></div></div><p class="hb-caption">Fan phase = atan(Ωτ); transport delay phase = ΩTd.</p></div>
 ```
 
 ```{raw} html
@@ -530,7 +530,7 @@ $$
 Ratio = 319.5. It is not a guarantee that all fan noise is harmless: correlated noise, slow bias, torque fluctuations and the actual controller/geometry matter. The conclusion is specific to this model and timescale. A sustained 7 mN force for three seconds would already yield 6.53 mm/s drift if unopposed.
 
 ```{raw} html
-<figure class="m26-figure"><img src="../_static/images/module-2.6/impulse-compare.svg" alt="Three seconds: coherent pulse dominates velocity change" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Three seconds: coherent pulse dominates Δv (mm/s)</div><div class="m12-barlabel"><span>Noise RMS</span><b>0.409</b></div><div class="m12-track"><div style="background:#2563eb;width:1.00%"></div></div><div class="m12-barlabel"><span>Pulse Δv</span><b>130.6</b></div><div class="m12-track"><div style="background:#d97706;width:100.00%"></div></div><p class="hb-caption">Ratio ≈ 319.5 under independent fan noise model.</p></div>
 ```
 
 ```{raw} html
@@ -575,7 +575,7 @@ $$a_{brake}=0.95F_{max}(u)/3.216.$$
 | Weakest | 0.071 | 0.020973 | 11.920 | 1.4900 |
 
 ```{raw} html
-<figure class="m26-figure"><img src="../_static/images/module-2.6/braking-bars.svg" alt="Stop distance from 0.25 m/s, by force direction" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Stop distance from 0.25 m/s, by force direction</div><div class="m12-barlabel"><span>Nose ±X</span><b>0.584 m</b></div><div class="m12-track"><div style="background:#16a34a;width:39.23%"></div></div><div class="m12-barlabel"><span>±Z</span><b>0.867 m</b></div><div class="m12-track"><div style="background:#2563eb;width:58.20%"></div></div><div class="m12-barlabel"><span>±Y</span><b>1.062 m</b></div><div class="m12-track"><div style="background:#d97706;width:71.28%"></div></div><div class="m12-barlabel"><span>Weakest</span><b>1.490 m</b></div><div class="m12-track"><div style="background:#dc2626;width:100.00%"></div></div><p class="hb-caption">95% force cap, nominal mass, ideal constant opposing acceleration.</p></div>
 ```
 
 Notice that the nose direction needs 58 cm but the weak direction needs 149 cm from the same speed. Direction matters because the eight fans do not create the same maximum usable force in every direction (next module).
@@ -606,7 +606,7 @@ This explains the source's reported roughly 0.7 m excursion. With a return alloc
 But a symmetric rest-to-rest return under the same acceleration magnitude takes $2\sqrt{d/a_{ret}}=17.67$ s, bringing the sequential total to 25.77 s. Actual translation, attitude, path projection, remaining plan and concurrent travel may differ. The 21 s is an observed excess, not an exactly derived universal minimum. The model demonstrates the right scale and why tuning cannot magically erase momentum.
 
 ```{raw} html
-<figure class="m26-figure"><img src="../_static/images/module-2.6/w11-time.svg" alt="21 s observed excess: idealised timing comparison" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">21 s observed excess: idealised timing comparison</div><div class="m12-barlabel"><span>Brake</span><b>8.11 s</b></div><div class="m12-track"><div style="background:#2563eb;width:38.60%"></div></div><div class="m12-barlabel"><span>Return, no stop</span><b>12.49 s</b></div><div class="m12-track"><div style="background:#d97706;width:59.48%"></div></div><div class="m12-barlabel"><span>Return, rest-to-rest</span><b>17.67 s</b></div><div class="m12-track"><div style="background:#16a34a;width:84.12%"></div></div><div class="m12-barlabel"><span>Observed overrun</span><b>21 s</b></div><div class="m12-track"><div style="background:#dc2626;width:100.00%"></div></div><p class="hb-caption">Brake + two returns = 20.60 s or 25.77 s; actual trajectory can overlap.</p></div>
 ```
 
 The report's attempted fixes:
@@ -620,7 +620,7 @@ The report's attempted fixes:
 | Reduce top speed to 0.12 m/s | −4.8 pt; 200/200 perfect reported | Less excursion, worse reported score |
 
 ```{raw} html
-<figure class="m26-figure"><img src="../_static/images/module-2.6/speed-tradeoff.svg" alt="Reported score loss from globally lowering cruise speed" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Reported score loss from globally lowering cruise speed</div><div class="m12-barlabel"><span>0.15 m/s</span><b>−2.4 pt</b></div><div class="m12-track"><div style="background:#d97706;width:50.00%"></div></div><div class="m12-barlabel"><span>0.12 m/s</span><b>−4.8 pt</b></div><div class="m12-track"><div style="background:#dc2626;width:100.00%"></div></div><p class="hb-caption">Source-reported experiments: lower speeds reduced excursions but slowed other legs.</p></div>
 ```
 
 If the trajectory is already braking at the achievable force cap, the physics sets its conditional stopping time and distance. Improving mission-wide travel may still be possible by choosing earlier braking, different orientation or safer routes; the measured experiment is evidence about those tested changes, not proof of global optimality.
@@ -659,7 +659,7 @@ Use $r=0.1$ m, $I_{eff}=0.013559$ kg·m² (approximate scalar), $m=3.216$ kg, $\
 6. Spin increment: $0.003216/0.013559=0.23719$ rad/s, or **13.59°/s**.
 
 ```{raw} html
-<figure class="m26-figure"><img src="../_static/images/module-2.6/contact-budget.svg" alt="Tangential impulse is limited by friction" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Tangential impulse is limited by friction (N·s)</div><div class="m12-barlabel"><span>Needed to stop slip</span><b>0.0954</b></div><div class="m12-track"><div style="background:#2563eb;width:100.00%"></div></div><div class="m12-barlabel"><span>Friction cap</span><b>0.0322</b></div><div class="m12-track"><div style="background:#d97706;width:33.71%"></div></div><div class="m12-barlabel"><span>Applied magnitude</span><b>0.0322</b></div><div class="m12-track"><div style="background:#16a34a;width:33.71%"></div></div><p class="hb-caption">Resulting spin increment ≈ 0.237 rad/s (scalar inertia approximation).</p></div>
 ```
 
 ```{raw} html
@@ -680,7 +680,7 @@ $$
 That is **20.44 mN·m**. At the stated 3.03 mN·m X capacity, stopping or creating that change under constant single-axis torque takes at least 3.37 s. The source reports another maximum of 8.19 mN·m and logged commands of 0.2–1.1 mN·m. An airflow force of at most 0.027 N with 0.1 m perpendicular lever arm supplies at most 2.7 mN·m.
 
 ```{raw} html
-<figure class="m26-figure"><img src="../_static/images/module-2.6/forensic-torque.svg" alt="W10: torque needed greatly exceeds reported fan commands" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">W10: torque needed greatly exceeds fan commands (mN·m)</div><div class="m12-barlabel"><span>Est. for spin rise</span><b>20.44</b></div><div class="m12-track"><div style="background:#dc2626;width:100.00%"></div></div><div class="m12-barlabel"><span>Reported best</span><b>8.19</b></div><div class="m12-track"><div style="background:#9ca3af;width:40.07%"></div></div><div class="m12-barlabel"><span>X-axis cap</span><b>3.03</b></div><div class="m12-track"><div style="background:#2563eb;width:14.83%"></div></div><div class="m12-barlabel"><span>Airflow est. cap</span><b>2.70</b></div><div class="m12-track"><div style="background:#d97706;width:13.21%"></div></div><div class="m12-barlabel"><span>Logged upper val.</span><b>1.10</b></div><div class="m12-track"><div style="background:#16a34a;width:5.38%"></div></div><p class="hb-caption">Single-axis, near-rest, 0.5 s assumptions; evidence of contact.</p></div>
 ```
 
 The supplied W10 observations (controller silence, limits and command logs) plus the contact calculation support collision as the likely cause. They do not uniquely prove the contact event from the angular rate alone: the initial angular momentum direction, duration, full torque envelope, gyro contribution, other disturbances and log timing must be checked.
@@ -692,7 +692,7 @@ A 0.13 N force held for 3 s at nominal mass produces 0.1213 m/s if unopposed. It
 Every 2 ms, the source's `ib2sim.step` conceptually runs:
 
 ```{raw} html
-<figure class="m26-figure"><img src="../_static/images/module-2.6/sim-pipeline.svg" alt="Physics loop: held input → new mechanical state" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Physics loop: held input → new mechanical state</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">1. Fans &amp; 2. Forces</span><p>Lag + noise → body wrench<br>Rotate force, add disturbances</p></div><div class="hb-panel"><span class="hb-badge green">3. Dynamics</span><p>Newton + Euler<br>Compute linear a and angular α</p></div><div class="hb-panel"><span class="hb-badge green">4. Integrate</span><p>Update v, p, ω, q<br>Normalise attitude quaternion</p></div><div class="hb-panel"><span class="hb-badge orange">5. Contact &amp; 6. History</span><p>Every 5th step: impulse + fix<br>Store delayed nav; next 2 ms</p></div></div><p class="hb-caption">Schematic order based on the supplied ib2sim.step excerpts.</p></div>
 ```
 
 ```python
@@ -751,7 +751,7 @@ al_real = [(T[k] - gyro[k]) / INERTIA[k] for k in range(3)]
 ```
 
 ```{raw} html
-<figure class="m26-figure"><img src="../_static/images/module-2.6/gyro-cancel.svg" alt="Feedforward torque cancels the body coupling" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Feedforward torque cancels the body coupling</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Desired αy = +0.01</span><p>Inertial torque: +0.139967 mN·m<br>Gyro term: +0.085155 mN·m<br>Command: +0.225122 mN·m</p></div><div class="hb-panel"><span class="hb-badge green">Net torque into Iα</span><p>0.225122 − 0.085155<br>= +0.139967 mN·m<br>αy = +0.01 rad/s²</p></div></div><p class="hb-caption">Nominal model, assuming the requested torque is achievable.</p></div>
 ```
 
 In section 10, commanding +0.085155 mN·m on Y cancels the negative effective gyro contribution. With a desired +0.01 rad/s² Y acceleration, add $0.0139967(0.01)=0.139967$ mN·m, for +0.225122 mN·m total. Substituting gives the desired acceleration under the nominal model. Clipping, allocation and parameter error can prevent achievement.
@@ -779,7 +779,7 @@ $$
 So thrust acceleration is about 26.1% below nominal. If the requested feedforward acceleration were 0.0341 m/s², the shortfall would be 0.00890 m/s². A nominal proportional corrective gain of 1.44 s⁻² gives $0.00890/1.44=0.00618$ m or ~6 mm **if that gain represents achieved acceleration**. If the same 0.739 scale also reduces the feedback acceleration, the simplified steady-state error would instead be $0.00890/(0.73913\cdot1.44)=0.00836$ m. Actual PD behavior varies with saturation, reference changes, disturbance and gains.
 
 ```{raw} html
-<figure class="m26-figure"><img src="../_static/images/module-2.6/feedback.svg" alt="Feedforward buys speed; feedback corrects tracking error" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Feedforward buys speed; feedback corrects tracking error</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge orange">Nominal command</span><p>0.85 / 1.15 = 73.91%<br>26.09% accel shortfall<br>From stress parameters</p></div><div class="hb-panel"><span class="hb-badge green">Feedback</span><p>Compare target vs measured<br>Add corrective acceleration<br>Respect actuator limits</p></div></div><p class="hb-caption">Source: 219 s vs 151 s, 8/8 Lv3, goal True, no aborts.</p></div>
 ```
 
 The source reports S7 took 219 s instead of 151 s while keeping 8/8 Lv3, goal True, zero aborts. This is source-reported evidence under that stress case, not a general guarantee.
@@ -865,7 +865,7 @@ Try all ten questions without opening the solutions first.
 | Model graze spin increment | 0.237 rad/s |
 
 ```{raw} html
-<figure class="m26-figure"><img src="../_static/images/module-2.6/formula-map.svg" alt="Six equations to remember" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Six equations to remember</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Translate &amp; Rotate</span><p>a = F / m<br>α = I⁻¹(τ − ω × Iω)</p></div><div class="hb-panel"><span class="hb-badge green">Integrate</span><p>v′ = v + aΔt<br>p′ = p + v′Δt</p></div><div class="hb-panel"><span class="hb-badge orange">Lag &amp; Brake</span><p>k = 1 − exp(−Δt / τf)<br>d = v² / (2a)</p></div><div class="hb-panel"><span class="hb-badge red">Contact</span><p>Δω = I⁻¹(r × J)<br>Keep frames &amp; units consistent.</p></div></div><p class="hb-caption">Summary of the rigid-body dynamics equations used in this module.</p></div>
 ```
 
 | Term | Plain English |
@@ -888,7 +888,7 @@ Try all ten questions without opening the solutions first.
 A desired force and torque are six numbers. The robot has eight nonnegative fan commands. How do we convert one into the other while respecting fan limits?
 
 ```{raw} html
-<figure class="m26-figure"><img src="../_static/images/module-2.6/next-module.svg" alt="Next: which eight fan forces deliver this wrench?" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Next: which eight fan forces deliver this wrench?</div><div class="m12-steps"><div class="m12-step"><b class="blue">Desired</b><br><span class="hb-caption">Fx..τz</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Allocator</b><br><span class="hb-caption">8 fan cmds</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="red">Limits</b><br><span class="hb-caption">Saturation</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Real wrench</b><br><span class="hb-caption">To dynamics</span></div></div><p class="hb-caption">Module 2.7: allocation, saturation and force envelope.</p></div>
 ```
 
 The supplied teaser says the allocator subtracts the smallest fan force from all eight values. Under which null-space condition can it change all the commands while leaving the wrench unchanged? And what happens when the fan manager turns off four fans during saturation?

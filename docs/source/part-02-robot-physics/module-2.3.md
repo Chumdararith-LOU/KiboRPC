@@ -23,7 +23,7 @@ Now imagine they say the car is moving at 30 km/h east. You know both the magnit
 The first is a scalar. The second is a vector.
 
 ```{raw} html
-<figure class="m23-figure"><img src="../_static/images/module-2.3/scalar-vector.svg" alt="Scalar vs vector: amount alone or amount plus direction" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Scalar vs vector</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Scalar</span><p>Magnitude only<br>e.g. mass 3.216 kg, speed 0.25 m/s</p></div><div class="hb-panel"><span class="hb-badge green">Vector</span><p>Magnitude + direction<br>e.g. velocity, force, position</p></div></div></div>
 ```
 
 | Scalar | Vector |
@@ -48,7 +48,7 @@ Each component tells us how much of that arrow lies along its corresponding axis
 From Module 2.2, if the robot is facing world +Y, a body X vector of $(0.05,0,0)$ can represent a world Y vector of $(0,0.05,0)$.
 
 ```{raw} html
-<figure class="m23-figure"><img src="../_static/images/module-2.3/frame-reminder.svg" alt="Same force, different coordinate descriptions" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Same force, different coordinate descriptions</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge orange">Body frame</span><p>(0.05, 0, 0) N</p></div><div class="hb-panel"><span class="hb-badge blue">World frame (90° yaw)</span><p>(0, 0.05, 0) N</p></div></div><p class="hb-caption">Magnitude and physical arrow never change.</p></div>
 ```
 
 The direction of a vector cannot be understood completely from its components alone. We must also know the frame, and for physical quantities, its units.
@@ -64,7 +64,7 @@ Similarly, adding a displacement in metres to a velocity in metres per second is
 The source describes six central operations: add, subtract, scale, norm, dot and cross. Unit normalization is derived from scaling and norm, but we will study it separately because it is so important.
 
 ```{raw} html
-<figure class="m23-figure"><img src="../_static/images/module-2.3/operation-map.svg" alt="Seven tools and the types of their results" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Seven tools and their output types</div><div class="hb-grid3"><div class="hb-panel"><span class="hb-badge blue">Add / sub / scale</span><p>Vector → vector</p></div><div class="hb-panel"><span class="hb-badge green">Norm / dot</span><p>Vector → scalar</p></div><div class="hb-panel"><span class="hb-badge orange">Unit / cross</span><p>Vector → vector</p></div></div><p class="hb-caption">Match units and frames before combining.</p></div>
 ```
 
 | Operation | Result | Question answered |
@@ -426,7 +426,7 @@ $$
 The source identifies this as **10.204° and Lv2** in the Module 1.2 example. We preserve that reported level assignment; the full judge threshold rules are not specified by this source module.
 
 ```{raw} html
-<figure class="m23-figure"><img src="../_static/images/module-2.3/centering-steps.svg" alt="From positions to the camera centering angle" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">From positions to camera centering angle</div><div class="m12-steps"><div class="m12-step"><b class="blue">Subtract</b><br><span class="hb-caption">marker − robot</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Normalize</b><br><span class="hb-caption">unit view</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Dot</b><br><span class="hb-caption">f · u = 0.9842</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">acos</b><br><span class="hb-caption">10.204°</span></div></div><p class="hb-caption">Source assigns Lv2 to this example.</p></div>
 ```
 
 The robot is physically near the marker, but the camera does not point exactly at it. This is why position/distance and camera centering are distinct metrics.
@@ -747,7 +747,7 @@ ARM_0\approx(-0.012023,-0.019519,0.033716)\ \text{m}
 $$
 
 ```{raw} html
-<figure class="m23-figure"><img src="../_static/images/module-2.3/fan0-steps.svg" alt="Fan 0 cross product: calculate each component" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Fan 0 cross product (r₀ × VEC₀)</div><div class="hb-grid3"><div class="hb-panel"><span class="hb-badge blue">X component</span><p>−0.012023 m</p></div><div class="hb-panel"><span class="hb-badge green">Y component</span><p>−0.019519 m</p></div><div class="hb-panel"><span class="hb-badge orange">Z component</span><p>+0.033716 m</p></div></div><p class="hb-caption">Multiply ARM (m) by fan force (N) to get torque (N·m).</p></div>
 ```
 
 At the fan limit $f=0.06$ N, force is $fVEC_0$. By bilinearity, the torque is $fARM_0$:
@@ -801,7 +801,7 @@ The original source gives the pure-axis torque capacities from its allocation an
 Multiply each arm sum by 0.06 N and by 1000 to express the result in mN·m. The displayed rounded Z sum yields 8.1906; the source reports 8.190 using its allocation data. Small discrepancies come from rounding.
 
 ```{raw} html
-<figure class="m23-figure"><img src="../_static/images/module-2.3/torque-capacity.svg" alt="Reported pure-axis torque capacity" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Reported pure-axis torque capacity</div><div class="m12-barlabel"><span>X: 4 selected fans</span><b>3.027 mN·m</b></div><div class="m12-track"><div style="background:#2563eb;width:36.91%"></div></div><div class="m12-barlabel"><span>Y: 4 selected fans</span><b>4.548 mN·m</b></div><div class="m12-track"><div style="background:#16a34a;width:55.46%"></div></div><div class="m12-barlabel"><span>Z: 4 selected fans</span><b>8.190 mN·m</b></div><div class="m12-track"><div style="background:#d97706;width:99.88%"></div></div><p class="hb-caption">Same fan limit; different projected torque arms.</p></div>
 ```
 
 Compare Z and X:
@@ -829,7 +829,7 @@ T_x\approx5.32\ \text{s},\qquad T_z\approx3.16\ \text{s}
 $$
 
 ```{raw} html
-<figure class="m23-figure"><img src="../_static/images/module-2.3/turn-compare.svg" alt="Torque affects angular acceleration and turn time" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Torque affects angular acceleration and turn time</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">X-axis turn</span><p>τ = 3.027 mN·m<br>α ≈ 0.2222 rad/s²<br>90° ideal turn ≈ 5.32 s</p></div><div class="hb-panel"><span class="hb-badge green">Z-axis turn</span><p>τ = 8.190 mN·m<br>α ≈ 0.6273 rad/s²<br>90° ideal turn ≈ 3.16 s</p></div></div><p class="hb-caption">Rest-to-rest symmetric turn: time ∝ 1/√α.</p></div>
 ```
 
 The Z turn is about 1.68 times as fast in the sense of the ratio $T_x/T_z$, not 2.7 times as fast. Turn time scales with the inverse square root of angular acceleration; it does not scale inversely with torque directly.
@@ -960,7 +960,7 @@ return q_normalize([c[0], c[1], c[2], 1.0 + d])
 This excerpt assumes normalized input directions and the appropriate non-antiparallel case. Do not use it as the full function without checking the source.
 
 ```{raw} html
-<figure class="m23-figure"><img src="../_static/images/module-2.3/mission-map.svg" alt="One small vector library, many mission tasks" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">One small vector library, many mission tasks</div><div class="hb-grid3"><div class="hb-panel"><span class="hb-badge blue">Position / error</span><p>Predict: p + v·dt<br>Error: c − p, norm</p></div><div class="hb-panel"><span class="hb-badge green">Align / progress</span><p>Centering: dot + acos<br>Leg progress: dot</p></div><div class="hb-panel"><span class="hb-badge orange">Torque / contact</span><p>Fan torque: r × F<br>Slip: remove normal</p></div></div></div>
 ```
 
 | Source helper or location | Operation | Mission job |
@@ -1062,7 +1062,7 @@ What happens if you compute $F\times r$ instead of $r\times F$? Why do two rever
 ### Final mental model
 
 ```{raw} html
-<figure class="m23-figure"><img src="../_static/images/module-2.3/mental-model.svg" alt="Six primitive operations and normalization" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Six primitive operations and normalization</div><div class="hb-grid3"><div class="hb-panel"><span class="hb-badge blue">Move</span><p>Add / subtract<br>Scale, norm, unit</p></div><div class="hb-panel"><span class="hb-badge green">Align</span><p>Dot, projection<br>Angle via acos</p></div><div class="hb-panel"><span class="hb-badge orange">Turn</span><p>Cross, lever arm<br>Right-hand rule</p></div></div></div>
 ```
 
 | Term | Plain description |
@@ -1083,7 +1083,7 @@ What happens if you compute $F\times r$ instead of $r\times F$? Why do two rever
 The previous module introduced quaternions as the dictionary between frames. We now understand the vector operations that make them useful. Next, we study the four numbers themselves, how to construct them, compose rotations and think about shortest-arc rotations and orientation errors.
 
 ```{raw} html
-<figure class="m23-figure"><img src="../_static/images/module-2.3/next-quaternion.svg" alt="Next: why a 90° turn has four numbers" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Next: why a 90° turn has four numbers</div><div class="m12-steps"><div class="m12-step"><b class="blue">Axis</b><br><span class="hb-caption">(0, 0, 1)</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Angle</b><br><span class="hb-caption">90° (dot + acos)</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Quaternion</b><br><span class="hb-caption">[0, 0, .7071, .7071]</span></div></div><p class="hb-caption">Module 2.4 explains quaternion construction and composition.</p></div>
 ```
 
 Why does a 90° turn around Z use $[0,0,0.7071,0.7071]$? Why are sine and cosine evaluated at half the angle? And why is rotation composition multiplication, not simply adding four numbers?

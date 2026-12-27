@@ -11,7 +11,7 @@ Imagine Int-Ball2 is moving toward a checkpoint in Kibo. The judge expects the c
 Three separate conditions matter for a checkpoint visit: distance from the checkpoint, centering of the camera and roll relative to the expected orientation. The weakest measured band determines the overall level. A robot can be within the highest distance band but miss the highest angle band.
 
 ```{raw} html
-<figure class="m25-figure"><img src="../_static/images/module-2.5/three-exams.svg" alt="Checkpoint visit: the weakest measured band wins" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Checkpoint visit: the weakest measured band wins</div><div class="hb-grid3"><div class="hb-panel"><span class="hb-badge green">Distance</span><p>9 cm → Lv3<br>Within 10 cm</p></div><div class="hb-panel"><span class="hb-badge red">Centering</span><p>10.204° → Lv2<br>Beyond 10°</p></div><div class="hb-panel"><span class="hb-badge green">Roll</span><p>0° → Lv3<br>Same reference</p></div></div><p class="hb-caption">Overall level = 2. Source example bands only; complete report also checks hold conditions.</p></div>
 ```
 
 The supplied source reports arrival errors around 1.0–1.5 cm for the JAXA controller (E1), web arrival error up to 2.4 cm, and a deliberate 4 cm short stop in v1.7. These are observations or planned offsets from the project record, not universal robot properties.
@@ -91,7 +91,7 @@ $$
 $$
 
 ```{raw} html
-<figure class="m25-figure"><img src="../_static/images/module-2.5/metric-comparison.svg" alt="The judge uses the actual view in both angle metrics" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">The judge uses the actual view in both angle metrics</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Centering</span><p>Angle(forward(q), view)<br>Measures pointing<br>No roll comparison</p></div><div class="hb-panel"><span class="hb-badge green">Roll</span><p>Twist(q, view) − twist(t, view)<br>Wrap, then absolute value<br>Same axis in both</p></div></div><p class="hb-caption">Distance is a third, independent checkpoint metric.</p></div>
 ```
 
 Read the second expression carefully: both twist measurements use the **same actual view**. If $q=t$, then the two values are identical even when the robot has moved. Their difference is zero whenever the twist is defined. The centering metric can nevertheless be nonzero because the target's forward direction is based on the nominal view.
@@ -188,7 +188,7 @@ $$
 Therefore $\operatorname{cen}(q_s)=\angle(\hat v,\hat v)=0$ in exact arithmetic. There is no iteration or search involved.
 
 ```{raw} html
-<figure class="m25-figure"><img src="../_static/images/module-2.5/swing-proof.svg" alt="The swing acts on world camera direction" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">The swing acts on world camera direction</div><div class="m12-steps"><div class="m12-step"><b class="blue">Body +X</b><br><span class="hb-caption">(1, 0, 0)</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="">Target t</b><br><span class="hb-caption">Rotate to u</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Swing s</b><br><span class="hb-caption">u → view</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Result</b><br><span class="hb-caption">Centering = 0</span></div></div><p class="hb-caption">Composition is s ⊗ t (left multiplication about a world direction).</p></div>
 ```
 
 The swing angle is the angle between the original camera direction and the actual view. This is not necessarily the smallest total orientation change after we also impose the roll constraint, and it does not guarantee the commanded motion fits the robot dynamics.
@@ -262,7 +262,7 @@ $$
 That is an ordinary 2D rotation through half the angle $\alpha/2$! The argument of the pair increases by that half-angle, and twist doubles it. Nothing in the perpendicular vector components contributes to the projected pair.
 
 ```{raw} html
-<figure class="m25-figure"><img src="../_static/images/module-2.5/lemma-matrix.svg" alt="Why only the projection and scalar matter" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Why only the projection and scalar matter</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Hamilton product</span><p>P′ = C P + S w<br>w′ = C w − S P<br>S = sin(α/2), C = cos(α/2)<br>Cross term projects to zero.</p></div><div class="hb-panel"><span class="hb-badge green">Ordinary planar rotation</span><p>(w′, P′) = R(α/2)(w, P)<br>Pair magnitude preserved.<br>atan2 advances by α/2.<br>Twist advances by α.</p></div></div><p class="hb-caption">Valid for a nonzero (w, P) pair and a unit correction axis.</p></div>
 ```
 
 The magnitude $\sqrt{w^2+P^2}$ is preserved, so a nonzero pair remains nonzero under this particular correction. This is why the fix is analytically exact rather than an iterative approximation.
@@ -282,7 +282,7 @@ $$
 Now $2\operatorname{atan2}(0.422618,0.906308)=50^\circ$. We added 20°, exactly as expected. No matter what other quaternion components are present, the same two-number rotation applies if the axis is the same.
 
 ```{raw} html
-<figure class="m25-figure"><img src="../_static/images/module-2.5/lemma-numeric.svg" alt="Numerical proof: 30° twist + 20° = 50°" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Numerical proof: 30° twist + 20° = 50°</div><div class="wy-table-responsive"><table style="width:100%;border-collapse:collapse;font-size:.9rem"><thead><tr><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Pair</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">w</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">P</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Twist</th></tr></thead><tbody><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">Before</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">0.965926</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">0.258819</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">30°</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">After</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">0.906308</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">0.422618</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">50°</td></tr></tbody></table></div><p class="hb-caption">Both components rotate by 10° in the pair plane; output twist doubles its angle.</p></div>
 ```
 
 ```{raw} html
@@ -308,7 +308,7 @@ P'-P=(C-1)P+SD.
 $$
 
 ```{raw} html
-<figure class="m25-figure"><img src="../_static/images/module-2.5/swing-coupling.svg" alt="Perpendicular swing can change both inputs to atan2" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Perpendicular swing can change both inputs to atan2</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Projection</span><p>P′ = C P + S D<br>D = (k × v) · a<br>P′ − P = (C − 1)P + SD<br>k is perpendicular to a.</p></div><div class="hb-panel"><span class="hb-badge orange">Scalar</span><p>w′ = C w − S K<br>K = k · v<br>Twist depends on BOTH<br>Compare atan2(P′, w′).</p></div></div><p class="hb-caption">A determinant-only expression omits a cosine term and the scalar change.</p></div>
 ```
 
 This corrects an incomplete expression in the supplied source: the cosine term must be retained, and the scalar component also changes. Twist depends on the **ratio or argument of the pair**, not on the projection alone. Nonzero determinant can contribute to a twist change, but it is not a universal if-and-only-if criterion. For nonzero initial and final pairs, equality of twist modulo 360° requires collinearity, expressed by
@@ -320,7 +320,7 @@ $$
 When $k$ is parallel to $\mathbf v$, as in Example A, and perpendicular to the view, $P=D=0$; if the pair stays nonsingular the twist is zero before and after. In Example B, the general coupling changes the twist. In Example C, the old reference measured about the new view is different from the nominal reference: the swing also changes the twist about the **actual** view. We will calculate both, rather than assuming any one term explains everything.
 
 ```{raw} html
-<figure class="m25-figure"><img src="../_static/images/module-2.5/coupling-conditions.svg" alt="Twist conservation requires collinear nonzero pairs" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Twist conservation requires collinear nonzero pairs</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge green">Invariant modulo 360°</span><p>wP′ − Pw′ = 0<br>Equiv.: S(wD + PK) = 0<br>Both pairs must be nonzero.</p></div><div class="hb-panel"><span class="hb-badge red">Not sufficient generally</span><p>D = 0 alone<br>Projection alone unchanged<br>A swing being “just aim”</p></div></div><p class="hb-caption">Example A is a special case; B and C require evaluating the residual.</p></div>
 ```
 
 ## 12. Measure the difference after swinging
@@ -332,7 +332,7 @@ $$
 $$
 
 ```{raw} html
-<figure class="m25-figure"><img src="../_static/images/module-2.5/measure-delta.svg" alt="Measure both twists on the same actual view" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Measure both twists on the same actual view</div><div class="m12-steps"><div class="m12-step"><b class="orange">Swing qs</b><br><span class="hb-caption">Twist(qs, view)</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">Target t</b><br><span class="hb-caption">Twist(t, view)</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="">Subtract</b><br><span class="hb-caption">Signed diff</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Wrap</b><br><span class="hb-caption">δ in [−180°, 180°)</span></div></div><p class="hb-caption">The reference twist can change when view changes, even if t is constant.</p></div>
 ```
 
 The reference itself can drift when the actual view changes, even if the target quaternion is constant. The measurement absorbs both effects without predicting them separately. Only the pair difference matters; it is specifically not a quaternion component subtraction, and not an error in global Euler roll.
@@ -348,7 +348,7 @@ $$
 $$
 
 ```{raw} html
-<figure class="m25-figure"><img src="../_static/images/module-2.5/wrap-delta.svg" alt="350° raw difference → −10° residual" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">350° raw difference → −10° residual</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge red">Raw</span><p>Actual = 175°<br>Reference = −175°<br>Difference = +350°</p></div><div class="hb-panel"><span class="hb-badge green">Wrapped</span><p>(350 + 180) mod 360 − 180<br>Residual = −10°<br>Correction = +10°</p></div></div><p class="hb-caption">Angles differing by 360° represent the same twist.</p></div>
 ```
 
 A correction of exactly 180° has two equally short directions; the chosen interval $[-180^\circ,180^\circ)$ selects one. Python's modulo gives the expression above directly. JavaScript uses remainder for negative numbers, so offline widgets use a double-modulo expression.
@@ -375,7 +375,7 @@ $$
 After wrapping, roll error is zero. Why did we use a minus sign? An error of −7.119° needs a +7.119° correction; an error of +5.596° needs a −5.596° correction. We undo the measured signed difference.
 
 ```{raw} html
-<figure class="m25-figure"><img src="../_static/images/module-2.5/fix-sign.svg" alt="The correction always opposes the measured residual" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">The correction always opposes the measured residual</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Example B</span><p>δ = −7.119°<br>Fix = +7.119°<br>About actual view</p></div><div class="hb-panel"><span class="hb-badge green">Example C</span><p>δ = +5.596°<br>Fix = −5.596°<br>About actual view</p></div></div><p class="hb-caption">Construct the rotation quaternion in radians; left-multiply onto the swing result.</p></div>
 ```
 
 ## 15. Proof: the twist fix cannot undo correct aiming
@@ -397,7 +397,7 @@ This is the asymmetric relationship: re-aiming can change twist, but correcting 
 The two knobs are pan/tilt (two directional degrees of freedom) and rotation around the view (one degree of freedom). Match the representation to the two metrics; the geometric solution is closed form.
 
 ```{raw} html
-<figure class="m25-figure"><img src="../_static/images/module-2.5/two-stage-flow.svg" alt="One closed-form construction, two angular requirements" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">One closed-form construction, two angular requirements</div><div class="m12-steps"><div class="m12-step"><b class="blue">Actual view</b><br><span class="hb-caption">Normalize m − p</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Swing</b><br><span class="hb-caption">Centering = 0</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="">Measure δ</b><br><span class="hb-caption">Compare twists</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Twist fix</b><br><span class="hb-caption">Roll = 0</span></div></div><p class="hb-caption">Final distance from the checkpoint is unchanged; physical execution is separate.</p></div>
 ```
 
 The algebra gives zero angular errors in the ideal, nondegenerate domain; the distance score is unchanged. It is not a guarantee that the robot is within a distance band, exactly realizes the command, or holds the required pose.
@@ -416,7 +416,7 @@ The algebra gives zero angular errors in the ideal, nondegenerate domain; the di
 | No target attitude | scorer may support target_q=None, but the source's aim_from_here requires a valid target quaternion. |
 
 ```{raw} html
-<figure class="m25-figure"><img src="../_static/images/module-2.5/edge-cases.svg" alt="Valid geometry and numerical guards" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Valid geometry and numerical guards</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge red">Undefined view</span><p>p = marker → no direction<br>Do not claim a valid aim.</p></div><div class="hb-panel"><span class="hb-badge orange">Opposite directions</span><p>Choose perpendicular axis<br>Check near-opposite residual.</p></div><div class="hb-panel"><span class="hb-badge red">Degenerate twist</span><p>w = P = 0 → undefined<br>No unique roll constraint.</p></div><div class="hb-panel"><span class="hb-badge green">Roundoff</span><p>Normalize and clamp<br>Angle tolerance 1e−4°.</p></div></div><p class="hb-caption">The ideal zero proof requires valid, nonsingular inputs.</p></div>
 ```
 
 At a zero view or undefined twist, a production call site should explicitly handle invalid geometry; the educational calculator reports those conditions rather than presenting a fictitious perfect angle. Exact opposite direction can lead to singular twist; near-opposite logic may be approximate. These are not typical small errors near a checkpoint, but they matter when saying “any position.”
@@ -453,7 +453,7 @@ The left product $q_s=s\otimes t\approx[0,0,-0.767187,0.641423]$. Its forward ve
 **Step 4 — Measure twist.** Both quaternion vector parts lie along world Z, perpendicular to the view in the XY plane. Therefore $T(q_s,\hat v)=T(t,\hat v)=0$ and $\delta=0$. The fix is identity.
 
 ```{raw} html
-<figure class="m25-figure"><img src="../_static/images/module-2.5/example-a-results.svg" alt="Example A: the twist fix is identity" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Example A: the twist fix is identity</div><div class="wy-table-responsive"><table style="width:100%;border-collapse:collapse;font-size:.9rem"><thead><tr><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Stage</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Distance</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Centering</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Roll</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Level</th></tr></thead><tbody><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">Plain target</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">9.00 cm</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">10.204°</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);color:var(--hb-green);font-weight:700;">0°</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);color:var(--hb-red);font-weight:700;">Lv2</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">After swing</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">9.00 cm</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);color:var(--hb-green);font-weight:700;">0°</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);color:var(--hb-green);font-weight:700;">0°</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);color:var(--hb-green);font-weight:700;">Lv3</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">After fix</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">9.00 cm</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);color:var(--hb-green);font-weight:700;">0°</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);color:var(--hb-green);font-weight:700;">0°</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);color:var(--hb-green);font-weight:700;">Lv3</td></tr></tbody></table></div><p class="hb-caption">Ideal geometric zeroes; practical tolerance applies.</p></div>
 ```
 
 Result: distance still 9 cm, centering 0°, roll 0°, overall Lv3. We upgraded the visit by rotating, without changing the sample position.
@@ -516,7 +516,7 @@ $$
 Both angular errors vanish ideally; distance still 9.8995 cm. Full 10° angular margin does not change the tiny distance margin.
 
 ```{raw} html
-<figure class="m25-figure"><img src="../_static/images/module-2.5/example-b-results.svg" alt="Example B: the swing leaves 7.119° roll error" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Example B: the swing leaves 7.119° roll error</div><div class="wy-table-responsive"><table style="width:100%;border-collapse:collapse;font-size:.9rem"><thead><tr><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Stage</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Distance</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Centering</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Roll</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Level</th></tr></thead><tbody><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">Plain target</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">9.8995 cm</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">11.199°</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);color:var(--hb-green);font-weight:700;">0°</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);color:var(--hb-red);font-weight:700;">Lv2</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">After swing</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">9.8995 cm</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);color:var(--hb-green);font-weight:700;">0°</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">7.119°</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);color:var(--hb-green);font-weight:700;">Lv3</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">After fix</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">9.8995 cm</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);color:var(--hb-green);font-weight:700;">0°</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);color:var(--hb-green);font-weight:700;">0°</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);color:var(--hb-green);font-weight:700;">Lv3</td></tr></tbody></table></div><p class="hb-caption">Swing-only roll margin = 2.881°. Corrected margin = 10°; distance margin ≈ 1.005 mm.</p></div>
 ```
 
 ## 19. Worked Example C — the target is rolled by 30°
@@ -529,7 +529,7 @@ t=R_{-Y}(30^\circ)\otimes R_Z(-90^\circ)
 $$
 
 ```{raw} html
-<figure class="m25-figure"><img src="../_static/images/module-2.5/example-c-reference.svg" alt="Example C: same target quaternion, different reference twist" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Example C: same target quaternion, different reference twist</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Nominal position c</span><p>view₀ = (0, −1, 0)<br>Target t has 30° nominal roll.<br>Twist(t, view₀) = 30°</p></div><div class="hb-panel"><span class="hb-badge orange">Actual position p</span><p>view = (−.177153, −.984183, 0)<br>Same target t<br>Twist(t, view) = 24.404°</p></div></div><p class="hb-caption">Plain roll error = 0 because both actual and reference are t about the actual view.</p></div>
 ```
 
 The nominal forward direction is unchanged. The actual view is the same as Example A; plain centering = 10.203974°, and plain roll error = 0 because both twist readings use $t$ and the same actual view.
@@ -554,13 +554,13 @@ Its angle about the actual view is $2\operatorname{atan2}(0.166012,0.619567)=30.
 **Step 3 — Fix.** $\delta=30-24.403883=+5.596117^\circ$. Left-multiply by a −5.596117° rotation about $\hat v$. The fix quaternion is approximately $[0.008648,0.048044,0,0.998808]$; the final quaternion is $[0.135570,-0.162151,-0.749856,0.626932]$. This brings measured twist back to 24.403883° and keeps centering zero.
 
 ```{raw} html
-<figure class="m25-figure"><img src="../_static/images/module-2.5/example-c-results.svg" alt="Example C: correct the +5.596° twist residual" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Example C: correct the +5.596° twist residual</div><div class="wy-table-responsive"><table style="width:100%;border-collapse:collapse;font-size:.9rem"><thead><tr><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Stage</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Centering</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Twist</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Ref. twist</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Roll error</th></tr></thead><tbody><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">Plain target</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">10.204°</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">24.404°</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">24.404°</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);color:var(--hb-green);font-weight:700;">0°</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">After swing</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);color:var(--hb-green);font-weight:700;">0°</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">30.000°</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">24.404°</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">5.596°</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">After fix</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);color:var(--hb-green);font-weight:700;">0°</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">24.404°</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">24.404°</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);color:var(--hb-green);font-weight:700;">0°</td></tr></tbody></table></div><p class="hb-caption">Final fix is −5.596° about the actual view; distance remains 9 cm.</p></div>
 ```
 
 The three examples explain why delta must be **computed**, not assumed. A has no twist correction, B has a positive fix and C has a negative fix.
 
 ```{raw} html
-<figure class="m25-figure"><img src="../_static/images/module-2.5/example-comparison.svg" alt="Three examples, one construction" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Three examples, one construction</div><div class="wy-table-responsive"><table style="width:100%;border-collapse:collapse;font-size:.9rem"><thead><tr><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Example</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Plain cen.</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Swing roll</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Signed δ</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Fix angle</th></tr></thead><tbody><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">A: planar</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">10.204°</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);color:var(--hb-green);font-weight:700;">0°</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);color:var(--hb-green);font-weight:700;">0°</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);color:var(--hb-green);font-weight:700;">0°</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">B: out of plane</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">11.199°</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">7.119°</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">−7.119°</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">+7.119°</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">C: rolled target</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">10.204°</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">5.596°</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">+5.596°</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">−5.596°</td></tr></tbody></table></div><p class="hb-caption">All three finish with ideal centering = 0° and roll = 0°; distance is unchanged.</p></div>
 ```
 
 ```{raw} html
@@ -597,7 +597,7 @@ def aim_from_here(position, marker_position, target_q):
 | normalize | Remove quaternion-norm drift |
 
 ```{raw} html
-<figure class="m25-figure"><img src="../_static/images/module-2.5/code-map.svg" alt="The six lines of aim_from_here reuse earlier modules" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">The six lines of aim_from_here reuse earlier modules</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Vectors (2.3)</span><p>Subtract m − p, normalize<br>Dot and cross → shortest arc</p></div><div class="hb-panel"><span class="hb-badge orange">Frames (2.2)</span><p>Camera body +X to world<br>Left rotations use world axes</p></div><div class="hb-panel"><span class="hb-badge green">Quaternions (2.4)</span><p>Compose, normalize, twist<br>Axis-angle and wrap</p></div><div class="hb-panel"><span class="hb-badge blue">Scoring (1.2)</span><p>Centering and roll metrics<br>Validate candidate before use</p></div></div><p class="hb-caption">Constructs an attitude; does not send commands or allocate fan force.</p></div>
 ```
 
 All eight steps are combinations of earlier modules. The algorithm produces an absolute attitude command for a given position, not a fan torque, motion command or proof that the robot is ready to report.
@@ -625,7 +625,7 @@ ev = scorer.evaluate(p_cmd, q_cmd, spec)
 The code excerpt omits any surrounding checks; do not divide by zero when turn is zero or extrapolate accidentally if early exceeds turn. A robust implementation verifies those constraints. The source describes shift up to 4 cm, early up to 4°, and candidate acceptance requiring Lv3, distance no more than half the radius, and centering/roll no more than 4.5° (or half a3 if smaller). The actual evaluator must validate each candidate.
 
 ```{raw} html
-<figure class="m25-figure"><img src="../_static/images/module-2.5/edge-pipeline.svg" alt="Validate edge candidate before sending motion" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Validate edge candidate before sending motion</div><div class="m12-steps"><div class="m12-step"><b class="blue">p_cmd</b><br><span class="hb-caption">≤ 4 cm short</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">q_aim</b><br><span class="hb-caption">Aim from p_cmd</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">q_cmd</b><br><span class="hb-caption">Early Slerp</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">Evaluate</b><br><span class="hb-caption">Lv3 required</span></div></div><p class="hb-caption">If the candidate fails, source describes reducing offset or reverting to centre.</p></div>
 ```
 
 A fixed 4° early turn can affect centering and roll differently depending on the attitude path. It is a trade-off, not a universal independent roll or centering offset. The safety check prevents blindly assuming a candidate is acceptable.
@@ -669,7 +669,7 @@ The source records v1.7's planned 4 cm position offset and 4° early rotation (r
 The distance triangle inequality yields $4+2.4=6.4$ cm, comfortably inside the 8 cm report margin if those bounds hold. For a pure lateral arrival error at 0.5 m, $\arctan(0.024/0.5)=2.748^\circ$. At a re-aimed point closer to the marker, range may be as low as 0.46 m, so a direction-change bound for an arbitrary 2.4 cm error is $\arcsin(0.024/0.46)\approx2.991^\circ$.
 
 ```{raw} html
-<figure class="m25-figure"><img src="../_static/images/module-2.5/budget-angle.svg" alt="Arrival angle budget is not a guaranteed pass" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Arrival angle budget is not a guaranteed pass</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">View-change estimate</span><p>Pure lateral at 0.5 m: 2.748°<br>At range ≥ 0.46 m:<br>asin(.024 / .46) ≤ 2.991°<br>Conditional geometric bound</p></div><div class="hb-panel"><span class="hb-badge red">Pessimistic stacking</span><p>Candidate centering: 4°<br>Arrival attitude: 3.5°<br>View change: 2.991°<br>= 10.491° &gt; 8° margin</p></div></div><p class="hb-caption">Check actual measured pose and roll independently.</p></div>
 ```
 
 Be careful with the angle budget. The candidate may already have an early-turn error. A conservative centering bound using full attitude distance is candidate centering + arrival attitude error + actual view change. For example, $4+3.5+2.991=10.491^\circ$, above the 8° margin. This deliberately pessimistic aggregation is not a measured result and cannot establish a guaranteed pass. Twist error also needs its own evaluation and becomes ill-conditioned near a singular pair. Check the actual geometry and report only when the required measured bands and stillness hold.
@@ -692,7 +692,7 @@ if nav is not None and aim_fixes < MAX_AIM_FIXES and ev['distance_level'] >= 1:
 ~~~
 
 ```{raw} html
-<figure class="m25-figure"><img src="../_static/images/module-2.5/aim-repair.svg" alt="Repair attempt near a checkpoint" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Repair attempt near a checkpoint</div><div class="m12-steps"><div class="m12-step"><b class="red">Evaluate</b><br><span class="hb-caption">Not held Lv3</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">Read nav</b><br><span class="hb-caption">Measured pos</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Aim fix</b><br><span class="hb-caption">q_fix at nav[0]</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Send move</b><br><span class="hb-caption">spec.pos + q_fix</span></div></div><p class="hb-caption">Commanding spec.position may translate; verify new position, view and metrics.</p></div>
 ```
 
 The calculation re-aims from nav[0], the measured position. The call then commands spec.position and q_fix. This is not literally a guarantee of unchanged position: the motion API may move the robot toward the checkpoint, shifting the actual view again. Nor does distance_level ≥ 1 alone mean the distance already meets Lv3. The intent is a cheap attitude repair near the checkpoint; actual motion and scores must be checked.
@@ -710,7 +710,7 @@ At time $t$, the position is $p(t)$, so the actual view is $\hat v(t)=\widehat{m
 The supplied source also distinguishes fan mode. Its fanctl.Leg uses plain spec.position and spec.target_q; source-observed L1 errors were 2–4 mm, and typical 2–5 mm errors produce a pure lateral leak of only 0.23–0.57° at 0.5 m. W12 reportedly had a maximum 0.167 m error during a leg, with a report at 0.012 m and logged centering ≤0.5°. Flight-path deviations and report-point errors are different measures. The reported 6° margin makes the simple target a reasonable design choice in those tested conditions; precision does not imply the correction would never be needed.
 
 ```{raw} html
-<figure class="m25-figure"><img src="../_static/images/module-2.5/fan-vs-jaxa.svg" alt="Why the project can choose different aiming approaches" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Why the project can choose different aiming approaches</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge green">Fan mode</span><p>Typical report error 2–5 mm<br>Lateral leak ≈ 0.23–0.57°<br>Plain target in source Leg</p></div><div class="hb-panel"><span class="hb-badge blue">JAXA / edge path</span><p>Deliberate offset up to 4 cm<br>Lateral leak ≈ 4.574°<br>Re-aim to preserve budget</p></div></div><p class="hb-caption">Source observations, not universal accuracy guarantees for either controller.</p></div>
 ```
 
 ## 26. Case study — evidence, time saved and attribution discipline
@@ -720,7 +720,7 @@ The source reports S1's Lv3 edge idea saved 8–10 s per run at identical points
 The supplied module reports 20 offline courses with simulated controller error using --err: every checkpoint Lv3, no fallbacks or aim fixes, same goals/checkpoints as v1.6. Mean time savings per level:
 
 ```{raw} html
-<figure class="m25-figure"><img src="../_static/images/module-2.5/time-savings.svg" alt="Reported offline mean time saved by v1.7" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Reported offline mean time saved by v1.7</div><div class="m12-barlabel"><span>Easy</span><b>6.0 s</b></div><div class="m12-track"><div style="background:#2563eb;width:100.00%"></div></div><div class="m12-barlabel"><span>Normal</span><b>1.9 s</b></div><div class="m12-track"><div style="background:#2563eb;width:31.67%"></div></div><div class="m12-barlabel"><span>Hard</span><b>4.8 s</b></div><div class="m12-track"><div style="background:#2563eb;width:80.00%"></div></div><div class="m12-barlabel"><span>Very hard</span><b>2.2 s</b></div><div class="m12-track"><div style="background:#2563eb;width:36.67%"></div></div><p class="hb-caption">20 offline courses with simulated controller error; values reported in source lesson.</p></div>
 ```
 
 | Course | Source-reported mean time saved |
@@ -733,7 +733,7 @@ The supplied module reports 20 offline courses with simulated controller error u
 For web run W4, it reports 24 accepted band-3 reports, distances 2–5 cm, centering ≤4.2°, roll ≤2.6°. It also reports losing the Normal goal due to the planner's count-maximizing objective and a 12 s startup charged against the budget. These are distinct outcomes: successful checkpoint aiming does not ensure overall route completion.
 
 ```{raw} html
-<figure class="m25-figure"><img src="../_static/images/module-2.5/w4-results.svg" alt="W4: accepted checkpoint reports, but goal is separate" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">W4: accepted checkpoint reports, but goal is separate</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge green">Checkpoint geometry</span><p>24 band-3 reports accepted<br>Distance 2–5 cm<br>Centering ≤ 4.2°<br>Roll ≤ 2.6°</p></div><div class="hb-panel"><span class="hb-badge red">Normal goal loss</span><p>Count-maximizing planner<br>12 s startup against budget<br>Aiming and route planning<br>are distinct concerns.</p></div></div><p class="hb-caption">Source-reported W4 evidence; no new flight logs or judge tests were executed.</p></div>
 ```
 
 E5 CP2 reportedly accepted a Lv3 report while the robot was gliding the last 2 cm at about 2 cm/s. At constant speed that is 1 s of remaining travel. The log noted rising centering; a fixed orientation can become less aligned while position changes. This observation motivated SLOW_MPS and STILL_S rather than changing the aiming formula.
@@ -749,7 +749,7 @@ The source acknowledges W13 (v5.0 MPC, 203.51 point average), C1 (clock/undock e
 The source's test_aim_fix reportedly tests 2,000 random poses in a Very hard course, filtered within 10 cm, asserting Lv3 after the fix and both angular errors below $10^{-4}$ degrees. It counts the initial sub-Lv3 poses. This tests the function in the relevant generated course geometry; it does not prove the distance band for arbitrary positions, prove nonsingular twist for all possible target orientations, or demonstrate physical control.
 
 ```{raw} html
-<figure class="m25-figure"><img src="../_static/images/module-2.5/validation-flow.svg" alt="Check the function across many valid poses" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Check the function across many valid poses</div><div class="m12-steps"><div class="m12-step"><b class="blue">Valid course</b><br><span class="hb-caption">Marker + target</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Plain eval</b><br><span class="hb-caption">Initial grade</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Apply fix</b><br><span class="hb-caption">New angles</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">Verify</b><br><span class="hb-caption">Lv3, &lt; 1e−4°</span></div></div><p class="hb-caption">Source reports 2,000 test poses; offline lesson tests are independent math checks.</p></div>
 ```
 
 A useful standalone property test uses a nominally aligned quaternion and a unit sightline near the nominal view. Randomize a physically valid roll, arbitrary unit direction and offsets; reject singular views/twist pairs rather than claiming those undefined metrics are zero. Compare both metrics before and after. Use wrapped angle differences and stable angle calculations in independent checks.
@@ -885,7 +885,7 @@ I\alpha=\tau-\omega\times(I\omega).
 $$
 
 ```{raw} html
-<figure class="m25-figure"><img src="../_static/images/module-2.5/next-module.svg" alt="Next: can the robot reach the desired attitude?" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Next: can the robot reach the desired attitude?</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Geometry (this module)</span><p>Where should camera point?<br>Compute target quaternion<br>Ideal scoring metrics</p></div><div class="hb-panel"><span class="hb-badge green">Dynamics (Module 2.6)</span><p>Force → acceleration<br>Torque and inertia → spin<br>Fan lag, braking, integration</p></div></div><p class="hb-caption">Rigid-body equation: Iα = τ − ω × (Iω).</p></div>
 ```
 
 The supplied teaser asks: the robot is spinning about its body nose at 0.5 rad/s and also turning around Z. Suppose fans command zero torque. Why can angular acceleration still be nonzero? Because the inertia-weighted angular velocity and angular velocity need not point in the same direction when body moments of inertia differ. Module 2.6 will develop that idea, numerical integration with 2 ms step, fan lag and braking distance, including a reported 21-second loss case study.

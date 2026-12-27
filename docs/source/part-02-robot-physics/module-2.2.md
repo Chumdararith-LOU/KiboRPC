@@ -137,7 +137,7 @@ The analogy does not require us to pretend that a ship can slide sideways as fre
 There is a third coordinate system in the project: the Gazebo simulator's gravity-log frame.
 
 ```{raw} html
-<figure class="m22-figure"><img src="../_static/images/module-2.2/three-frames.svg" alt="Three different coordinate systems" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Three different coordinate systems</div><div class="m12-steps"><div class="m12-step"><b class="orange">Gazebo</b><br><span class="hb-caption">Gravity log</span><br><span class="hb-caption">(gx, gy, gz)</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">ISS / world</b><br><span class="hb-caption">Station axes</span><br><span class="hb-caption">(−gy, −gx, −gz)</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">Robot / body</b><br><span class="hb-caption">Camera &amp; fans</span><br><span class="hb-caption">Attitude q</span></div></div><p class="hb-caption">Gazebo ↔ ISS is fixed; ISS ↔ body changes with attitude.</p></div>
 ```
 
 | Frame | Attached to | Examples |
@@ -325,7 +325,7 @@ q=\left[n_x\sin\frac\theta2,\ n_y\sin\frac\theta2,\ n_z\sin\frac\theta2,\ \cos\f
 $$
 
 ```{raw} html
-<figure class="m22-figure"><img src="../_static/images/module-2.2/half-angle.svg" alt="Build a unit quaternion from axis and angle" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Build a unit quaternion from axis and angle</div><div class="m12-steps"><div class="m12-step"><b class="blue">Axis</b><br><span class="hb-caption">n = (0, 0, 1)</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Half angle</b><br><span class="hb-caption">θ = 90° → θ/2 = 45°</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Quaternion</b><br><span class="hb-caption">[0, 0, .7071, .7071]</span></div></div><p class="hb-caption">Physical turn remains 90°, not 45°.</p></div>
 ```
 
 For a 90-degree rotation around Z:
@@ -364,7 +364,7 @@ $$
 Here $\otimes$ is quaternion multiplication, not ordinary elementwise multiplication.
 
 ```{raw} html
-<figure class="m22-figure"><img src="../_static/images/module-2.2/quaternion-sandwich.svg" alt="Quaternion rotation is a sandwich product" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Quaternion rotation is a sandwich product</div><div class="m12-steps"><div class="m12-step"><b class="blue">q</b><br><span class="hb-caption">Body → world</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">v</b><br><span class="hb-caption">[vx, vy, vz, 0]</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">q*</b><br><span class="hb-caption">Conjugate</span></div></div><p class="hb-caption">Multiply q ⊗ v ⊗ q* in that order and keep the vector part.</p></div>
 ```
 
 The project illustrates it as:
@@ -406,7 +406,7 @@ $$
 $$
 
 ```{raw} html
-<figure class="m22-figure"><img src="../_static/images/module-2.2/sandwich-worked.svg" alt="The 90° quaternion multiplication, step by step" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">The 90° quaternion multiplication, step by step</div><div class="m12-steps"><div class="m12-step"><b class="blue">Input v</b><br><span class="hb-caption">[.05, 0, 0, 0]</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">q ⊗ v</b><br><span class="hb-caption">[.05c, .05c, 0, 0]</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">× q*</b><br><span class="hb-caption">[0, .1c², 0, 0]</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">World</b><br><span class="hb-caption">[0, .05, 0] N</span></div></div><p class="hb-caption">c = √2/2. Scalar part returns to 0.</p></div>
 ```
 
 The world-vector result is $[0,0.05,0]$ N. This agrees with the simple rotation we calculated earlier.
@@ -434,7 +434,7 @@ $$
 This is the identity rotation. The inverse of a general nonzero quaternion is $q^*/\|q\|^2$, so the conjugate equals the inverse when the quaternion is normalized.
 
 ```{raw} html
-<figure class="m22-figure"><img src="../_static/images/module-2.2/conjugate-round-trip.svg" alt="The conjugate returns the original vector" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">The conjugate returns the original vector</div><div class="m12-steps"><div class="m12-step"><b class="blue">Body</b><br><span class="hb-caption">(.05, 0, 0) N</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">q → world</b><br><span class="hb-caption">(0, .05, 0) N</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">q* → body</b><br><span class="hb-caption">(.05, 0, 0) N</span></div></div><p class="hb-caption">For a unit quaternion, q ⊗ q* = identity.</p></div>
 ```
 
 If we first rotate body-to-world with q, and then rotate world-to-body using its conjugate, we get the original vector back.
@@ -473,7 +473,7 @@ The supplied project's data use the following conventions. Do not generalize the
 | Collision mesh | Model → world transformation | station.py |
 
 ```{raw} html
-<figure class="m22-figure"><img src="../_static/images/module-2.2/frame-cheatsheet.svg" alt="Where do the most important quantities live?" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Where do the most important quantities live?</div><div class="hb-grid3"><div class="hb-panel"><span class="hb-badge green">World / ISS</span><p>Position, checkpoints<br>Linear velocity<br>Gravity push</p></div><div class="hb-panel"><span class="hb-badge blue">Robot body</span><p>Force and torque<br>Fan VEC / POS / ARM<br>Inertia tensor</p></div><div class="hb-panel"><span class="hb-badge orange">Gazebo</span><p>Raw gravity log<br>Fixed matrix M<br>Not the robot frame</p></div></div><p class="hb-caption">Attitude q is the body-to-world dictionary.</p></div>
 ```
 
 An important distinction: even the word *body* needs context when comparing reference and current attitudes. A vector in the planned body's frame at the reference attitude is not automatically a vector in the actual body's frame at its current attitude.
@@ -559,7 +559,7 @@ $$
 For a force derived from a logged acceleration vector, the scalar mass converts acceleration to newtons. In the actual code excerpt, a scale factor **sc** is also applied. All worked examples in this lesson assume sc = 1.
 
 ```{raw} html
-<figure class="m22-figure"><img src="../_static/images/module-2.2/axis-map.svg" alt="Gazebo axes → station axes" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Gazebo axes → station axes</div><div class="hb-grid3"><div class="hb-panel"><span class="hb-badge blue">Gazebo +X</span><p>→ ISS −Y</p></div><div class="hb-panel"><span class="hb-badge green">Gazebo +Y</span><p>→ ISS −X</p></div><div class="hb-panel"><span class="hb-badge orange">Gazebo +Z</span><p>→ ISS −Z</p></div></div><p class="hb-caption">(gx, gy, gz) → (−gy, −gx, −gz); multiply by mass for force.</p></div>
 ```
 
 | Gazebo positive axis | Corresponding ISS direction |
@@ -604,7 +604,7 @@ $$
 $$
 
 ```{raw} html
-<figure class="m22-figure"><img src="../_static/images/module-2.2/rotation-reflection.svg" alt="Why swap plus negate is a proper rotation" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Why swap plus negate is a proper rotation</div><div class="m12-steps"><div class="m12-step"><b class="orange">Swap X, Y</b><br><span class="hb-caption">det = −1</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Negate 3 axes</b><br><span class="hb-caption">det = −1</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Combine</b><br><span class="hb-caption">det = +1 (rotation)</span></div></div><p class="hb-caption">Determinants multiply: (−1)(−1) = +1.</p></div>
 ```
 
 We can also check directly: each row and column has one nonzero entry of magnitude one, so $M^T M=I$. Thus M is orthogonal. With determinant +1, it is a proper rotation, not a reflection.
@@ -683,7 +683,7 @@ $$
 Direction: positive ISS Z, away from the deck. This is the answer to Module 2.1's teaser.
 
 ```{raw} html
-<figure class="m22-figure"><img src="../_static/images/module-2.2/gravity-examples.svg" alt="Four gravity readings, four mapped forces" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Four gravity readings, four mapped forces</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge orange">g = (+.0441, 0, 0)</span><p>F = (0, −.142, 0) N<br>ISS −Y</p></div><div class="hb-panel"><span class="hb-badge green">g = (0, −.0408, 0)</span><p>F = (+.131, 0, 0) N<br>ISS +X</p></div><div class="hb-panel"><span class="hb-badge red">g = (0, 0, +.0408)</span><p>F = (0, 0, −.131) N<br>ISS −Z (deck push)</p></div><div class="hb-panel"><span class="hb-badge blue">g = (0, 0, −.04)</span><p>F = (0, 0, +.129) N<br>ISS +Z (upward)</p></div></div><p class="hb-caption">Mass 3.216 kg; scale 1.</p></div>
 ```
 
 ```{raw} html
@@ -706,7 +706,7 @@ For the simple reference case where body and world axes are aligned, compare:
 | -Z 0.0400 | 0.129 N | Z: 0.122 N | Exceeds cap |
 
 ```{raw} html
-<figure class="m22-figure"><img src="../_static/images/module-2.2/capacity-compare.svg" alt="Disturbance vs opposing fan capacity" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Disturbance vs opposing axis capacity</div><div class="m12-barlabel"><span>ISS −Y pulse</span><b>0.142 N (cap 0.100 N)</b></div><div class="m12-track"><div style="background:#dc2626;width:78.34%"></div></div><div class="m12-barlabel"><span>ISS +X pulse</span><b>0.131 N (cap 0.181 N)</b></div><div class="m12-track"><div style="background:#16a34a;width:72.49%"></div></div><div class="m12-barlabel"><span>ISS −Z pulse</span><b>0.131 N (cap 0.122 N)</b></div><div class="m12-track"><div style="background:#dc2626;width:72.49%"></div></div><div class="m12-barlabel"><span>ISS +Z pulse</span><b>0.129 N (cap 0.122 N)</b></div><div class="m12-track"><div style="background:#dc2626;width:71.05%"></div></div><p class="hb-caption">Aligned body/world axes only.</p></div>
 ```
 
 This comparison is orientation-dependent: ISS -Z is not necessarily body -Z. A turned robot must first rotate the world disturbance direction into body coordinates and obtain its feasible opposing force from the actual allocator. Simultaneous torque, translational corrections and reserves can further reduce available force.
@@ -726,7 +726,7 @@ The supplied experiment report describes a Normal-difficulty W10 final goal leg 
 The initial investigation, P1, had looked only at the logged Gazebo X column, because earlier observed pulses were on that axis.
 
 ```{raw} html
-<figure class="m22-figure"><img src="../_static/images/module-2.2/log-blindness.svg" alt="An X-only investigation can miss a Z pulse" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">An X-only investigation can miss a Z pulse</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge red">Incomplete view</span><p>gx = 0.0000<br>Conclusion: &#x27;no disturbance&#x27;</p></div><div class="hb-panel"><span class="hb-badge green">Full 3-axis view</span><p>gx = 0.0000, gy = 0.0000<br>gz = +0.0408</p></div></div><p class="hb-caption">Always inspect all three axes.</p></div>
 ```
 
 If a log contains values $(0,0,0.0408)$, examining only the first column produces the value zero. That does not mean there is no disturbance. It means only that there is no X component.
@@ -734,7 +734,7 @@ If a log contains values $(0,0,0.0408)$, examining only the first column produce
 To find the hidden issue, the team rotated logged body-frame commands into world using the logged attitude. This allowed them to examine the physical direction of the robot's force relative to the station and revealed a persistent vertical fight. Looking at the complete three-axis gravity log then uncovered positive Gazebo Z for around three seconds.
 
 ```{raw} html
-<figure class="m22-figure"><img src="../_static/images/module-2.2/w10-forensics.svg" alt="How the W10 investigation found the missed axis" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">How W10 found the missed axis</div><div class="m12-steps"><div class="m12-step"><b class="red">Observe</b><br><span class="hb-caption">Sinks &amp; spins</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">Convert</b><br><span class="hb-caption">Body → world</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Inspect</b><br><span class="hb-caption">All 3 axes</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Replay</b><br><span class="hb-caption">Web vs offline</span></div></div><p class="hb-caption">Convert to one frame before comparing.</p></div>
 ```
 
 The mapping converted that reading into a downward ISS force of about 0.131 N.
@@ -792,13 +792,13 @@ $$
 This example shows how the scale of the estimate could arise. It does not assert the actual W10 spin-up duration.
 
 ```{raw} html
-<figure class="m22-figure"><img src="../_static/images/module-2.2/spin-torque.svg" alt="Torque scale in the spin-up illustration" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Torque scale in the spin-up illustration</div><div class="m12-barlabel"><span>Fan Z torque cap</span><b>8.19 mN·m</b></div><div class="m12-track"><div style="background:#2563eb;width:42.00%"></div></div><div class="m12-barlabel"><span>0.5 s spin-up</span><b>19.5 mN·m</b></div><div class="m12-track"><div style="background:#d97706;width:100.00%"></div></div><p class="hb-caption">I = 0.013 kg·m², Δω = 0.75 rad/s, Δt = 0.5 s.</p></div>
 ```
 
 The source also reports that JAXA was silent and airflow was limited to approximately 0.027 N. The team replayed the logged gravity course offline, comparing approximately 0.13 m / 61° in the replay with 0.13 m / 60° in the web comparison. The source separately reports the 0.146 m excursion; these are source-reported figures, not independently verified or assumed to be identical measurements.
 
 ```{raw} html
-<figure class="m22-figure"><img src="../_static/images/module-2.2/w10-replay.svg" alt="Reported web and offline comparison" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Reported web and offline comparison</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Web comparison</span><p>Displacement: ≈ 0.13 m<br>Attitude change: ≈ 60°</p></div><div class="hb-panel"><span class="hb-badge green">Offline replay</span><p>Displacement: ≈ 0.13 m<br>Attitude change: ≈ 61°</p></div></div><p class="hb-caption">Reported source figures.</p></div>
 ```
 
 An engineer should preserve the important chain of evidence:
@@ -840,7 +840,7 @@ $$
 If the robot is yawed 90°, that becomes $F_b=(0,-0.03216,0)$ N. These gains are chosen for explanation, not taken as production settings.
 
 ```{raw} html
-<figure class="m22-figure"><img src="../_static/images/module-2.2/wrench-boundaries.svg" alt="One wrench command crosses multiple frame boundaries" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">One wrench crosses multiple frame boundaries</div><div class="m12-steps"><div class="m12-step"><b class="green">World PD</b><br><span class="hb-caption">a_cmd</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">World F</b><br><span class="hb-caption">m × a_cmd</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">Body F</b><br><span class="hb-caption">q* → fans</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Sim step</b><br><span class="hb-caption">q → world</span></div></div><p class="hb-caption">Target frame_id = iss_body; wrench frame_id = body.</p></div>
 ```
 
 The supplied source shows the conversions within fanctl.wrench:
@@ -856,7 +856,7 @@ a_real = q_scale(q_rotate(q, F), 1/MASS)
 The first line computes the relative attitude error in the current body frame. The second takes a reference angular rate in the reference body's frame, rotates it into world with qr, then rotates that world quantity into the current body with q_conj(q).
 
 ```{raw} html
-<figure class="m22-figure"><img src="../_static/images/module-2.2/reference-rate.svg" alt="Reference body and current body can differ" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Reference body and current body can differ</div><div class="m12-steps"><div class="m12-step"><b class="blue">Ref. body</b><br><span class="hb-caption">wr = (.2,0,0)</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">World</b><br><span class="hb-caption">(0, .2, 0)</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Cur. body</b><br><span class="hb-caption">(0, .2, 0)</span></div></div><p class="hb-caption">Convert through world to compare angular velocities.</p></div>
 ```
 
 For example, if qr represents 90° yaw, current q represents 0° yaw and reference-body rate is $(0.2,0,0)$, the reference rate in world is $(0,0.2,0)$, which is also $(0,0.2,0)$ in the current body (at zero yaw).
@@ -904,7 +904,7 @@ Finally, the mesh transform in station.py is another boundary: from its model co
 Use frame names in variables when a calculation crosses a boundary. For example, force_world, force_body, gravity_gazebo and angular_rate_body are more informative than four variables all called v.
 
 ```{raw} html
-<figure class="m22-figure"><img src="../_static/images/module-2.2/frame-rules.svg" alt="Four checks before combining any vectors" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Four checks before combining any vectors</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">1. Label frame</span><p>world, body, or Gazebo</p></div><div class="hb-panel"><span class="hb-badge green">2. Convert</span><p>q / q* or fixed M</p></div><div class="hb-panel"><span class="hb-badge orange">3. Sanity check</span><p>90° turn, magnitude, round trip</p></div><div class="hb-panel"><span class="hb-badge red">4. All 3 axes</span><p>Sync attitude &amp; logs</p></div></div><p class="hb-caption">Never add vectors from different coordinate systems.</p></div>
 ```
 
 Never add a Gazebo disturbance directly to a body-frame fan force. Convert each quantity into the same frame first.
@@ -1022,7 +1022,7 @@ At yaw 90°, convert body angular velocity $(0.3,0,0)$ rad/s to world. Explain w
 | Frame boundary | A point where a quantity changes coordinate representations |
 
 ```{raw} html
-<figure class="m22-figure"><img src="../_static/images/module-2.2/mental-model.svg" alt="The station decides where; the body decides how" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">The station decides where; the body decides how</div><div class="hb-grid3"><div class="hb-panel"><span class="hb-badge green">World</span><p>Checkpoints &amp; path<br>Linear motion<br>PD reference</p></div><div class="hb-panel"><span class="hb-badge blue">Body</span><p>Fan allocation<br>Torque &amp; spin<br>Inertia tensor</p></div><div class="hb-panel"><span class="hb-badge orange">Gazebo</span><p>Gravity reading<br>M: swap + negate<br>Convert to world</p></div></div><p class="hb-caption">q and q* link world and body.</p></div>
 ```
 
 **Remember these three transformations:**

@@ -23,7 +23,7 @@ By the end, you should be able to build a quaternion from an axis and angle, rot
 Consider somebody standing upright facing north. Tell them to turn east, tilt up and lean sideways. Those three instructions are commonly expressed using yaw, pitch and roll (Euler angles). Another way is to tell them to pivot through one angle about a particular line. That is axis–angle.
 
 ```{raw} html
-<figure class="m24-figure"><img src="../_static/images/module-2.4/representations.svg" alt="Three descriptions of the same Z90 turn" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Three descriptions of the same Z90 turn</div><div class="hb-grid3"><div class="hb-panel"><span class="hb-badge orange">Euler angles</span><p>Yaw = 90°<br>Pitch = roll = 0°<br>Ordered turns</p></div><div class="hb-panel"><span class="hb-badge green">Axis–angle</span><p>Axis = (0, 0, 1)<br>Angle = 90°<br>One fixed line</p></div><div class="hb-panel"><span class="hb-badge blue">Quaternion</span><p>[0, 0, .707, .707]<br>XYZW, unit norm<br>Four numbers</p></div></div><p class="hb-caption">All three represent the same physical orientation.</p></div>
 ```
 
 A rotation matrix is another useful representation: nine entries arranged in a 3×3 matrix, subject to orthogonality and determinant constraints. Euler angles are compact and convenient for people; matrices directly transform vectors; axis–angle is intuitive; quaternions are particularly convenient for composition and smooth interpolation.
@@ -122,7 +122,7 @@ $$
 The first three values are the axis multiplied by the sine of half the angle. The final one is a scalar. Quaternion values are dimensionless; do not interpret them as position, degrees or angular velocity.
 
 ```{raw} html
-<figure class="m24-figure"><img src="../_static/images/module-2.4/quaternion-recipe.svg" alt="From the axis and angle to XYZW" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">From axis and angle to XYZW</div><div class="hb-grid3"><div class="hb-panel"><span class="hb-badge blue">Vector part</span><p>û sin(θ/2)<br>(0, 0, 1) × sin 45°</p></div><div class="hb-panel"><span class="hb-badge green">Scalar part</span><p>cos(θ/2)<br>cos 45° = √2 / 2</p></div><div class="hb-panel"><span class="hb-badge orange">Result (XYZW)</span><p>[0, 0, .7071, .7071]<br>Half-angle 45° for 90° turn</p></div></div><p class="hb-caption">The physical angle is 90°; sine and cosine use 45°.</p></div>
 ```
 
 For a 90° turn around +Z, the half-angle is 45°. Use $\sin45^\circ=\cos45^\circ=\sqrt{2}/2\approx0.70710678$:
@@ -144,7 +144,7 @@ $$
 There are four numbers with one continuous constraint, giving three degrees of freedom. Unit quaternions lie on the three-dimensional sphere $S^3$ embedded in four-dimensional space. You do not need to visualize four dimensions to perform these operations.
 
 ```{raw} html
-<figure class="m24-figure"><img src="../_static/images/module-2.4/unit-quaternion.svg" alt="One constraint leaves three degrees of freedom" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">One constraint leaves three degrees of freedom: x² + y² + z² + w² = 1</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">x</span><p>0</p></div><div class="hb-panel"><span class="hb-badge blue">y</span><p>0</p></div><div class="hb-panel"><span class="hb-badge blue">z</span><p>0.7071</p></div><div class="hb-panel"><span class="hb-badge green">w</span><p>0.7071</p></div></div><p class="hb-caption">Example: Z90 (rounded values shown). Exact squared sum = 1.</p></div>
 ```
 
 **Convention trap:** Some mathematics books write WXYZ. If you accidentally send $[0.7071,0,0,0.7071]$ as XYZW instead of using the intended Z-axis turn, the robot interprets it as an X-axis turn. The values can all be valid while the orientation is wrong.
@@ -212,7 +212,7 @@ a\otimes b=[w_a\mathbf b+w_b\mathbf a+\mathbf a\times\mathbf b,\quad w_aw_b-\mat
 $$
 
 ```{raw} html
-<figure class="m24-figure"><img src="../_static/images/module-2.4/hamilton-product.svg" alt="Hamilton product uses dot and cross products" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Hamilton product uses dot and cross products</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Vector part</span><p>wₐ b + wᵦ a + a × b<br>3 vector components<br>Cross gives order sensitivity.</p></div><div class="hb-panel"><span class="hb-badge green">Scalar part</span><p>wₐ wᵦ − a · b<br>1 scalar component<br>Dot is symmetric.</p></div></div><p class="hb-caption">All components refer to quaternion vector/scalar parts, not position.</p></div>
 ```
 
 Expand it into the actual four components:
@@ -263,7 +263,7 @@ $$
 Both represent a 120° turn, because $2\arccos(0.5)=120^\circ$, but around different axes. To see the effect, start with a vector pointing +Y. In the first case, X90 moves +Y to +Z and Z90 leaves it there. In the reverse case, Z90 moves +Y to −X, and X90 leaves it there.
 
 ```{raw} html
-<figure class="m24-figure"><img src="../_static/images/module-2.4/composition-order.svg" alt="Same factors, different order, different output" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Same factors, different order, different output</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">X90 then Z90</span><p>Start +Y → +Z → +Z<br>qz ⊗ qx = [.5, .5, .5, .5]<br>Angle 120°</p></div><div class="hb-panel"><span class="hb-badge orange">Z90 then X90</span><p>Start +Y → −X → −X<br>qx ⊗ qz = [.5, −.5, .5, .5]<br>Angle 120°</p></div></div><p class="hb-caption">The two composite orientations differ by a shortest angle of 120°.</p></div>
 ```
 
 ```{raw} html
@@ -289,7 +289,7 @@ $$
 For a unit quaternion this is simply $q^*$, so the inverse is cheap. Geometrically, it represents a turn through the opposite angle.
 
 ```{raw} html
-<figure class="m24-figure"><img src="../_static/images/module-2.4/inverse.svg" alt="Conjugate undoes a unit rotation" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Conjugate undoes a unit rotation</div><div class="m12-steps"><div class="m12-step"><b class="blue">Body +X</b><br><span class="hb-caption">(1, 0, 0)</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Apply q</b><br><span class="hb-caption">Z90</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">World +Y</b><br><span class="hb-caption">(0, 1, 0)</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Apply q*</b><br><span class="hb-caption">Z−90</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">Body +X</b><br><span class="hb-caption">(1, 0, 0)</span></div></div><p class="hb-caption">For a nonunit q, the inverse is q* / ‖q‖².</p></div>
 ```
 
 Example: rotate body +X 90° around Z to world +Y. Rotate world +Y by the conjugate and we recover body +X. This is why the project converts a world force to the robot body via the inverse of its attitude.
@@ -303,7 +303,7 @@ $$
 $$
 
 ```{raw} html
-<figure class="m24-figure"><img src="../_static/images/module-2.4/sandwich-flow.svg" alt="The complete quaternion sandwich" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">The complete quaternion sandwich</div><div class="m12-steps"><div class="m12-step"><b class="blue">Embed</b><br><span class="hb-caption">(vx, vy, vz, 0)</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Left product</b><br><span class="hb-caption">q ⊗ ṽ</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Right product</b><br><span class="hb-caption">(q ⊗ ṽ) ⊗ q*</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">Extract</b><br><span class="hb-caption">(x, y, z)</span></div></div><p class="hb-caption">The scalar part of the final pure-vector quaternion cancels.</p></div>
 ```
 
 Why not $q\otimes\tilde v$ only? Let's calculate. Choose Z90 and $v=(1,0,0)$, $q=[0,0,s,c]$.
@@ -385,7 +385,7 @@ $$
 Think about a camera pointing to the left of a room. Rotate about **the camera's own forward line**, and it rolls; rotate about a fixed horizontal line of the room, and it may tilt so it points at the ceiling.
 
 ```{raw} html
-<figure class="m24-figure"><img src="../_static/images/module-2.4/left-right.svg" alt="Incremental turn about body X or world X" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Incremental turn about body X or world X</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge green">Right: q0 ⊗ qx</span><p>Initial nose: world +Y<br>Roll about own nose<br>Final nose: world +Y</p></div><div class="hb-panel"><span class="hb-badge blue">Left: qx ⊗ q0</span><p>Initial nose: world +Y<br>Turn about fixed world +X<br>Final nose: world +Z</p></div></div><p class="hb-caption">q0 is Z90; increment is X90. Side of multiplication selects the frame.</p></div>
 ```
 
 Concrete example: take $q_0=q_z(90^\circ)$, camera body +X pointing world +Y. Let $r=q_x(90^\circ)$. Right multiply $q_0\otimes r$: body +X stays body +X under its own X rotation; afterwards $q_0$ converts that to world +Y. Left multiply $r\otimes q_0$: first convert body +X to +Y, then world X rotation converts +Y to +Z.
@@ -486,7 +486,7 @@ e = rotvec(g.q_mul(g.q_conj(q), qr))
 The reference is interpreted relative to the current robot, not as an absolute world-space rotation vector. Imagine your actual robot yaw is 90° and reference yaw 100°. The relative quaternion is the 10° Z turn, and error is $(0,0,0.174533)$ rad. If the reference yaw is 80°, the error is $(0,0,-0.174533)$ rad.
 
 ```{raw} html
-<figure class="m24-figure"><img src="../_static/images/module-2.4/controller-error.svg" alt="From current/reference attitude to body torque" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">From current/reference attitude to body torque</div><div class="m12-steps"><div class="m12-step"><b class="blue">Current q</b><br><span class="hb-caption">Body → world</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Relative dq</b><br><span class="hb-caption">q* ⊗ qr</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">rotvec</b><br><span class="hb-caption">Axis × radians</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">Controller</b><br><span class="hb-caption">Torque request</span></div></div><p class="hb-caption">Use body angular error and rate feedback; actual allocation imposes limits.</p></div>
 ```
 
 The feedback controller can use a term proportional to this error, and damping based on angular velocity error, to request torque in body coordinates. This diagram explains the attitude part only; the complete wrench controller, fan limits and feedforward are covered in later modules.
@@ -554,7 +554,7 @@ def q_slerp(a, b, f):
 The fallback avoids division by a tiny $\sin\Theta$. At $d=0.9995$, physical distance is $2\arccos(0.9995)\cdot180/\pi\approx3.624^\circ$. Nlerp is an excellent approximation over such a tiny arc but is not exactly constant-speed.
 
 ```{raw} html
-<figure class="m24-figure"><img src="../_static/images/module-2.4/slerp-fallback.svg" alt="Near-parallel guard prevents tiny denominator" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Near-parallel guard prevents tiny denominator</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">General arc (d ≤ 0.9995)</span><p>Use spherical sine weights<br>Exact constant arc progress</p></div><div class="hb-panel"><span class="hb-badge green">Tiny arc (d &gt; 0.9995)</span><p>Use normalized linear blend<br>Approximate arc progress</p></div></div><p class="hb-caption">At the switch threshold, the physical angle is about 3.624°.</p></div>
 ```
 
 ## 21. Numerical comparison — a 170° turn
@@ -576,7 +576,7 @@ For $f=0.25$, unnormalized nlerp has $z=0.25(0.996195)=0.249049$ and $w=0.75+0.2
 ```
 
 ```{raw} html
-<figure class="m24-figure"><img src="../_static/images/module-2.4/slerp-speed.svg" alt="Per-second nlerp angular progress, 4-second 170° turn" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Per-second nlerp angular progress, 4-second 170° turn</div><div class="m12-barlabel"><span>0 to 1 s</span><b>35.77°</b></div><div class="m12-track"><div style="background:#d97706;width:71.54%"></div></div><div class="m12-barlabel"><span>1 to 2 s</span><b>49.23°</b></div><div class="m12-track"><div style="background:#d97706;width:98.46%"></div></div><div class="m12-barlabel"><span>2 to 3 s</span><b>49.23°</b></div><div class="m12-track"><div style="background:#d97706;width:98.46%"></div></div><div class="m12-barlabel"><span>3 to 4 s</span><b>35.77°</b></div><div class="m12-track"><div style="background:#d97706;width:71.54%"></div></div><div class="m12-barlabel"><span>Slerp: every second</span><b>42.50°</b></div><div class="m12-track"><div style="background:#2563eb;width:85.00%"></div></div><p class="hb-caption">For f = t/4. Nlerp moves fastest in the middle; Slerp is constant.</p></div>
 ```
 
 If the turn lasts 4 seconds and the interpolation fraction is $t/4$, each one-second interval of Slerp advances 42.5°. Nlerp advances about 35.77°, 49.23°, 49.23°, and 35.77°. Same endpoint and duration; different velocity profile.
@@ -611,7 +611,7 @@ $$
 Dividing gives the axis–angle recipe we know. Exceptions: if $u=v$, we get identity. If $u=-v$, cross and $1+\text{dot}$ both vanish; choose any well-defined unit axis perpendicular to $u$ for a 180° rotation. If either direction is zero, the input is invalid.
 
 ```{raw} html
-<figure class="m24-figure"><img src="../_static/images/module-2.4/arc-opposite.svg" alt="Diagram of shortest-arc quaternion rotation edge cases for opposite orientations" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Shortest-arc edge cases</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge green">Same direction (u = v)</span><p>Cross = 0, dot = +1<br>Returns identity</p></div><div class="hb-panel"><span class="hb-badge orange">Opposite directions (u = −v)</span><p>Cross = 0, dot = −1<br>Choose perpendicular axis</p></div></div><p class="hb-caption">Zero-length directions are invalid; normalize valid inputs first.</p></div>
 ```
 
 ```{raw} html
@@ -664,7 +664,7 @@ $$
 The projected component and scalar are both multiplied by $\cos20^\circ$. Their **ratio**, not the projection alone, is preserved. Consequently the twist is still $2\operatorname{atan2}(0.243210,0.907673)=30^\circ$.
 
 ```{raw} html
-<figure class="m24-figure"><img src="../_static/images/module-2.4/twist-example.svg" alt="View −Y: twist survives a perpendicular swing" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">View −Y: twist survives a perpendicular swing</div><div class="hb-grid3"><div class="hb-panel"><span class="hb-badge blue">Roll 30°</span><p>Projection .258819<br>Scalar .965926<br>Twist 30°</p></div><div class="hb-panel"><span class="hb-badge orange">Swing 40°</span><p>Projection 0<br>Scalar .939693<br>Twist 0°</p></div><div class="hb-panel"><span class="hb-badge green">Swing ⊗ roll</span><p>Projection .243210<br>Scalar .907673<br>Twist 30°</p></div></div><p class="hb-caption">Projection and scalar scale by the same cos 20° factor.</p></div>
 ```
 
 ```{raw} html
@@ -684,7 +684,7 @@ $$
 With Python's modulo semantics, $(350+180)\bmod360-180=170-180=-10^\circ$. The physical absolute roll error is $|-10|=10^\circ$.
 
 ```{raw} html
-<figure class="m24-figure"><img src="../_static/images/module-2.4/roll-wrap.svg" alt="350° difference means −10° after wrapping" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">350° difference means −10° after wrapping</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge red">Unwrapped</span><p>175° − (−175°)<br>Raw = 350°</p></div><div class="hb-panel"><span class="hb-badge green">Wrapped</span><p>(350 + 180) mod 360 − 180<br>−10° → |10°|</p></div></div><p class="hb-caption">Compute both twists about the same chosen view axis.</p></div>
 ```
 
 The project judge-style calculation from the source lesson is
@@ -722,13 +722,13 @@ The function assumes a unit axis supplied by the caller; always use the same vie
 | Degenerate twist | Projected vector part and scalar both vanish | Identify singularity; no unique twist |
 
 ```{raw} html
-<figure class="m24-figure"><img src="../_static/images/module-2.4/numerical-guards.svg" alt="Four common failures and their guards" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Four common failures and their guards</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Double cover</span><p>Flip sign or take absolute dot.</p></div><div class="hb-panel"><span class="hb-badge green">Norm drift</span><p>Normalize; handle invalid zero.</p></div><div class="hb-panel"><span class="hb-badge orange">acos precision</span><p>Clamp domain; set tolerance.</p></div><div class="hb-panel"><span class="hb-badge red">Nearly parallel</span><p>Nlerp avoids tiny sine divisor.</p></div></div><p class="hb-caption">Also handle opposite directions and degenerate twist explicitly.</p></div>
 ```
 
 In double precision, $\arccos(1-\epsilon)\approx\sqrt{2\epsilon}$. For $\epsilon=10^{-16}$, the 4D error is about $1.4\times10^{-8}$ radians, giving physical error about $2.8\times10^{-8}$ rad or $1.6\times10^{-6}$ degrees. This explains why checking angle equality to zero is not a sensible exact floating-point test. An attitude separation close to 180° means the absolute quaternion dot is near 0, not near 1; the arccos derivative is not singular there.
 
 ```{raw} html
-<figure class="m24-figure"><img src="../_static/images/module-2.4/precision.svg" alt="Floating-point error is not physical aiming error" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Floating-point error is not physical aiming error</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge orange">Dot roundoff</span><p>d ≈ 1 − 10⁻¹⁶<br>acos(d) ≈ 1.4 × 10⁻⁸ rad<br>Physical angle ≈ 1.6 × 10⁻⁶°</p></div><div class="hb-panel"><span class="hb-badge blue">Reported test tolerance</span><p>Centering &lt; 0.0001°<br>Roll &lt; 0.0001°<br>Do not compare floats to zero.</p></div></div><p class="hb-caption">Near d = 1, acos is sensitive; near d = 0, it is well conditioned.</p></div>
 ```
 
 The supplied lesson says test_aim_fix uses a tolerance of 0.0001° (1e-4 degrees) for centering and roll rather than exact zero. That is a numerical tolerance, not permission to intentionally aim away from the target.
@@ -756,7 +756,7 @@ def forward(q):
 The zero-axis fallback avoids NaN when a requested turn is essentially zero. If a physical nonzero turn is specified but the axis is zero, it is an invalid instruction, not a justified X-axis turn. The learning calculator detects that situation.
 
 ```{raw} html
-<figure class="m24-figure"><img src="../_static/images/module-2.4/code-map.svg" alt="Quaternion operations across the project" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Quaternion operations across the project</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">geometry.py</span><p>Construct · multiply · normalize<br>Rotate · distance · twist · Slerp</p></div><div class="hb-panel"><span class="hb-badge green">planner / fanctl.Leg</span><p>Relative axis + angle<br>Reference attitude profile</p></div><div class="hb-panel"><span class="hb-badge orange">fanctl.wrench / ib2sim</span><p>Body rotation vector<br>Integrate angular rate</p></div><div class="hb-panel"><span class="hb-badge red">scorer / fanmode</span><p>Centering and roll<br>Tracking error / abort</p></div></div><p class="hb-caption">Conceptual grouping of functions named in the source lesson.</p></div>
 ```
 
 | Function | What it returns | Mission purpose |
@@ -790,7 +790,7 @@ q = g.q_normalize(g.q_mul(self.q0, g.q_from_axis_angle(self.axis, th)))
 ~~~
 
 ```{raw} html
-<figure class="m24-figure"><img src="../_static/images/module-2.4/leg-reference.svg" alt="Build the rotational reference through a leg" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Build the rotational reference through a leg</div><div class="m12-steps"><div class="m12-step"><b class="blue">q0, q1</b><br><span class="hb-caption">Start / end</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">dq</b><br><span class="hb-caption">q0* ⊗ q1</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Axis + angle</b><br><span class="hb-caption">Shortest sign</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Profile th(t)</b><br><span class="hb-caption">Accel / brake</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">q(t)</b><br><span class="hb-caption">q0 ⊗ incr</span></div></div><p class="hb-caption">The increment is expressed in the initial body frame.</p></div>
 ```
 
 Example: q0 = Z90 and q1 = Z135. Relative rotation is Z45, with axis +Z. For angular progress th = 15°, the reference attitude is Z105. th varies according to the planned acceleration and braking profile, not necessarily linearly in time.
@@ -809,7 +809,7 @@ if wn > 1e-12:
 For $\omega=(0,0,0.2)$ rad/s and $\Delta t=0.1$ s, incremental angle $=0.2(0.1)=0.02$ rad = 1.145916°. Half-angle $=0.01$ rad, so $dq\approx[0,0,0.00999983,0.99995]$. Right multiply since angular velocity is body-frame, and normalize.
 
 ```{raw} html
-<figure class="m24-figure"><img src="../_static/images/module-2.4/angular-update.svg" alt="Integrate body angular velocity for one time step" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Integrate body angular velocity for one time step</div><div class="m12-steps"><div class="m12-step"><b class="blue">ω body</b><br><span class="hb-caption">0, 0, .2 rad/s</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Δt</b><br><span class="hb-caption">0.1 s</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">θ = |ω|Δt</b><br><span class="hb-caption">0.02 rad</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">dq</b><br><span class="hb-caption">Z 1.1459°</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">q ← q ⊗ dq</b><br><span class="hb-caption">Normalize</span></div></div><p class="hb-caption">Right-multiply because angular velocity is in current body axes.</p></div>
 ```
 
 ```{raw} html
@@ -835,7 +835,7 @@ The lesson quotes TRACK_ATT_FAIL_DEG = 60°. A 61° error exceeds it; a 59° err
 The supplied Module 2.4 corrects a mistake in earlier learning materials (Modules 1.2 and 2.3): the mirror-judge test covered **6,480 poses, not 43,000+**. Here is the arithmetic reconstructed from the stated loop defaults.
 
 ```{raw} html
-<figure class="m24-figure"><img src="../_static/images/module-2.4/judge-count.svg" alt="Correction: 6,480 poses — not 43,000+" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Correction: 6,480 poses — not 43,000+</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Easy</span><p>6 checkpoints</p></div><div class="hb-panel"><span class="hb-badge blue">Normal</span><p>8 checkpoints</p></div><div class="hb-panel"><span class="hb-badge blue">Hard</span><p>10 checkpoints</p></div><div class="hb-panel"><span class="hb-badge blue">Very hard</span><p>12 checkpoints</p></div></div><p class="hb-caption">(6 + 8 + 10 + 12) × 3 cycles = 108; 108 × 60 = 6,480 poses.</p></div>
 ```
 
 There are 12 courses, cycling easy, normal, hard and veryhard three times. Checkpoints per cycle: 6 + 8 + 10 + 12 = 36. Multiply by 3 cycles = 108 checkpoint instances, then 60 poses per checkpoint = 6,480.
@@ -852,7 +852,7 @@ def test_scorer_matches_judge(Referee, n_courses=12, poses_per_cp=60):
 Each checkpoint receives randomized positional offsets and two populations of orientations. In roughly 80% of samples a random rotation up to 45° is left-multiplied with the target attitude (world perturbation). In approximately 20%, four independent Gaussian values are normalized to give a uniformly distributed random orientation. These are probabilities, so the counts need not be exactly 5,184 and 1,296.
 
 ```{raw} html
-<figure class="m24-figure"><img src="../_static/images/module-2.4/judge-sampling.svg" alt="Two randomized pose populations" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Two randomized pose populations</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">80% near-target (expected)</span><p>World perturbation up to 45°</p></div><div class="hb-panel"><span class="hb-badge orange">20% fully random</span><p>4 Gaussian values, normalize</p></div></div><p class="hb-caption">Probabilities, not exact realized sample counts.</p></div>
 ```
 
 ~~~python

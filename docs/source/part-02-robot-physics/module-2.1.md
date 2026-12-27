@@ -133,7 +133,7 @@ This is equivalent to the Earth weight of about $0.48/9.81=0.0489$ kg, or 49 g. 
 The strongest usable push in the model is about 0.181 N, equivalent to the Earth weight of only 18.5 g.
 
 ```{raw} html
-<figure class="m21-figure"><img src="../_static/images/module-2.1/force-scale.svg" alt="One fan, usable nose thrust, and installed scalar thrust compared." loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">How small are the fan forces?</div><div class="m12-barlabel"><span>One fan</span><b>0.06 N (6.1 g)</b></div><div class="m12-track"><div style="background:#2563eb;width:12.50%"></div></div><div class="m12-barlabel"><span>Best net push</span><b>0.181 N (18.5 g)</b></div><div class="m12-track"><div style="background:#16a34a;width:37.71%"></div></div><div class="m12-barlabel"><span>8 fans (scalar sum)</span><b>0.48 N (48.9 g)</b></div><div class="m12-track"><div style="background:#d97706;width:100.00%"></div></div><p class="hb-caption">Earth-weight equivalents shown in parentheses.</p></div>
 ```
 
 These comparisons tell us how small the force is compared with the robot's 3.216 kg mass. In microgravity this is enough to move the robot, but not enough to change its speed instantly.
@@ -251,7 +251,7 @@ The source module also describes the JAXA saturation rule `N_SAT = 4`: when at l
 The **force envelope** tells us the maximum usable net force in each direction. Think of a map of the robot's muscles.
 
 ```{raw} html
-<figure class="m21-figure"><img src="../_static/images/module-2.1/thrust-envelope.svg" alt="Force capacity comparison for X, Y, Z and weak diagonal." loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Maximum net force by direction</div><div class="m12-barlabel"><span>Nose ±X</span><b>0.181 N</b></div><div class="m12-track"><div style="background:#2563eb;width:100.00%"></div></div><div class="m12-barlabel"><span>±Z</span><b>0.122 N</b></div><div class="m12-track"><div style="background:#16a34a;width:67.51%"></div></div><div class="m12-barlabel"><span>Sideways ±Y</span><b>0.100 N</b></div><div class="m12-track"><div style="background:#d97706;width:55.03%"></div></div><div class="m12-barlabel"><span>Weakest diagonal</span><b>0.071 N</b></div><div class="m12-track"><div style="background:#dc2626;width:39.23%"></div></div><p class="hb-caption">2.55× ratio between strongest and weakest direction.</p></div>
 ```
 
 | Direction | Approximate maximum net force |
@@ -310,7 +310,7 @@ a_{weak}=\frac{0.071}{3.216}=0.02208\ \text{m/s}^2
 $$
 
 ```{raw} html
-<figure class="m21-figure"><img src="../_static/images/module-2.1/acceleration-compare.svg" alt="Direction-dependent acceleration under the same mass." loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Same mass, different acceleration (m = 3.216 kg)</div><div class="m12-barlabel"><span>Nose X</span><b>0.0563 m/s²</b></div><div class="m12-track"><div style="background:#2563eb;width:100.00%"></div></div><div class="m12-barlabel"><span>Z</span><b>0.0379 m/s²</b></div><div class="m12-track"><div style="background:#16a34a;width:67.41%"></div></div><div class="m12-barlabel"><span>Y</span><b>0.0310 m/s²</b></div><div class="m12-track"><div style="background:#16a34a;width:55.03%"></div></div><div class="m12-barlabel"><span>Weak diagonal</span><b>0.0221 m/s²</b></div><div class="m12-track"><div style="background:#d97706;width:39.23%"></div></div><p class="hb-caption">Ideal full translational cap.</p></div>
 ```
 
 Even though its mass has not changed, its acceleration is lower because its available force is lower.
@@ -367,7 +367,7 @@ d=\frac{0.25^2}{2\times0.02208}\approx1.415\ \text{m}
 $$
 
 ```{raw} html
-<figure class="m21-figure"><img src="../_static/images/module-2.1/braking-distance.svg" alt="Stopping distances at 0.25 metres per second for four directions." loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Stopping distance from 0.25 m/s</div><div class="m12-barlabel"><span>Nose X</span><b>0.555 m</b></div><div class="m12-track"><div style="background:#16a34a;width:38.28%"></div></div><div class="m12-barlabel"><span>Z</span><b>0.824 m</b></div><div class="m12-track"><div style="background:#2563eb;width:56.83%"></div></div><div class="m12-barlabel"><span>Y</span><b>1.009 m</b></div><div class="m12-track"><div style="background:#d97706;width:69.59%"></div></div><div class="m12-barlabel"><span>Weakest diagonal</span><b>1.415 m</b></div><div class="m12-track"><div style="background:#dc2626;width:97.59%"></div></div><p class="hb-caption">d_stop = v² / (2a). Same speed, 2.55× longer stop.</p></div>
 ```
 
 | Braking direction | Force (N) | Deceleration (m/s²) | Stop time (s) | Stop distance (m) |
@@ -442,7 +442,7 @@ $$
 Compare that requirement with what the robot can produce:
 
 ```{raw} html
-<figure class="m21-figure"><img src="../_static/images/module-2.1/braking-force-budget.svg" alt="One-second stop force compared to achievable directional forces." loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Force required to stop from 0.25 m/s in 1 s</div><div class="m12-barlabel"><span>Required for 1 s stop</span><b>0.804 N (impossible)</b></div><div class="m12-track"><div style="background:#dc2626;width:98.05%"></div></div><div class="m12-barlabel"><span>Best nose push</span><b>0.181 N</b></div><div class="m12-track"><div style="background:#2563eb;width:22.07%"></div></div><div class="m12-barlabel"><span>Weakest diagonal</span><b>0.071 N</b></div><div class="m12-track"><div style="background:#d97706;width:8.66%"></div></div><p class="hb-caption">Needs 4.44× more thrust than the strongest axis.</p></div>
 ```
 
 The required force is about 4.44 times the best net force and 11.3 times the representative weak force. Asking the software to stop the robot in one second will not create more thrust.
@@ -528,7 +528,7 @@ $$
 The body coordinate axes coincide with the modeled principal axes. For rotation solely about one principal axis, the inertial relationship is particularly simple. A diagonal inertia tensor does not eliminate every possible gyroscopic coupling during arbitrary multi-axis rotation; that will be explored later.
 
 ```{raw} html
-<figure class="m21-figure"><img src="../_static/images/module-2.1/rotation-axis.svg" alt="Angular acceleration and ideal 90-degree turn time by axis." loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Ideal 90° rest-to-rest turn time by axis</div><div class="m12-barlabel"><span>Z (yaw)</span><b>3.16 s</b></div><div class="m12-track"><div style="background:#16a34a;width:57.45%"></div></div><div class="m12-barlabel"><span>Y (pitch)</span><b>4.40 s</b></div><div class="m12-track"><div style="background:#2563eb;width:80.00%"></div></div><div class="m12-barlabel"><span>X (roll)</span><b>5.32 s</b></div><div class="m12-track"><div style="background:#d97706;width:96.73%"></div></div><p class="hb-caption">Full single-axis torque, triangular profile.</p></div>
 ```
 
 ## 15. Why a turn about Z can be faster than a turn about X
@@ -576,7 +576,7 @@ T=2\sqrt{\frac{1.5708}{0.222}}\approx5.32\ \text{s}
 $$
 
 ```{raw} html
-<figure class="m21-figure"><img src="../_static/images/module-2.1/turn-times.svg" alt="Turn times for three full axes and two Z torque shares." loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Turn times: full axes and Z torque shares</div><div class="m12-barlabel"><span>X full</span><b>5.32 s</b></div><div class="m12-track"><div style="background:#d97706;width:96.73%"></div></div><div class="m12-barlabel"><span>Y full</span><b>4.40 s</b></div><div class="m12-track"><div style="background:#16a34a;width:80.00%"></div></div><div class="m12-barlabel"><span>Z full</span><b>3.16 s</b></div><div class="m12-track"><div style="background:#2563eb;width:57.45%"></div></div><div class="m12-barlabel"><span>Z at 35%</span><b>5.35 s</b></div><div class="m12-track"><div style="background:#d97706;width:97.27%"></div></div><div class="m12-barlabel"><span>Z at 80%</span><b>3.54 s</b></div><div class="m12-track"><div style="background:#2563eb;width:64.36%"></div></div><p class="hb-caption">Rest-to-rest triangular profiles.</p></div>
 ```
 
 Full torque would leave less allocation capacity for simultaneous translation and control reserves. At a Z torque fraction of 0.35, $\alpha=0.627\times0.35=0.219$ rad/s², so the ideal turn takes about 5.35 s. At 0.8 it takes about 3.54 s.
@@ -624,7 +624,7 @@ Just because a car can reach a certain maximum speed does not mean it should alw
 The same distinction applies between the largest force the hardware can produce and the acceleration that the planner assumes it can use safely.
 
 ```{raw} html
-<figure class="m21-figure"><img src="../_static/images/module-2.1/acceleration-ladder.svg" alt="Measured and modeled planning accelerations compared with full nose cap." loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Measured vs modeled planning accelerations</div><div class="m12-barlabel"><span>Full nose cap (X)</span><b>0.0563 m/s²</b></div><div class="m12-track"><div style="background:#2563eb;width:93.83%"></div></div><div class="m12-barlabel"><span>planner.MotionModel default</span><b>0.0225 m/s²</b></div><div class="m12-track"><div style="background:#d97706;width:37.50%"></div></div><div class="m12-barlabel"><span>Measured override (MODEL)</span><b>0.0100 m/s²</b></div><div class="m12-track"><div style="background:#16a34a;width:16.67%"></div></div><p class="hb-caption">Evidence over defaults (Module 1.3 principle).</p></div>
 ```
 
 | Model or planning setting | Approximate acceleration (m/s²) |
@@ -719,7 +719,7 @@ This is a demonstration of the effect of acceleration, not a direct claim that e
 So far, we assumed the fans were the only forces. The actual competition model also contains disturbances.
 
 ```{raw} html
-<figure class="m21-figure"><img src="../_static/images/module-2.1/disturbance-budget.svg" alt="Airflow, gravity pulse, weak and nose force magnitudes." loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">A disturbance can overpower weak braking</div><div class="m12-barlabel"><span>Airflow (up to)</span><b>0.027 N</b></div><div class="m12-track"><div style="background:#16a34a;width:14.92%"></div></div><div class="m12-barlabel"><span>Weak fan capacity</span><b>0.071 N</b></div><div class="m12-track"><div style="background:#2563eb;width:39.23%"></div></div><div class="m12-barlabel"><span>Gravity pulse (approx. max)</span><b>0.140 N</b></div><div class="m12-track"><div style="background:#dc2626;width:77.35%"></div></div><div class="m12-barlabel"><span>Nose fan capacity</span><b>0.181 N</b></div><div class="m12-track"><div style="background:#2563eb;width:100.00%"></div></div><p class="hb-caption">Magnitude comparison; net force depends on direction.</p></div>
 ```
 
 The source describes cabin airflow up to 0.027 N, simulator gravity-module pulses up to approximately 0.14 N, and contact effects.
@@ -818,7 +818,7 @@ $$
 This means the reported velocity can be nonzero even when the robot is stationary. While docked and still, the true velocity should be approximately zero, so repeated navigation readings can be used to estimate that offset.
 
 ```{raw} html
-<figure class="m21-figure"><img src="../_static/images/module-2.1/sensor-bias.svg" alt="Estimate velocity bias while docked, then subtract from navigation readings." loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Learn the offset when true motion is zero</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Docked and still</span><p>True v ≈ 0<br>Reading ≠ 0<br>Average readings to estimate bias</p></div><div class="hb-panel"><span class="hb-badge green">While flying</span><p>Measured velocity<br>− estimated bias<br>Corrected velocity estimate</p></div></div><p class="hb-caption">Bias correction helps but does not remove every error.</p></div>
 ```
 
 The source identifies `note_velocity` and `learn_bias` as part of that process. Two example L1 measurements were $(-7.6,-4.6,1.1)$ and $(-5.5,-3.9,-1.4)$ mm/s. They are of similar scale but not identical; averaging and validation matter.
@@ -972,7 +972,7 @@ No. Even ideal braking requires 25 cm, more than twice the available clearance. 
 The most important insight from this module is that Int-Ball2 is not just a point that can move instantly from coordinate A to coordinate B. It is a physical body with limited muscles, inertia, delayed eyes and an environment that can disturb its motion.
 
 ```{raw} html
-<figure class="m21-figure"><img src="../_static/images/module-2.1/complete-model.svg" alt="Four constraints: thrust, direction, delayed estimation and disturbances." loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Four physical constraints the planner must respect</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Limited thrust</span><p>Acceleration and braking take time.</p></div><div class="hb-panel"><span class="hb-badge orange">Direction-dependent muscles</span><p>Orientation changes force capability.</p></div><div class="hb-panel"><span class="hb-badge green">Delayed estimates</span><p>Predict position and subtract bias.</p></div><div class="hb-panel"><span class="hb-badge red">Disturbances</span><p>Leave margin for forces and torque.</p></div></div><p class="hb-caption">A feasible trajectory respects the physical model, not just coordinates.</p></div>
 ```
 
 | Concept | Meaning in one sentence |

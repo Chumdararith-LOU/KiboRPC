@@ -55,7 +55,7 @@ The checkerboard photographs illustrate the general idea of visual calibration a
 The ROS topic /sensor_fusion/navigation carries an estimate: position and attitude (quaternion), linear velocity and angular velocity.
 
 ```{raw} html
-<figure class="m33-figure"><img src="../_static/images/module-3.3/nav-message.svg" alt="One navigation message carries four quantities" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">One navigation message carries four quantities</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Position p</span><p>World X, Y, Z · metres</p></div><div class="hb-panel"><span class="hb-badge orange">Attitude q</span><p>Quaternion · body → world</p></div><div class="hb-panel"><span class="hb-badge green">Linear vel. v</span><p>World X, Y, Z · m/s</p></div><div class="hb-panel"><span class="hb-badge red">Angular vel. ω</span><p>Body X, Y, Z · rad/s</p></div></div><p class="hb-caption">Frame convention follows the supplied project snapshot.</p></div>
 ```
 
 | Field | Meaning | Typical units | Frame under this project convention |
@@ -68,7 +68,7 @@ The ROS topic /sensor_fusion/navigation carries an estimate: position and attitu
 A message is an observation, not reality. The controller uses it to choose its next action; the judge uses reported pose for assessment. Their two purposes are different.
 
 ```{raw} html
-<figure class="m33-figure"><img src="../_static/images/module-3.3/feedback-loop.svg" alt="The information returns to the controller" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">The information returns to the controller</div><div class="m12-steps"><div class="m12-step"><b class="blue">Navigation</b><br><span class="hb-caption">Pose + twist</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Controller</b><br><span class="hb-caption">Predict + fix</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Fan pipe</b><br><span class="hb-caption">Motion</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="red">Physics</b><br><span class="hb-caption">New state</span></div></div><p class="hb-caption">New state becomes the next navigation observation.</p></div>
 ```
 
 ## 3. Three errors, three different treatments
@@ -109,7 +109,7 @@ $$
 Here each ε represents a zero-mean random error; the given Gaussian standard deviations apply to each axis and each sample in the simplified model.
 
 ```{raw} html
-<figure class="m33-figure"><img src="../_static/images/module-3.3/error-model.svg" alt="How a reported position or velocity is built" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">How a reported position or velocity is built</div><div class="m12-steps"><div class="m12-step"><b class="blue">Past state</b><br><span class="hb-caption">t − 0.1 s</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Add bias</b><br><span class="hb-caption">Fixed vec.</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="red">Add noise</b><br><span class="hb-caption">Random</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Nav msg</b><br><span class="hb-caption">Reported</span></div></div><p class="hb-caption">Quaternion: delayed, without modeled random attitude error.</p></div>
 ```
 
 | Parameter | Supplied value |
@@ -143,7 +143,7 @@ $$
 $$
 
 ```{raw} html
-<figure class="m33-figure"><img src="../_static/images/module-3.3/bias-vectors.svg" alt="Bias components and lengths" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Bias components and lengths</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Velocity bias (mm/s)</span><p>X = −5.60, Y = −4.30, Z = +0.24<br>Length = 7.0645 mm/s</p></div><div class="hb-panel"><span class="hb-badge orange">Position bias (mm)</span><p>X = −2.10, Y = −1.80, Z = −0.07<br>Length = 2.7667 mm</p></div></div><p class="hb-caption">Length = square root of sum of squared components.</p></div>
 ```
 
 The position bias consumes about 2.77/50 × 100 = 5.53% of a 50 mm internal margin. This is a scale comparison, not permission to ignore it near a threshold. The velocity bias is already 70.6% of the fan path's 10 mm/s stillness threshold before noise.
@@ -178,7 +178,7 @@ $$
 That is 47.75% of a 6° internal angular margin.
 
 ```{raw} html
-<figure class="m33-figure"><img src="../_static/images/module-3.3/delay-margins.svg" alt="Motion over 100 ms compared with internal margins" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Motion over 100 ms vs internal margins</div><div class="m12-barlabel"><span>Position (50 mm)</span><b>50.34%</b></div><div class="m12-track"><div style="background:#2563eb;width:50.34%"></div></div><div class="m12-barlabel"><span>Attitude (6°)</span><b>47.75%</b></div><div class="m12-track"><div style="background:#d97706;width:47.75%"></div></div><p class="hb-caption">Full bar = 100% of each internal tolerance.</p></div>
 ```
 
 These are not additional rule tolerances. They illustrate why using old state directly can be expensive during movement. A stationary robot has no travel from delay alone; bias and noise can still remain.
@@ -222,7 +222,7 @@ A callback arrival timestamp tells us when we received the message, not necessar
 Ignore noise for a moment. Suppose the measured X velocity is +3 mm/s. Is the robot truly moving at +3 with zero bias? Or at +8 with −5 bias? Or standing still with +3 bias? All three give +3.
 
 ```{raw} html
-<figure class="m33-figure"><img src="../_static/images/module-3.3/identifiability.svg" alt="Three possibilities produce the same +3 mm/s reading" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Three possibilities produce the same +3 mm/s reading</div><div class="hb-grid3"><div class="hb-panel"><span class="hb-badge blue">Moving</span><p>True: +3<br>Bias: 0<br>Read: +3</p></div><div class="hb-panel"><span class="hb-badge orange">Moving diff.</span><p>True: +8<br>Bias: −5<br>Read: +3</p></div><div class="hb-panel"><span class="hb-badge green">Stationary</span><p>True: 0<br>Bias: +3<br>Read: +3</p></div></div><p class="hb-caption">Known stationary truth separates the two unknowns.</p></div>
 ```
 
 A single measurement with unknown true velocity cannot uniquely separate velocity and bias. More readings alone are not enough without additional assumptions, models or references. The dock supplies a known reference; it is not mathematically the only possible calibration method.
@@ -236,7 +236,7 @@ $$
 Average the observations to estimate bv. We are not accessing secret simulator truth. We are using a physical known state, just as a scale is tared when empty.
 
 ```{raw} html
-<figure class="m33-figure"><img src="../_static/images/module-3.3/dock-calibration.svg" alt="The dock gives a known stationary reference" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">The dock gives a known stationary reference</div><div class="m12-steps"><div class="m12-step"><b class="green">Docked</b><br><span class="hb-caption">True v = 0</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">Read v</b><br><span class="hb-caption">Bias+noise</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Average</b><br><span class="hb-caption">Est. bias</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Subtract</b><br><span class="hb-caption">Fixed v</span></div></div><p class="hb-caption">Robot must actually be stationary during sampling.</p></div>
 ```
 
 ### 6.2 Why averaging works for noise, not bias
@@ -374,7 +374,7 @@ A subtle point: a signed velocity component at rest has mean zero, but the magni
 ### 7.4 Two stillness checks, one purpose
 
 ```{raw} html
-<figure class="m33-figure"><img src="../_static/images/module-3.3/stillness-paths.svg" alt="Two measurements of slow motion" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Two measurements of slow motion</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge blue">Fan path</span><p>Bias-subtracted velocity norm<br>Linear &lt; 10 mm/s<br>Angular &lt; 0.02 rad/s</p></div><div class="hb-panel"><span class="hb-badge green">JAXA path</span><p>Reported pose diff / dt<br>Linear &lt; 30 mm/s<br>Angle/dt threshold (unspecified)</p></div></div><p class="hb-caption">JAXA angular limit numeric value is not supplied.</p></div>
 ```
 
 For the JAXA angle check, use the shortest orientation difference between normalized quaternions (q and −q represent the same orientation), divided by actual dt. The supplied snapshot references STILL_TURN_DEG but does not specify a numeric value; inspect the repo rather than inventing one.
@@ -422,7 +422,7 @@ v_2&=251.36-20(0.06)=250.16\ \mathrm{mm/s}.
 $$
 
 ```{raw} html
-<figure class="m33-figure"><img src="../_static/images/module-3.3/replay-segments.svg" alt="Compute each segment using its own acceleration" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Compute each segment using its own acceleration</div><div class="wy-table-responsive"><table style="width:100%;border-collapse:collapse;font-size:.9rem"><thead><tr><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Segment</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Duration</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">End p (mm)</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">End v (mm/s)</th></tr></thead><tbody><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">Initial</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">0 ms</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">0</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">250</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">a₁ = +34</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">40 ms</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">10.0272</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">251.36</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">a₂ = −20</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">60 ms</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">25.0728</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">250.16</td></tr></tbody></table></div><p class="hb-caption">Acceleration in mm/s²; position relative to start.</p></div>
 ```
 
 ```{raw} html
@@ -443,7 +443,7 @@ $$
 The cross product is the gyroscopic coupling. Subtract it rather than using T/I blindly. It makes the stored acceleration a better estimate of the rigid-body rate change, provided the model, torque reference and inertia are correct. This is still a command-derived value, not a sensor observation of realized acceleration.
 
 ```{raw} html
-<figure class="m33-figure"><img src="../_static/images/module-3.3/command-history.svg" alt="Remember feasible commands, not wishful requests" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Remember feasible commands, not wishful requests</div><div class="m12-steps"><div class="m12-step"><b class="blue">PD req</b><br><span class="hb-caption">Desired</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Limiter</b><br><span class="hb-caption">Feasible</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Model</b><br><span class="hb-caption">a, α</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">cmd_hist</b><br><span class="hb-caption">t, a, α</span></div></div><p class="hb-caption">Command-derived acceleration is not measured realized acceleration.</p></div>
 ```
 
 ### 8.3 Clip the history to the relevant interval
@@ -472,7 +472,7 @@ This is exact for constant angular velocity on the segment. With changing angula
 Correct the velocity bias **before** prediction. Otherwise, the predictor advances position using a velocity that includes a nonexistent movement. For the 7.0645 mm/s bias, that would add approximately 0.706 mm of false displacement over 0.1 s.
 
 ```{raw} html
-<figure class="m33-figure"><img src="../_static/images/module-3.3/correction-order.svg" alt="Calibration precedes time extrapolation" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Calibration precedes time extrapolation</div><div class="m12-steps"><div class="m12-step"><b class="blue">Delayed</b><br><span class="hb-caption">p,v,q,ω</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">Sub. bias</b><br><span class="hb-caption">v − b̂</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Replay</b><br><span class="hb-caption">History</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">Control</b><br><span class="hb-caption">Est. now</span></div></div><p class="hb-caption">Velocity calibration does not automatically remove position bias.</p></div>
 ```
 
 Note what is *not* corrected by the velocity calibration: the constant position bias is still present in the starting pose. The controller's predicted pose, the raw reported pose, and true pose remain distinct.
@@ -515,7 +515,7 @@ a_{\rm pulse} &=0.14/3.216=0.043532\ \mathrm{m/s^2},\\
 $$
 
 ```{raw} html
-<figure class="m33-figure"><img src="../_static/images/module-3.3/residual-scale.svg" alt="Example displacement scales (mm)" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Example displacement scales (mm)</div><div class="m12-barlabel"><span>Motion corrected</span><b>25.17</b></div><div class="m12-track"><div style="background:#2563eb;width:100.00%"></div></div><div class="m12-barlabel"><span>Pulse residual</span><b>0.218</b></div><div class="m12-track"><div style="background:#dc2626;width:1.00%"></div></div><div class="m12-barlabel"><span>Fan lag residual</span><b>0.031</b></div><div class="m12-track"><div style="background:#d97706;width:1.00%"></div></div><p class="hb-caption">Linear scale; lag/pulse values are illustrative, not worst-case bounds.</p></div>
 ```
 
 Under these examples, the 25.17 mm motion correction is about 116 times the 0.218 mm pulse displacement. This is a comparison, not a guarantee of sub-millimetre prediction error. A disturbance after the measurement's effective timestamp is not predicted unless modeled; a disturbance before that timestamp may already be reflected in the observed state, subject to estimation error. Random fan noise may partly average out, but is not guaranteed to cancel.
@@ -524,7 +524,7 @@ Under these examples, the 25.17 mm motion correction is about 116 times the 0.21
 <iframe class="m33-frame" title="Step-lag and unmodeled pulse residuals" src="../_static/interactive/module-3.3/residual-calculator.html" height="720" loading="lazy" style="width:100%;border:0;display:block"></iframe>
 ```
 
-A related frequency-domain comparison from Module 3.2: at comparison frequency ω=2.5 rad/s, pure delay contributes ωτd=0.25 rad ≈ 14.324° of phase loss. This frequency is not the 1.2 rad/s natural frequency used for the PD example below; do not interpret it alone as phase margin or stability proof.
+A related frequency-domain comparison from Module 2.8: at comparison frequency ω=2.5 rad/s, pure delay contributes ωτd=0.25 rad ≈ 14.324° of phase loss. This frequency is not the 1.2 rad/s natural frequency used for the PD example below; do not interpret it alone as phase margin or stability proof.
 
 ## 10. Price of bias: why 7 mm/s is not harmless
 
@@ -551,7 +551,7 @@ F_{\rm spur}=3.216(0.0152593)=0.049074\ \mathrm{N}=49.07\ \mathrm{mN}.
 $$
 
 ```{raw} html
-<figure class="m33-figure"><img src="../_static/images/module-3.3/phantom-force.svg" alt="Sensor bias becomes a force command" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Sensor bias becomes a force command (mN)</div><div class="m12-barlabel"><span>Baseline disturbance</span><b>7 mN</b></div><div class="m12-track"><div style="background:#16a34a;width:12.73%"></div></div><div class="m12-barlabel"><span>Phantom command</span><b>49 mN</b></div><div class="m12-track"><div style="background:#dc2626;width:89.22%"></div></div><p class="hb-caption">m × kd × |bv|; unwanted force points opposite bias.</p></div>
 ```
 
 Compare 0.01526/0.034≈44.9% of planned acceleration and 49.07/7≈7.0 times the baseline 7 mN disturbance. A small sensor offset becomes a meaningful command because the controller multiplies it by a gain.
@@ -602,7 +602,7 @@ That is an illustrative fixed-error ramp time, not the true integral settling ti
 The same navigation topic feeds the controller and, in the supplied dry-run design, the judge. The dry-run publisher stores the generated reported position and quaternion as last_nav. This is useful: we can evaluate our internal scorer against the same kind of observation the referee uses.
 
 ```{raw} html
-<figure class="m33-figure"><img src="../_static/images/module-3.3/judge-branches.svg" alt="Same topic, two different jobs" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Same topic, two different jobs</div><div class="hb-grid"><div class="hb-panel"><span class="hb-badge green">Controller</span><p>Correct velocity; predict<br>Choose safe commands</p></div><div class="hb-panel"><span class="hb-badge orange">Scorer / judge</span><p>Use reported p and q<br>Evaluate applicable rules</p></div></div><p class="hb-caption">Same navigation message does not guarantee identical timing or verdicts.</p></div>
 ```
 
 Two distinct jobs:
@@ -629,7 +629,7 @@ The position bias magnitude is 5.53% of 50 mm. A 0.1 s source delay under equal 
 Delay is built into every new measurement. Staleness is the time since a new message was received (under the supplied callback convention). If messages stop, freshness gets worse continuously.
 
 ```{raw} html
-<figure class="m33-figure"><img src="../_static/images/module-3.3/staleness-timeline.svg" alt="Three receipt-age gates serve different layers" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Three receipt-age gates serve different layers</div><div class="hb-grid3"><div class="hb-panel"><span class="hb-badge red">0.5 s — fan path</span><p>Missing / stale → FanAbort</p></div><div class="hb-panel"><span class="hb-badge orange">1.0 s — template</span><p>Pose helper returns None</p></div><div class="hb-panel"><span class="hb-badge blue">10 s — stock guard</span><p>INVALID_NAV (source E2)</p></div></div><p class="hb-caption">Separate policies; not a safety guarantee up to each timeout.</p></div>
 ```
 
 | Policy | Threshold | Supplied code behavior |
@@ -641,7 +641,7 @@ Delay is built into every new measurement. Staleness is the time since a new mes
 At 0.25 m/s, 0.5 s without a new receipt adds 125 mm of potential travel at constant speed. This is 2.5 times the 50 mm internal margin and 1.25 times a 100 mm Lv3 radius example. The last measurement itself may already have been 100 ms old, so total state age could be about 0.6 s plus transport. A timeout is a failure-detection policy, not permission to continue blind until it fires.
 
 ```{raw} html
-<figure class="m33-figure"><img src="../_static/images/module-3.3/stale-distance.svg" alt="At cruise, half a second of missing receipts matters" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">At cruise (0.25 m/s), 0.5 s of missing receipts matters</div><div class="m12-barlabel"><span>Internal margin</span><b>50 mm</b></div><div class="m12-track"><div style="background:#16a34a;width:40.00%"></div></div><div class="m12-barlabel"><span>Lv3 radius ex.</span><b>100 mm</b></div><div class="m12-track"><div style="background:#2563eb;width:80.00%"></div></div><div class="m12-barlabel"><span>0.5 s travel</span><b>125 mm</b></div><div class="m12-track"><div style="background:#dc2626;width:100.00%"></div></div><p class="hb-caption">Last pose may already be older when received.</p></div>
 ```
 
 ```{raw} html
@@ -782,7 +782,7 @@ self.last_nav = (np_, nq)
 ~~~
 
 ```{raw} html
-<figure class="m33-figure"><img src="../_static/images/module-3.3/code-chain.svg" alt="Trace the source observation and correction chain" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Trace the source observation and correction chain</div><div class="m12-steps"><div class="m12-step"><b class="blue">ib2sim</b><br><span class="hb-caption">Delay+bias</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="green">Callback</b><br><span class="hb-caption">Dock samp.</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="orange">fanmode</b><br><span class="hb-caption">Freshness</span></div><span class="m12-right">&rarr;</span><div class="m12-step"><b class="blue">fanctl</b><br><span class="hb-caption">Sub.+pred.</span></div></div><p class="hb-caption">dry_run also stores reported pose for judge-style assessment.</p></div>
 ```
 
 ## 14. Two case studies from the supplied project logs
@@ -792,7 +792,7 @@ self.last_nav = (np_, nq)
 The supplied lesson reports two local Gazebo runs with learned velocity-bias triples (−7.6, −4.6, +1.1) and (−5.5, −3.9, −1.4) mm/s. These are in the same general range as the nominal vector (−5.6, −4.3, +0.24). They are not identical.
 
 ```{raw} html
-<figure class="m33-figure"><img src="../_static/images/module-3.3/l1-comparison.svg" alt="L1 learned bias: source observations" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">L1 learned bias: source observations (mm/s)</div><div class="wy-table-responsive"><table style="width:100%;border-collapse:collapse;font-size:.9rem"><thead><tr><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Sample</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">X (mm/s)</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Y (mm/s)</th><th style="text-align:left;padding:7px 9px;border-bottom:2px solid var(--hb-border)">Z (mm/s)</th></tr></thead><tbody><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">Nominal</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">−5.6</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">−4.3</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">+0.24</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">L1 run 1</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">−7.6</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">−4.6</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">+1.1</td></tr><tr><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);font-weight:600;">L1 run 2</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">−5.5</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">−3.9</td><td style="padding:6px 9px;border-bottom:1px solid var(--hb-border);">−1.4</td></tr></tbody></table></div><p class="hb-caption">Reported in the supplied lesson; not independently reproduced.</p></div>
 ```
 
 The source reports 2–4 mm arrival accuracy, better than the isolated 10.6 mm no-calibration equilibrium prediction. This supports the value of calibration, but does not by itself prove that subtraction caused all of the improvement. Real dock motion, observation noise, controller terms and conditions can differ.
@@ -897,19 +897,19 @@ Answer each question in your own words first. Reveal an answer only once you've 
 ## 18. Remember these three rules
 
 ```{raw} html
-<figure class="m33-figure"><img src="../_static/images/module-3.3/takeaways.svg" alt="Choose a different remedy for each error" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">Choose a different remedy for each error</div><div class="hb-grid3"><div class="hb-panel"><span class="hb-badge blue">Delay</span><p>Old data<br>Replay to now</p></div><div class="hb-panel"><span class="hb-badge orange">Bias</span><p>Fixed offset<br>Calibrate</p></div><div class="hb-panel"><span class="hb-badge green">Noise</span><p>Random jitter<br>Average / filter</p></div></div><p class="hb-caption">Estimated current state is still not ground truth.</p></div>
 ```
 
 Delay: extrapolate with known commands, and use valid timestamps. Bias: calibrate using a known reference and consistent frame. Noise: average and choose windows based on uncertainty. None of these makes navigation ground truth.
 
-## 19. Next: Module 3.4 — web versus local
+## 19. Next: Part 3 — Control Systems (and Module 5.1 — Web vs. Local)
 
 We will investigate the web/local differences named by the source: gravity module, keep_pose_release, airflow and real-time factor (RTF).
 
 The supplied lesson reports 22–27 samples during the web judge's nominal one-second hold, and RTF about 0.36. At 30 samples per simulator-second, one wall-second at RTF 0.36 corresponds to 0.36 simulator-second or approximately 10.8 samples, not 22–27. At 30 samples per simulator-second over one simulator-second, approximately 30. At 30 samples per wall-second over one simulator-second, approximately 83.3.
 
 ```{raw} html
-<figure class="m33-figure"><img src="../_static/images/module-3.3/clock-teaser.svg" alt="One second and 30 Hz: which clocks?" loading="lazy"></figure>
+<div class="hb-card"><div class="hb-title">One second and 30 Hz: which clocks? (samples)</div><div class="m12-barlabel"><span>Wall hold, sim-rate</span><b>10.8</b></div><div class="m12-track"><div style="background:#2563eb;width:12.71%"></div></div><div class="m12-barlabel"><span>Sim hold, sim-rate</span><b>30</b></div><div class="m12-track"><div style="background:#16a34a;width:35.29%"></div></div><div class="m12-barlabel"><span>Sim hold, wall-rate</span><b>83.3</b></div><div class="m12-track"><div style="background:#d97706;width:98.04%"></div></div><p class="hb-caption">RTF = 0.36; nominal intervals, not observed judge counts.</p></div>
 ```
 
 ```{raw} html
