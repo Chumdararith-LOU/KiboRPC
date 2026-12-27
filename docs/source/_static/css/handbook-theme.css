@@ -1,0 +1,248 @@
+/* Canonical Kibo-RPC Handbook Design System (modeled on Module 1.2)
+ * Loaded LAST in html_css_files so html[data-theme="light"|"dark"]
+ * consistently overrides OS prefers-color-scheme media queries across
+ * all existing module/part stylesheets.
+ */
+
+/* =========================================================================
+ * 1. Canonical Light & Dark tokens across all module eras
+ * ========================================================================= */
+:root,
+html[data-theme="light"] {
+  --hb-card: #ffffff;
+  --hb-panel: #f5f6f8;
+  --hb-border: #cad1da;
+  --hb-text: #20252c;
+  --hb-muted: #56616c;
+  --hb-track: #e2e7ee;
+  --hb-green: #15803d;
+  --hb-orange: #b45309;
+  --hb-red: #dc2626;
+  --hb-blue: #2563eb;
+
+  /* Override existing module token families in Light mode */
+  --m12-card: #ffffff; --m12-panel: #f5f6f8; --m12-border: #cad1da; --m12-text: #20252c; --m12-muted: #56616c; --m12-track: #e2e7ee;
+  --m13-bg: #ffffff;   --m13-panel: #f5f6f8; --m13-border: #cad1da; --m13-text: #20252c; --m13-muted: #56616c; --m13-track: #e2e7ee;
+  --m62-card: #ffffff; --m62-panel: #f5f6f8; --m62-border: #cad1da; --m62-text: #20252c; --m62-muted: #56616c; --m62-track: #e2e7ee;
+  --m63-card: #ffffff; --m63-panel: #f5f6f8; --m63-border: #cad1da; --m63-text: #20252c; --m63-muted: #56616c; --m63-track: #e2e7ee;
+  --m64-card: #ffffff; --m64-panel: #f5f6f8; --m64-border: #cad1da; --m64-text: #20252c; --m64-muted: #56616c; --m64-track: #e2e7ee;
+  --m65-card: #ffffff; --m65-panel: #f5f6f8; --m65-border: #cad1da; --m65-text: #20252c; --m65-muted: #56616c; --m65-track: #e2e7ee;
+  --m66-card: #ffffff; --m66-panel: #f5f6f8; --m66-border: #cad1da; --m66-text: #20252c; --m66-muted: #56616c; --m66-track: #e2e7ee;
+  --m67-card: #ffffff; --m67-panel: #f5f6f8; --m67-border: #cad1da; --m67-text: #20252c; --m67-muted: #56616c; --m67-track: #e2e7ee;
+  --m68-card: #ffffff; --m68-panel: #f5f6f8; --m68-border: #cad1da; --m68-text: #20252c; --m68-muted: #56616c; --m68-track: #e2e7ee;
+  --m69-card: #ffffff; --m69-panel: #f5f6f8; --m69-border: #cad1da; --m69-text: #20252c; --m69-muted: #56616c; --m69-track: #e2e7ee;
+  --p7-card: #ffffff;  --p7-panel: #f5f6f8;  --p7-border: #cad1da;  --p7-text: #20252c;  --p7-muted: #56616c;  --p7-track: #e2e7ee;
+  --p8-card: #ffffff;  --p8-panel: #f5f6f8;  --p8-border: #cad1da;  --p8-text: #20252c;  --p8-muted: #56616c;  --p8-track: #e2e7ee;
+  --p9-card: #ffffff;  --p9-panel: #f5f6f8;  --p9-border: #cad1da;  --p9-text: #20252c;  --p9-muted: #56616c;  --p9-track: #e2e7ee;
+}
+
+html[data-theme="dark"] {
+  --hb-card: #1b1f27;
+  --hb-panel: #232833;
+  --hb-border: #384152;
+  --hb-text: #e6edf5;
+  --hb-muted: #a7b3c4;
+  --hb-track: #333b49;
+  --hb-green: #62c77f;
+  --hb-orange: #e9ab51;
+  --hb-red: #f27373;
+  --hb-blue: #7da5ff;
+
+  /* Override existing module token families in Dark mode */
+  --m12-card: #1b1f27; --m12-panel: #232833; --m12-border: #384152; --m12-text: #e6edf5; --m12-muted: #a7b3c4; --m12-track: #333b49;
+  --m13-bg: #1b1f27;   --m13-panel: #232833; --m13-border: #384152; --m13-text: #e6edf5; --m13-muted: #a7b3c4; --m13-track: #333b49;
+  --m62-card: #1b1f27; --m62-panel: #232833; --m62-border: #384152; --m62-text: #e6edf5; --m62-muted: #a7b3c4; --m62-track: #333b49;
+  --m63-card: #1b1f27; --m63-panel: #232833; --m63-border: #384152; --m63-text: #e6edf5; --m63-muted: #a7b3c4; --m63-track: #333b49;
+  --m64-card: #1b1f27; --m64-panel: #232833; --m64-border: #384152; --m64-text: #e6edf5; --m64-muted: #a7b3c4; --m64-track: #333b49;
+  --m65-card: #1b1f27; --m65-panel: #232833; --m65-border: #384152; --m65-text: #e6edf5; --m65-muted: #a7b3c4; --m65-track: #333b49;
+  --m66-card: #1b1f27; --m66-panel: #232833; --m66-border: #384152; --m66-text: #e6edf5; --m66-muted: #a7b3c4; --m66-track: #333b49;
+  --m67-card: #1b1f27; --m67-panel: #232833; --m67-border: #384152; --m67-text: #e6edf5; --m67-muted: #a7b3c4; --m67-track: #333b49;
+  --m68-card: #1b1f27; --m68-panel: #232833; --m68-border: #384152; --m68-text: #e6edf5; --m68-muted: #a7b3c4; --m68-track: #333b49;
+  --m69-card: #1b1f27; --m69-panel: #232833; --m69-border: #384152; --m69-text: #e6edf5; --m69-muted: #a7b3c4; --m69-track: #333b49;
+  --p7-card: #1b1f27;  --p7-panel: #232833;  --p7-border: #384152;  --p7-text: #e6edf5;  --p7-muted: #a7b3c4;  --p7-track: #333b49;
+  --p8-card: #1b1f27;  --p8-panel: #232833;  --p8-border: #384152;  --p8-text: #e6edf5;  --p8-muted: #a7b3c4;  --p8-track: #333b49;
+  --p9-card: #1b1f27;  --p9-panel: #232833;  --p9-border: #384152;  --p9-text: #e6edf5;  --p9-muted: #a7b3c4;  --p9-track: #333b49;
+}
+
+/* =========================================================================
+ * 2. Canonical .hb-* component classes (modeled on Module 1.2)
+ * ========================================================================= */
+.hb-card,
+.hb-panel,
+.hb-step {
+  border: 1px solid var(--hb-border);
+  border-radius: 12px;
+  padding: 14px;
+  background: var(--hb-panel);
+  color: var(--hb-text);
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.hb-card {
+  background: var(--hb-card);
+  margin: 16px 0;
+}
+
+.hb-panel {
+  margin: 0;
+}
+
+.hb-panel p,
+.hb-card p {
+  margin: 9px 0;
+}
+
+.hb-title {
+  font-size: 1.08rem;
+  font-weight: 650;
+  margin: 0 0 12px;
+  color: var(--hb-text);
+}
+
+.hb-caption {
+  font-size: 0.88rem;
+  color: var(--hb-muted);
+  margin: 6px 0;
+}
+
+.hb-diagram {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  margin: 8px auto;
+}
+
+.hb-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 10px 0;
+}
+
+.hb-grid3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 10px 0;
+}
+
+.hb-kpi {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.hb-kpi.small {
+  font-size: 1.2rem;
+}
+
+.hb-center {
+  text-align: center;
+}
+
+.hb-badge {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 650;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--hb-border);
+  background: var(--hb-panel);
+  color: var(--hb-text);
+  line-height: 1.35;
+}
+
+.hb-frame {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--hb-border);
+  border-radius: 10px;
+  background: var(--hb-card);
+  margin: 14px 0;
+}
+
+/* Grade semantic colors keyed on data-theme */
+html[data-theme="light"] .green,
+html[data-theme="light"] .hb-green { color: var(--hb-green); }
+html[data-theme="light"] .orange,
+html[data-theme="light"] .hb-orange { color: var(--hb-orange); }
+html[data-theme="light"] .red,
+html[data-theme="light"] .hb-red { color: var(--hb-red); }
+html[data-theme="light"] .blue,
+html[data-theme="light"] .hb-blue { color: var(--hb-blue); }
+
+html[data-theme="dark"] .green,
+html[data-theme="dark"] .hb-green { color: var(--hb-green); }
+html[data-theme="dark"] .orange,
+html[data-theme="dark"] .hb-orange { color: var(--hb-orange); }
+html[data-theme="dark"] .red,
+html[data-theme="dark"] .hb-red { color: var(--hb-red); }
+html[data-theme="dark"] .blue,
+html[data-theme="dark"] .hb-blue { color: var(--hb-blue); }
+
+/* =========================================================================
+ * 3. Dark-mode polish for Module 2.1–6.1 figures, photos, and cards
+ * ========================================================================= */
+html[data-theme="dark"] .rst-content figure,
+html[data-theme="dark"] .rst-content [class*="-photo"],
+html[data-theme="dark"] .rst-content [class*="-figure"] {
+  background: #1b1f27;
+  border-color: #323b4a;
+  color: #e6edf5;
+}
+
+html[data-theme="dark"] .rst-content figure figcaption,
+html[data-theme="dark"] .rst-content [class*="-photo"] figcaption,
+html[data-theme="dark"] .rst-content [class*="-figure"] figcaption {
+  color: #a7b3c4;
+}
+
+/* =========================================================================
+ * 4. Smooth auto-resizing iframe defaults across all modules
+ * ========================================================================= */
+.rst-content iframe,
+[class*="-frame"] {
+  width: 100%;
+  min-height: 120px;
+  border: 1px solid var(--hb-border);
+  border-radius: 10px;
+  background: var(--hb-card);
+  box-sizing: border-box;
+  transition: height 140ms ease;
+}
+
+html[data-theme="dark"] .rst-content iframe,
+html[data-theme="dark"] [class*="-frame"] {
+  border-color: #384152 !important;
+  background: #1b1f27;
+}
+
+/* =========================================================================
+ * 5. Mobile 390px horizontal-overflow guards
+ * ========================================================================= */
+.rst-content .wy-table-responsive {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.rst-content table.docutils,
+[class*="-card"] table {
+  max-width: 100%;
+}
+
+[class*="-card"] {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+@media (max-width: 560px) {
+  .m12-grid,
+  .m12-grid3,
+  .hb-grid,
+  .hb-grid3 {
+    grid-template-columns: 1fr !important;
+  }
+}

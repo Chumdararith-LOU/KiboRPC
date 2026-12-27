@@ -393,13 +393,9 @@ html[data-theme="dark"] footer {
   color: #94a3b8;
 }
 
-/* Extra room for tall interactive widgets on very narrow phones */
+/* Tighter content padding on very narrow phones (iframe heights auto-resize) */
 @media screen and (max-width: 480px) {
   .wy-nav-content {
     padding: 1rem 0.75rem 2rem;
-  }
-
-  .rst-content iframe {
-    min-height: 460px;
   }
 }
